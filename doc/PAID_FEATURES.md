@@ -1,8 +1,8 @@
 # Paid features of the reference, and our decisions
 
-Anything kept is free for everyone in Patchbay, with our own design and content. Decided by the project owner on 2026-12-26: learning features only.
+Anything kept is free for everyone in S.Code.S, with our own design and content. Decided by the project owner on 2026-12-26: learning features only.
 
-| # | Paid on the reference | Evidence | What Patchbay does | Decision |
+| # | Paid on the reference | Evidence | What S.Code.S does | Decision |
 |---|---|---|---|---|
 | 1 | Later chapters of courses | E33, E34 | All chapters open | keep |
 | 2 | All learning paths | E25 | All paths open | keep |

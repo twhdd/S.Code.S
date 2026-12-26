@@ -31,7 +31,7 @@ function send(requestPath, { method = "GET", headers = {} } = {}) {
 }
 
 beforeAll(async () => {
-  workspace = await mkdtemp(path.join(tmpdir(), "patchbay-launcher-"));
+  workspace = await mkdtemp(path.join(tmpdir(), "scodes-launcher-"));
   const root = path.join(workspace, "out");
   await mkdir(path.join(root, "courses"), { recursive: true });
   await writeFile(path.join(root, "index.html"), "home page");

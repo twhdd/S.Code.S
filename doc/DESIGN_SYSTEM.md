@@ -1,4 +1,4 @@
-# Design system: Patchbay
+# Design system: S.Code.S
 
 An original identity. Nothing here is derived from measurements of the reference.
 

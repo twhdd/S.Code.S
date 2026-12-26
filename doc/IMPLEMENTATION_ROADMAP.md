@@ -21,7 +21,7 @@ M2a and M2b come early because they carry the most technical risk. If a runtime 
 
 ## Content for version 1
 
-All lessons, examples and projects are written for Patchbay.
+All lessons, examples and projects are written for S.Code.S.
 
 | Course | Lessons | Checkpoint project | Final project |
 |---|---|---|---|
