@@ -1,0 +1,12 @@
+[
+  { "id": "none-correct", "type": "call", "function": "count_correct", "args": [["a", "b"], ["c", "d"]], "expected": 0, "message": "When no answer matches, the count is 0.", "hint": "Compare each answer with the key at the same position." },
+  { "id": "all-correct", "type": "call", "function": "count_correct", "args": [["a", "b", "c"], ["a", "b", "c"]], "expected": 3, "message": "When all three match, the count is 3.", "hint": "Look at every position, including the last one." },
+  { "id": "position-matters", "type": "call", "function": "count_correct", "args": [["a", "b"], ["b", "a"]], "expected": 0, "message": "An answer only counts when it matches the key at its own position.", "hint": "Compare answers[position] with key[position], not with any item in key." },
+  { "id": "exact-text", "type": "call", "function": "count_correct", "args": [["Paris"], ["paris"]], "expected": 0, "message": "Capital letters matter, so Paris and paris do not match.", "hint": "Compare the two strings with == and do not change their case." },
+  { "id": "exactly-half", "type": "call", "function": "percent", "args": [1, 2], "expected": 50, "message": "1 correct out of 2 is 50 percent.", "hint": "Multiply by 100 before dividing." },
+  { "id": "rounds-down", "type": "call", "function": "percent", "args": [2, 3], "expected": 66, "message": "2 out of 3 is 66 whole percent, not 67.", "hint": "int() drops the part after the point." },
+  { "id": "just-under-half", "type": "call", "function": "percent", "args": [49, 100], "expected": 49, "message": "49 out of 100 is 49 percent.", "hint": "Multiply by 100 first, then pass the result to int()." },
+  { "id": "result-half-passes", "type": "call", "function": "result_line", "args": [["a", "b"], ["a", "c"]], "expected": "1/2 Passed", "message": "Exactly 50 percent is a pass.", "hint": "Passing means 50 or more." },
+  { "id": "result-below-half", "type": "call", "function": "result_line", "args": [["a", "b", "c", "d", "e", "f", "g"], ["a", "b", "c", "x", "y", "z", "w"]], "expected": "3/7 Failed", "message": "42 percent is below 50, so it is a fail.", "hint": "Passing starts at 50, not at 40." },
+  { "id": "result-clear-pass", "type": "call", "function": "result_line", "args": [["a", "b", "c", "d"], ["a", "b", "c", "x"]], "expected": "3/4 Passed", "message": "3 correct out of 4 passes, and the line starts with the correct count.", "hint": "Build the line as correct, then a slash, then total." }
+]

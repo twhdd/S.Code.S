@@ -31,6 +31,7 @@ export default async function CoursePage({ params }: Props) {
           // Only what the list shows: solutions stay out of the page.
           lessons: chapter.lessons.map(({ slug, title, minutes }) => ({ slug, title, minutes })),
         }))}
+        projects={course.projects.map(({ slug, title, minutes }) => ({ slug, title, minutes }))}
       />
     </>
   );

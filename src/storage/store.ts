@@ -2,7 +2,7 @@
 import { openDB, type DBSchema, type IDBPTransaction } from "idb";
 import type { CheckReport } from "../runner/checks";
 import type { Files } from "../runner/protocol";
-import { ACHIEVEMENTS, LESSON_XP, levelFor, localDate, streak } from "./rules";
+import { ACHIEVEMENTS, isProject, LESSON_XP, levelFor, localDate, streak } from "./rules";
 import {
   APP_ID,
   exportFile,
@@ -227,8 +227,11 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         });
       }),
 
-    /** A finished Submit. XP for a lesson is paid once, ever. */
-    recordAttempt: (course: string, lesson: string, report: CheckReport): Promise<RewardSummary> =>
+    /**
+     * A finished Submit, or for a project the finished review. XP is paid once, ever. A project
+     * passes "projects/<name>" as the lesson, and what it is worth.
+     */
+    recordAttempt: (course: string, lesson: string, report: CheckReport, xp = LESSON_XP): Promise<RewardSummary> =>
       write(async (tx) => {
         const lessonSlug = id(course, lesson);
         const time = now();
@@ -258,9 +261,9 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         let gained = 0;
         if (report.passed) {
           const today = localDate(time);
-          const key = `lesson:${lessonSlug}`;
+          const key = `${isProject(lessonSlug) ? "project" : "lesson"}:${lessonSlug}`;
           if (!(await tx.objectStore("rewards").get(key))) {
-            gained = LESSON_XP;
+            gained = xp;
             await tx.objectStore("rewards").add({ key, amount: gained, createdAt: stamp, localDate: today });
           }
           const days = tx.objectStore("activityDays");
@@ -330,7 +333,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         await (mode === "merge" ? merge(tx, data, now().toISOString()) : replace(tx, data));
         await unlock(tx, now().toISOString());
       });
-      return { lessons: data.lessonProgress.length };
+      return { lessons: data.lessonProgress.filter((row) => !isProject(row.lessonSlug)).length };
     },
   };
 }

@@ -44,6 +44,40 @@ beforeEach(async () => {
 
 afterEach(() => rm(course, { recursive: true, force: true }));
 
+async function putProject(kind = "checkpoint", review = '["I tried it."]') {
+  const at = "projects/shout";
+  await put(`${at}/lesson.md`, `---\nslug: shout\ntitle: Shout\nminutes: 20\nkind: ${kind}\n---\nShout.\n`);
+  await put(`${at}/review.json`, review);
+  await put(`${at}/checks.json`, files[`${LESSON}/checks.json`]);
+  await put(`${at}/starter/main.py`, "nothing");
+  await put(`${at}/solution/main.py`, "hi");
+  await put(`${at}/wrong/out--quiet/main.py`, "shh");
+}
+
+describe("projects", () => {
+  test("are read apart from the chapters, and validated like lessons", async () => {
+    await putProject();
+    const loaded = await loadCourse(course);
+    expect(loaded.chapters).toHaveLength(1);
+    expect(loaded.projects).toMatchObject([{ slug: "shout", kind: "checkpoint", review: ["I tried it."] }]);
+    expect(await problems()).toEqual([]);
+    await put("projects/shout/solution/main.py", "no");
+    expect(await problems()).toEqual(['shout: the solution fails "out".']);
+  });
+
+  test("a course without any has none", async () => {
+    expect((await loadCourse(course)).projects).toEqual([]);
+  });
+
+  test.each([
+    ["sometimes", '["a"]', /kind/],
+    ["final", "[]", /review\.json/],
+  ])("rejects kind %s with review %s", async (kind, review, expected) => {
+    await putProject(kind, review);
+    await expect(loadCourse(course)).rejects.toThrow(expected);
+  });
+});
+
 describe("loading a course", () => {
   test("reads chapters and lessons in folder order", async () => {
     await put("01-basics/02-again/lesson.md", "---\r\nslug: again\r\ntitle: Again\r\nminutes: 3\r\n---\r\nAgain.\r\n");

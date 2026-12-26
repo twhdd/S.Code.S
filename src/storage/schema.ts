@@ -1,7 +1,8 @@
 /** What is stored, and therefore what an export file may hold. An import is untrusted input. */
 import { z } from "../lib/zod";
 
-export const SCHEMA_VERSION = 1;
+/** 2 may hold projects, which a copy that only knows 1 would count as lessons. */
+export const SCHEMA_VERSION = 2;
 export const APP_ID = "S.Code.S";
 
 const name = z.string().min(1).max(200);
@@ -41,7 +42,7 @@ const settings = z.strictObject({
 
 export const exportFile = z.strictObject({
   app: z.literal(APP_ID),
-  schemaVersion: z.literal(SCHEMA_VERSION),
+  schemaVersion: z.union([z.literal(1), z.literal(SCHEMA_VERSION)]),
   exportedAt: time,
   lessonProgress: z.array(lesson).max(5000),
   attempts: z.array(attempt).max(100_000),

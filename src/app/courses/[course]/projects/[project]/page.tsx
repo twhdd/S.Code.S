@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getCourse, writtenCourses } from "@/features/content/courses";
+import { Workspace } from "@/features/workspace/Workspace";
+import { PROJECT_XP } from "../../../../../storage/rules";
+
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  const all = await Promise.all(
+    writtenCourses().map(async ({ slug }) =>
+      (await getCourse(slug)).projects.map((project) => ({ course: slug, project: project.slug })),
+    ),
+  );
+  return all.flat();
+}
+
+type Props = { params: Promise<{ course: string; project: string }> };
+
+async function find({ params }: Props) {
+  const { course: courseSlug, project: slug } = await params;
+  const course = await getCourse(courseSlug);
+  return { courseSlug, course, project: course.projects.find((project) => project.slug === slug)! };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  return { title: (await find(props)).project.title };
+}
+
+export default async function ProjectPage(props: Props) {
+  const { courseSlug, course, project } = await find(props);
+  // The sample solution has to travel with the page, to be shown after the learner finishes.
+  return (
+    <Workspace
+      key={project.slug}
+      course={courseSlug}
+      lesson={`projects/${project.slug}`}
+      starter={project.starter}
+      checks={project.checks}
+      next={{ href: `/courses/${courseSlug}/`, label: "Back to the course" }}
+      project={{ xp: PROJECT_XP[project.kind], review: project.review, solution: project.solution["main.py"] }}
+    >
+      <p className="text-sm">
+        <Link href={`/courses/${courseSlug}/`} className="inline-flex min-h-11 items-center text-accent underline">
+          {course.title}
+        </Link>{" "}
+        <span className="text-ink-muted">· Project</span>
+      </p>
+      <h1 className="text-3xl font-bold">{project.title}</h1>
+      <div className="lesson-text mt-4">
+        <Markdown remarkPlugins={[remarkGfm]}>{project.instructions}</Markdown>
+      </div>
+    </Workspace>
+  );
+}

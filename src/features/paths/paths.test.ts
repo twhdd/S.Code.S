@@ -25,6 +25,11 @@ describe("paths", () => {
     expect(pathProgress(path("work-with-data"), state)).toEqual({ passed: 1, planned: 46 });
   });
 
+  test("a finished project is not counted as a lesson", () => {
+    const state = [record("python-foundations/projects/quiz-scorer", "completed", 1)];
+    expect(pathProgress(path("work-with-data"), state).passed).toBe(0);
+  });
+
   test("starts at the first lesson not yet passed, in course order", () => {
     const state = [record("python-foundations/a", "completed", 1)];
     expect(pathStart(path("work-with-data"), OUTLINE, state)).toMatchObject({

@@ -111,6 +111,34 @@ async function used() {
   return store;
 }
 
+describe("projects", () => {
+  const PROJECT = "projects/quiz-scorer";
+
+  test("pays the amount given once, and counts as activity", async () => {
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).gained).toBe(40);
+    expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).gained).toBe(0);
+    expect(await store.getSummary()).toMatchObject({ xp: 40, streak: 1 });
+    expect((await store.getState()).rewards[0].key).toBe(`project:${COURSE}/${PROJECT}`);
+  });
+
+  test("is not a lesson for achievements or the import message", async () => {
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).unlocked).toEqual([]);
+    await store.saveFiles(COURSE, "a", FILES);
+    const { store: other } = fresh();
+    expect(await other.importAll(await store.exportAll(), "merge")).toEqual({ lessons: 1 });
+  });
+
+  test("an export from the first version still loads, and new ones are version 2", async () => {
+    const from = await used();
+    const data = JSON.parse(await (await from.exportAll()).text());
+    expect(data.schemaVersion).toBe(2);
+    const { store } = fresh();
+    expect(await store.importAll(file({ ...data, schemaVersion: 1 }), "replace")).toEqual({ lessons: 2 });
+  });
+});
+
 describe("export and import", () => {
   test("brings everything into an empty app unchanged", async () => {
     const from = await used();
@@ -213,7 +241,7 @@ describe("export and import", () => {
   test.each([
     ["not JSON", "{ no", /not a JSON/],
     ["another app's", { app: "other", schemaVersion: 1 }, /not an S\.Code\.S export/],
-    ["newer", { app: "S.Code.S", schemaVersion: 2 }, /newer version/],
+    ["newer", { app: "S.Code.S", schemaVersion: 3 }, /newer version/],
     ["damaged", { app: "S.Code.S", schemaVersion: 1, lessonProgress: "x" }, /damaged/],
   ])("refuses a %s file and changes nothing", async (_, content, message) => {
     const store = await used();

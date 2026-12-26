@@ -24,7 +24,9 @@ erDiagram
 
 The theme is kept in `localStorage` instead, because it must be read before the first paint to avoid a flash of the wrong colours.
 
-Projects and challenges use `lessonProgress` too; `selfReview` is added for projects.
+Projects and challenges use `lessonProgress` too. A project's name is `<course>/projects/<name>`, which is how lesson counts leave it out. Its review list is not stored: finishing needs every line ticked, so `completed` says it.
+
+`schemaVersion` of an export is 2. Version 1 files still import.
 
 ## Rules
 

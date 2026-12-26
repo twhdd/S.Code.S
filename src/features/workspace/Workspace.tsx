@@ -9,6 +9,7 @@ import { progress } from "../../storage/app";
 import { ACHIEVEMENTS } from "../../storage/rules";
 import type { RewardSummary } from "../../storage/store";
 import { CodeEditor } from "./CodeEditor";
+import { Comparison, ReviewForm } from "./ProjectReview";
 import { useSavedCode } from "./useSavedCode";
 import { getRunner, resetRunner, stopRunner } from "./runner";
 
@@ -19,7 +20,8 @@ type Outcome =
   | { kind: "idle" }
   | { kind: "busy" }
   | { kind: "run"; result: RunResult }
-  | { kind: "check"; report: CheckReport; reward?: RewardSummary }
+  /** `code` is what was checked. `finished` and `unrecorded` belong to projects. */
+  | { kind: "check"; report: CheckReport; reward?: RewardSummary; code?: string; finished?: boolean; unrecorded?: boolean }
   | { kind: "unavailable"; message: string };
 
 type Props = {
@@ -29,11 +31,13 @@ type Props = {
   checks: Check[];
   next: { href: string; label: string };
   children: ReactNode;
+  /** A project passes only once its review is finished, and then shows the sample solution. */
+  project?: { xp: number; review: string[]; solution: string };
 };
 
 const FILE = "main.py";
 
-function Output({ outcome }: { outcome: Outcome }) {
+function Output({ outcome, passedTitle }: { outcome: Outcome; passedTitle: string }) {
   if (outcome.kind === "idle") return <p className="text-ink-muted">Run your program to see what it prints.</p>;
   if (outcome.kind === "busy") return <p>Working. Python takes a moment to start the first time.</p>;
   if (outcome.kind === "unavailable") {
@@ -45,8 +49,9 @@ function Output({ outcome }: { outcome: Outcome }) {
     return (
       <>
         <p className={`font-bold ${passed ? "text-pass" : "text-fail"}`}>
-          {passed ? "✓ Lesson passed" : "✗ Not yet"}
+          {passed ? `✓ ${passedTitle}` : "✗ Not yet"}
         </p>
+        {outcome.unrecorded && <p role="alert">This could not be recorded as done, because saving is not working.</p>}
         {!!outcome.reward?.gained && <p>+{outcome.reward.gained} XP</p>}
         {outcome.reward?.unlocked.map((slug) => (
           <p key={slug}>Achievement unlocked: {ACHIEVEMENTS.find((item) => item.slug === slug)?.title}</p>
@@ -96,7 +101,7 @@ const SAVE_TEXT = {
   unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
 };
 
-export function Workspace({ course, lesson, starter, checks, next, children }: Props) {
+export function Workspace({ course, lesson, starter, checks, next, children, project }: Props) {
   const saved = useSavedCode(course, lesson, FILE, starter[FILE] ?? "");
   const code = saved.code ?? "";
   const [input, setInput] = useState("");
@@ -122,26 +127,43 @@ export function Workspace({ course, lesson, starter, checks, next, children }: P
   const files = { ...starter, [FILE]: code };
   const run = () =>
     start(async () => ({ kind: "run", result: await getRunner().run({ language: "python", files, stdin: input }) }));
+  /** Nothing comes back when it could not be saved. */
+  async function record(report: CheckReport) {
+    try {
+      const reward = await progress.recordAttempt(course, lesson, report, project?.xp);
+      if (report.passed) {
+        saved.setPassed(true);
+        // Asks the browser not to clear progress when space runs short. Not awaited: it may prompt.
+        void navigator.storage?.persist?.();
+      }
+      return reward;
+    } catch (error) {
+      console.warn("This attempt could not be saved.", error);
+      // The message about code that could not be opened says more, so it stays.
+      saved.setState((current) => (current === "unopened" ? current : "off"));
+    }
+  }
   const submit = () =>
     start(async () => {
       void saved.flush();
       const report = await getRunner().check({ language: "python", files, checks });
       if (report.stopped) return { kind: "check", report };
-      try {
-        const reward = await progress.recordAttempt(course, lesson, report);
-        if (report.passed) {
-          saved.setPassed(true);
-          // Asks the browser not to clear progress when space runs short. Not awaited: it may prompt.
-          void navigator.storage?.persist?.();
-        }
-        return { kind: "check", report, reward };
-      } catch (error) {
-        console.warn("This attempt could not be saved.", error);
-        // The message about code that could not be opened says more, so it stays.
-        saved.setState((current) => (current === "unopened" ? current : "off"));
-        return { kind: "check", report };
-      }
+      // A project is not passed until its review is finished, so there is nothing to record yet.
+      if (project && report.passed && !saved.passed) return { kind: "check", report, code };
+      return { kind: "check", report, reward: await record(report) };
     });
+  const finish = async (report: CheckReport) => {
+    const reward = await record(report);
+    setOutcome({ kind: "check", report, reward, finished: true, unrecorded: !reward });
+  };
+  // The checks that passed, while the review of exactly that code is still to do.
+  const toReview =
+    project && !saved.passed && outcome.kind === "check" && outcome.report.passed && !outcome.finished
+      ? outcome
+      : null;
+  const done = saved.passed || (outcome.kind === "check" && outcome.finished);
+  // `done` also covers a finish that could not be saved, which must not be called complete.
+  const passedTitle = !project ? "Lesson passed" : saved.passed ? "Project complete" : "All checks passed";
   const resetCode = () => {
     if (window.confirm("Replace your code with the starter code?")) saved.reset();
   };
@@ -218,8 +240,15 @@ export function Workspace({ course, lesson, starter, checks, next, children }: P
           </div>
           <div {...panel("Result")}>
             <section aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
-              <Output outcome={outcome} />
+              <Output outcome={outcome} passedTitle={passedTitle} />
+              {toReview &&
+                (toReview.code === code ? (
+                  <ReviewForm items={project!.review} onFinish={() => finish(toReview.report)} />
+                ) : (
+                  <p className="mt-4">Your code has changed since these checks ran. Submit again to finish.</p>
+                ))}
             </section>
+            {project && done && saved.code !== null && <Comparison code={code} solution={project.solution} />}
           </div>
         </div>
       </div>

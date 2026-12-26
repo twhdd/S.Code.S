@@ -28,7 +28,7 @@ async function lessonProblems(lesson: Lesson, language: Course["language"], run:
 }
 
 export async function validateCourse(course: Course, run: Run): Promise<string[]> {
-  const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
+  const lessons = [...course.chapters.flatMap((chapter) => chapter.lessons), ...course.projects];
   const problems: string[] = [];
   const seen = new Set<string>();
 

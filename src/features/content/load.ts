@@ -21,7 +21,12 @@ export type Lesson = {
 };
 
 export type Chapter = { title: string; lessons: Lesson[] };
-export type Course = { title: string; language: Language; chapters: Chapter[] };
+/** A lesson with more to it: what it is worth, and what the learner confirms once it passes. */
+export type Project = Lesson & { kind: "checkpoint" | "final"; review: string[] };
+export type Course = { title: string; language: Language; chapters: Chapter[]; projects: Project[] };
+
+/** The one folder of a course that is not a chapter. */
+const PROJECTS = "projects";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lower-case words joined by hyphens");
 
@@ -61,6 +66,8 @@ const checks = z
   .refine((list) => new Set(list.map((item) => item.id)).size === list.length, "two checks share an id");
 
 const heading = z.strictObject({ slug, title: z.string().min(1), minutes: z.coerce.number().int().positive() });
+const projectHeading = heading.extend({ kind: z.enum(["checkpoint", "final"]) });
+const review = z.array(z.string().min(1)).min(1, "a project needs a review list");
 const courseFile = z.strictObject({
   title: z.string().min(1),
   language: z.enum(["python", "javascript", "sql", "web", "java", "cpp", "csharp"]),
@@ -108,7 +115,10 @@ async function sources(directory: string): Promise<Files> {
   );
 }
 
-async function loadLesson(directory: string): Promise<Lesson> {
+async function loadLesson<T extends z.infer<typeof heading>>(
+  directory: string,
+  schema: z.ZodType<T>,
+): Promise<Lesson & T> {
   const file = path.join(directory, "lesson.md");
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(await read(file));
   if (!match) throw new Error(`${file}: the front matter between two "---" lines is missing.`);
@@ -121,7 +131,7 @@ async function loadLesson(directory: string): Promise<Lesson> {
   );
   const wrong = path.join(directory, "wrong");
   return {
-    ...parse(file, heading, fields),
+    ...parse(file, schema, fields),
     instructions: match[2],
     starter: await sources(path.join(directory, "starter")),
     solution: await sources(path.join(directory, "solution")),
@@ -135,14 +145,25 @@ async function loadLesson(directory: string): Promise<Lesson> {
 export async function loadCourse(directory: string): Promise<Course> {
   const course = await json(path.join(directory, "course.json"), courseFile);
   const chapters = await Promise.all(
-    (await folders(directory)).map(async (name) => {
-      const chapter = path.join(directory, name);
-      const { title } = await json(path.join(chapter, "chapter.json"), chapterFile);
-      const lessons = await Promise.all(
-        (await folders(chapter)).map((lesson) => loadLesson(path.join(chapter, lesson))),
-      );
-      return { title, lessons };
+    (await folders(directory))
+      .filter((name) => name !== PROJECTS)
+      .map(async (name) => {
+        const chapter = path.join(directory, name);
+        const { title } = await json(path.join(chapter, "chapter.json"), chapterFile);
+        const lessons = await Promise.all(
+          (await folders(chapter)).map((lesson) => loadLesson(path.join(chapter, lesson), heading)),
+        );
+        return { title, lessons };
+      }),
+  );
+  const projects = await Promise.all(
+    (await folders(path.join(directory, PROJECTS))).map(async (name) => {
+      const project = path.join(directory, PROJECTS, name);
+      return {
+        ...(await loadLesson(project, projectHeading)),
+        review: await json(path.join(project, "review.json"), review),
+      };
     }),
   );
-  return { ...course, chapters };
+  return { ...course, chapters, projects };
 }
