@@ -20,7 +20,7 @@ export default function HomePage() {
         <h2 id="courses-title" className="text-3xl font-bold">
           Courses
         </h2>
-        <p className="mt-3 max-w-prose text-ink-muted">These are being written now, starting with Python.</p>
+        <p className="mt-3 max-w-prose text-ink-muted">Planned courses, starting with Python.</p>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {COURSES.map((course) => (
             <li key={course.slug}>

@@ -7,7 +7,7 @@ Status: M1 is complete. M2a is next.
 | M | Delivers | Exit test |
 |---|---|---|
 | M1 | Project setup, CI, tokens, primitives, local launcher | A built copy starts from the launcher, offline |
-| M2a | Sandbox and its headers, check engine, Python, JavaScript, SQL, web | In three browsers: endless loops stop; learner code cannot reach storage or the network |
+| M2a | Sandbox and its headers, check engine, Python, JavaScript, SQL, web | In three browsers: endless loops stop; learner code, tested from inside its worker, cannot reach storage or the network, even when the server sends no policy header |
 | M2b | C++, C#, Java | The M2a tests, plus keyboard input and compile errors with line numbers, for each language |
 | M3 | Content format, validators, first Python chapter | Reference solutions pass and wrong solutions fail |
 | M4 | Catalogue, course page, lesson workspace | A lesson is passed at three screen sizes |
