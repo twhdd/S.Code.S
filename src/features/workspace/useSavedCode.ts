@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { progress } from "../../storage/app";
+import { dropDraft, newerDraft, writeDraft } from "./drafts";
 import { failedSaves, unsavedCode } from "./unsaved";
 import { useLeaveWarning } from "./useLeaveWarning";
 
@@ -45,8 +46,11 @@ export function useSavedCode(course: string, lesson: string, file: string, start
       if (next === null || !loaded.current) return;
       waiting.current = null;
       writing.current++;
+      // Before the first await: when the page is going, nothing after it may run.
+      writeDraft(key, next);
       try {
         await progress.saveFiles(course, lesson, { [file]: next });
+        dropDraft(key, next);
         if (unsavedCode.get(key) === next) unsavedCode.delete(key);
         failedSaves.delete(key);
         if (waiting.current === null) {
@@ -70,33 +74,6 @@ export function useSavedCode(course: string, lesson: string, file: string, start
     },
     [course, lesson, file, key],
   );
-
-  // Another tab, an import or a reset may have changed the saved code while this tab was away.
-  useEffect(() => {
-    const catchUp = () => {
-      const behind = () => waiting.current !== null || writing.current > 0;
-      if (document.visibilityState === "hidden" || behind() || shown.current === null) return;
-      progress.getLesson(course, lesson).then((mine) => {
-        const stored = mine?.files[file] ?? starter;
-        setPassed(mine?.status === "completed");
-        if (behind()) return;
-        if (!loaded.current) {
-          loaded.current = true;
-          setState("untouched");
-        }
-        if (stored === shown.current) return;
-        shown.current = stored;
-        setCode(stored);
-        setRevision((current) => current + 1);
-      }, off);
-    };
-    addEventListener("focus", catchUp);
-    document.addEventListener("visibilitychange", catchUp);
-    return () => {
-      removeEventListener("focus", catchUp);
-      document.removeEventListener("visibilitychange", catchUp);
-    };
-  }, [course, lesson, file, starter]);
 
   // Closing the tab or changing lesson must not lose the last few keystrokes.
   useEffect(() => {
@@ -127,6 +104,35 @@ export function useSavedCode(course: string, lesson: string, file: string, start
     [flush, key],
   );
 
+  // Another tab, an import or a reset may have changed the saved code while this tab was away.
+  useEffect(() => {
+    const catchUp = () => {
+      const behind = () => waiting.current !== null || writing.current > 0;
+      if (document.visibilityState === "hidden" || behind() || shown.current === null) return;
+      progress.getLesson(course, lesson).then((mine) => {
+        setPassed(mine?.status === "completed");
+        if (behind()) return;
+        if (!loaded.current) {
+          loaded.current = true;
+          setState("untouched");
+        }
+        const draft = newerDraft(key, mine?.files[file], mine?.updatedAt);
+        const latest = draft ?? mine?.files[file] ?? starter;
+        if (latest === shown.current) return;
+        // A draft is not in the database yet, so it goes in as an edit and is saved.
+        if (draft === undefined) setCode((shown.current = latest));
+        else edit(draft);
+        setRevision((current) => current + 1);
+      }, off);
+    };
+    addEventListener("focus", catchUp);
+    document.addEventListener("visibilitychange", catchUp);
+    return () => {
+      removeEventListener("focus", catchUp);
+      document.removeEventListener("visibilitychange", catchUp);
+    };
+  }, [course, lesson, file, starter, key, edit]);
+
   useEffect(() => {
     let left = false;
     loaded.current = false;
@@ -138,8 +144,11 @@ export function useSavedCode(course: string, lesson: string, file: string, start
         if (left) return;
         loaded.current = true;
         setPassed(mine?.status === "completed");
-        if (kept === undefined) setCode(mine?.files[file] ?? starter);
-        else edit(kept);
+        const stored = mine?.files[file];
+        // Left by a page that closed before its save finished. Older than what is stored: ignored.
+        const restored = kept ?? newerDraft(key, stored, mine?.updatedAt);
+        if (restored === undefined) setCode(stored ?? starter);
+        else edit(restored);
       },
       (error) => {
         off(error);

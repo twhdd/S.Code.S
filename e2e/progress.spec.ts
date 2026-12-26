@@ -31,6 +31,54 @@ test("typed code is kept when moving straight to another lesson", async ({ page 
   await expect(page.locator(".monaco-editor .view-lines")).toContainText("x = 1");
 });
 
+const EDITOR_TEXT = ".monaco-editor .view-lines";
+
+/** What a page leaves behind when it goes before its save finishes. */
+function leaveDraft(page: Page, code: string, at: string) {
+  return page.evaluate(
+    (draft) => localStorage.setItem("scodes-draft:python-foundations/print-a-message/main.py", draft),
+    JSON.stringify({ code, at }),
+  );
+}
+
+test("code typed just before a reload is kept", async ({ page }) => {
+  await page.goto(LESSON);
+  await write(page, "x = 4");
+  await page.reload();
+  await expect(page.locator(EDITOR_TEXT)).toContainText("x = 4");
+});
+
+test("an old draft never replaces newer saved code", async ({ page }) => {
+  await page.goto(LESSON);
+  await write(page, "x = 5");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await leaveDraft(page, "old = 0", "2000-01-01T00:00:00.000Z");
+  await page.reload();
+  await expect(page.locator(EDITOR_TEXT)).toContainText("x = 5");
+});
+
+test("a tab already open picks up a newer draft when it is returned to", async ({ page }) => {
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  // As left by another tab that closed before its save finished.
+  await leaveDraft(page, "other = 7", "2999-01-01T00:00:00.000Z");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(EDITOR_TEXT)).toContainText("other = 7");
+});
+
+test("resetting a course also drops its drafts", async ({ page }) => {
+  await page.goto(LESSON);
+  await write(page, "x = 6");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await page.goto("/progress/");
+  await leaveDraft(page, "gone = 1", "2999-01-01T00:00:00.000Z");
+  page.on("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Reset Python foundations" }).click();
+  await expect(page.getByRole("status")).toContainText("Python foundations was reset");
+  await page.goto(LESSON);
+  await expect(page.locator(EDITOR_TEXT)).toContainText("Write your two instructions");
+});
+
 test("a second tab picks up newer code instead of overwriting it", async ({ page, context }) => {
   await page.goto(LESSON);
   await expect(page.locator(".monaco-editor")).toBeVisible();
