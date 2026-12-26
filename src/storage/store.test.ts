@@ -162,6 +162,21 @@ describe("export and import", () => {
     expect((await current.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "current" });
   });
 
+  test("still exports when nothing more can be written", async () => {
+    const store = await used();
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+    try {
+      const data = JSON.parse(await (await store.exportAll()).text());
+      expect(data.lessonProgress).toHaveLength(2);
+      expect(data.settings.lastExportAt).toBe(data.exportedAt);
+    } finally {
+      IDBObjectStore.prototype.put = put;
+    }
+  });
+
   test("replacing removes what the file does not have", async () => {
     const store = await used();
     const { store: empty } = fresh();

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { LESSON, openTab, pass, write } from "./support/lesson";
 
 const COURSE = "/courses/python-foundations/";
@@ -86,6 +86,82 @@ test("a retry left over from an earlier visit never overwrites newer code", asyn
   await page.waitForTimeout(6000);
   await page.reload();
   await expect(page.locator(".monaco-editor .view-lines")).toContainText("new = 2");
+});
+
+type Controls = { release?: boolean; failures?: number };
+
+/** Holds the database busy, so saves queue up, until `release` is set. */
+async function holdDatabase(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((held) => {
+        const open = indexedDB.open("scodes");
+        open.onsuccess = () => {
+          const settings = open.result.transaction(["lessonProgress", "settings"], "readwrite").objectStore("settings");
+          const spin = () => {
+            if (!(window as Controls).release) settings.get("x").onsuccess = spin;
+          };
+          spin();
+          held();
+        };
+      }),
+  );
+}
+
+async function failOnceThenRelease(page: Page) {
+  await page.evaluate(() => Object.assign(window, { failures: 1, release: true }));
+}
+
+async function openWithFailingSaves(page: Page) {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      const controls = window as { failures?: number };
+      if ((controls.failures ?? 0) > 0) {
+        controls.failures!--;
+        throw new DOMException("full", "QuotaExceededError");
+      }
+      return put.apply(this, args);
+    };
+  });
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+}
+
+test("a retry never puts older text over text saved after it", async ({ page }) => {
+  await openWithFailingSaves(page);
+  await holdDatabase(page);
+  await write(page, "a = 1");
+  await page.waitForTimeout(800);
+  await page.keyboard.type(" + 2");
+  await page.waitForTimeout(800);
+  await failOnceThenRelease(page);
+  // Longer than the pause before a retry.
+  await page.waitForTimeout(6500);
+  await page.reload();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("a = 1 + 2");
+});
+
+test("coming back to a tab keeps text whose save is still failing", async ({ page }) => {
+  await openWithFailingSaves(page);
+  await holdDatabase(page);
+  await write(page, "b = 2");
+  await page.waitForTimeout(800);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await failOnceThenRelease(page);
+  await expect(page.getByText("not being saved")).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("b = 2");
+});
+
+test("the progress page is accessible with a pass on it", async ({ page }) => {
+  test.setTimeout(90_000);
+  await pass(page);
+  await page.getByRole("link", { name: "Progress" }).click();
+  await expect(page.getByRole("button", { name: "Reset Python foundations" })).toBeVisible();
+  await expect(page.getByText("Streak: 1 day.")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
 });
 
 test("reset code brings the starter back", async ({ page }) => {

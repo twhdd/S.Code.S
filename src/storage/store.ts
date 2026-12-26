@@ -298,12 +298,19 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
 
     async exportAll() {
       const exportedAt = now().toISOString();
-      await write(async (tx) => {
-        const settings = tx.objectStore("settings");
-        await settings.put({ ...(await settings.get("settings")), lastExportAt: exportedAt }, "settings");
-      });
-      const { lessons, ...rest } = await getState();
-      const data: ExportFile = { app: APP_ID, schemaVersion: SCHEMA_VERSION, exportedAt, lessonProgress: lessons, ...rest };
+      const { lessons, settings, ...rest } = await getState();
+      const data: ExportFile = {
+        app: APP_ID,
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt,
+        lessonProgress: lessons,
+        ...rest,
+        settings: { ...settings, lastExportAt: exportedAt },
+      };
+      // Only a note for the progress page. A full disk must not stop the learner getting a copy.
+      await write((tx) => tx.objectStore("settings").put(data.settings, "settings")).catch((error) =>
+        console.warn("The export date could not be saved.", error),
+      );
       return new Blob([JSON.stringify(data)], { type: "application/json" });
     },
 

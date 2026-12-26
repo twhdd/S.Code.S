@@ -61,9 +61,10 @@ export function useSavedCode(course: string, lesson: string, file: string, start
       } catch (error) {
         off(error);
         setState("off");
-        // Kept, unless newer typing replaced it, and tried again shortly. Not after leaving the
-        // lesson: a late retry would overwrite what was typed on the next visit.
-        waiting.current ??= next;
+        // Tried again shortly with what the editor shows now: a later save may already hold newer
+        // text than this one. Not after leaving the lesson, where a late retry would overwrite
+        // what was typed on the next visit.
+        waiting.current ??= shown.current ?? next;
         clearTimeout(timer.current);
         if (mounted.current) timer.current = setTimeout(() => void save(), RETRY_MS);
       } finally {

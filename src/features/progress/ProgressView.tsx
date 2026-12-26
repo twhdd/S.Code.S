@@ -28,6 +28,7 @@ export function ProgressView() {
   const week = weekOf(today);
   const target = state.settings.weeklyTargetDays ?? DEFAULT_TARGET;
   const days = week.filter((day) => active.has(day)).length;
+  const run = streak(dates, today);
 
   return (
     <>
@@ -49,11 +50,11 @@ export function ProgressView() {
         <h2 id="week-title" className="text-2xl font-bold">
           This week
         </h2>
-        <ol className="mt-3 flex flex-wrap gap-2">
+        <ol className="mt-3 grid max-w-sm grid-cols-7 gap-1">
           {week.map((day, index) => (
             <li
               key={day}
-              className={`flex size-11 flex-col items-center justify-center rounded-panel border text-sm ${
+              className={`flex h-11 flex-col items-center justify-center rounded-panel border text-sm ${
                 active.has(day) ? "border-accent bg-accent text-on-accent" : "border-line"
               }`}
             >
@@ -64,7 +65,7 @@ export function ProgressView() {
           ))}
         </ol>
         <p className="mt-3">
-          {days} of {target} days this week. Streak: {streak(dates, today)} days.
+          {days} of {target} days this week. Streak: {run} {run === 1 ? "day" : "days"}.
         </p>
         <label className="mt-2 block text-sm font-bold">
           Days a week to aim for

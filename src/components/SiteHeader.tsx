@@ -20,7 +20,8 @@ export function SiteHeader() {
           <PatchMark />
           {APP_NAME}
         </Link>
-        <nav aria-label="Main" className="ml-auto flex">
+        {/* On a phone the links get their own row, under the name and the theme button. */}
+        <nav aria-label="Main" className="ml-auto flex max-sm:order-last max-sm:-ml-3 max-sm:w-full">
           {[
             ["/courses/", "Courses"],
             ["/progress/", "Progress"],
