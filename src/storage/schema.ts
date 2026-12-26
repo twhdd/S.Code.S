@@ -36,6 +36,7 @@ const activityDay = z.strictObject({ localDate: day, passes: count });
 const settings = z.strictObject({
   weeklyTargetDays: z.number().int().min(1).max(7).optional(),
   lastExportAt: time.optional(),
+  pathSlug: name.optional(),
 });
 
 export const exportFile = z.strictObject({

@@ -18,7 +18,7 @@ erDiagram
 | `rewards` | `kind:slug` | `amount`, `createdAt`, `localDate` |
 | `achievements` | `achievementSlug` | `unlockedAt` |
 | `activityDays` | `localDate` | `passes` |
-| `settings` | `"settings"` | `weeklyTargetDays`, `lastExportAt` (`editorFontSize` and `pathSlug` come with the features that use them) |
+| `settings` | `"settings"` | `weeklyTargetDays`, `lastExportAt`, `pathSlug` (`editorFontSize` comes with the feature that uses it) |
 
 `lessonSlug` is `<course>/<lesson>`, so two courses can use the same lesson name. The database is called `scodes`.
 

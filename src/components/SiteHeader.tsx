@@ -24,6 +24,7 @@ export function SiteHeader() {
         <nav aria-label="Main" className="ml-auto flex max-sm:order-last max-sm:-ml-3 max-sm:w-full">
           {[
             ["/courses/", "Courses"],
+            ["/paths/", "Paths"],
             ["/progress/", "Progress"],
           ].map(([href, label]) => (
             <Link key={href} href={href} className="flex min-h-11 items-center px-3 underline">

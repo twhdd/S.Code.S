@@ -1,0 +1,136 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { LESSON, pass, write } from "./support/lesson";
+
+const heading = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const resume = (page: Page) => page.getByRole("region", { name: "Pick up where you left off" });
+
+test("a new visitor takes the quiz and reaches a suggested lesson", async ({ page }) => {
+  await page.goto("/");
+  await expect(resume(page)).toHaveCount(0);
+  await page.getByRole("link", { name: "Take the start quiz" }).click();
+  await page.getByLabel("No, never").check();
+  await page.getByLabel("Answers from data").check();
+  await page.getByLabel("With the gentlest start").check();
+  await page.getByRole("button", { name: "Suggest a path" }).click();
+  // The button that had focus is gone, so focus moves to the answer, and back again.
+  await expect(page.getByRole("heading", { level: 2, name: "Start from zero" })).toBeFocused();
+  await page.getByRole("button", { name: "Change my answers" }).press("Enter");
+  await expect(page.getByLabel("No, never")).toBeFocused();
+  await page.getByRole("button", { name: "Suggest a path" }).click();
+  await page.getByRole("link", { name: "Start: Make Python say something" }).click();
+  await expect(heading(page, "Make Python say something")).toBeVisible();
+
+  await page.goto("/paths/");
+  await expect(page.getByRole("region", { name: "Start from zero" })).toContainText("Your path");
+});
+
+test("an unwritten path says so and offers Python meanwhile", async ({ page }) => {
+  await page.goto("/quiz/");
+  await page.getByLabel("Fast programs, games and tools").check();
+  await page.getByLabel("Straight at my goal").check();
+  await page.getByRole("button", { name: "Suggest a path" }).click();
+  await expect(page.getByText("not written yet")).toBeVisible();
+  await page.getByRole("link", { name: "Start with Python meanwhile" }).click();
+  await expect(heading(page, "Make Python say something")).toBeVisible();
+});
+
+test("the quiz can be skipped", async ({ page }) => {
+  await page.goto("/quiz/");
+  await page.getByRole("link", { name: "Skip the quiz" }).click();
+  await expect(heading(page, "Courses")).toBeVisible();
+});
+
+test("a returning learner resumes, and sees progress on the catalogue and paths", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(LESSON);
+  await write(page, "x = 1");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await page.goto("/");
+  await resume(page).getByRole("link", { name: "Resume: Make Python say something" }).click();
+  await expect(heading(page, "Make Python say something")).toBeVisible();
+
+  await pass(page);
+  await page.goto("/");
+  await expect(resume(page).getByRole("link", { name: "Resume: Give a value a name" })).toBeVisible();
+  await page.goto("/courses/");
+  await expect(page.getByText("1 of 6 passed")).toBeVisible();
+  await page.goto("/paths/");
+  await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 46 lessons passed");
+});
+
+test("home and paths still lead to lessons when storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      value: {
+        open() {
+          throw new Error("blocked");
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Start the first lesson" })).toBeVisible();
+  await page.goto("/quiz/");
+  await page.getByRole("button", { name: "Suggest a path" }).click();
+  await expect(page.getByRole("link", { name: "Start: Make Python say something" })).toBeVisible();
+  await page.goto("/paths/");
+  await expect(page.getByRole("link", { name: "Start: Make Python say something" }).first()).toBeVisible();
+  // Nothing can be read, so no count is claimed.
+  await expect(page.getByText("lessons passed")).toHaveCount(0);
+});
+
+test("a learner who has passed everything written is not treated as new", async ({ page }) => {
+  const stamp = "2026-03-01T10:00:00.000Z";
+  const written = [
+    "print-a-message",
+    "name-a-value",
+    "do-the-sums",
+    "put-values-in-text",
+    "ask-for-text",
+    "ask-for-numbers",
+  ];
+  const file = {
+    app: "S.Code.S",
+    schemaVersion: 1,
+    exportedAt: stamp,
+    lessonProgress: written.map((lesson) => ({
+      lessonSlug: `python-foundations/${lesson}`,
+      courseSlug: "python-foundations",
+      status: "completed",
+      files: {},
+      completedAt: stamp,
+      updatedAt: stamp,
+    })),
+    attempts: [],
+    rewards: [],
+    achievements: [],
+    activityDays: [],
+    settings: {},
+  };
+  await page.goto("/progress/");
+  await page.getByLabel("Import file").setInputFiles({
+    name: "all.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(file)),
+  });
+  await expect(page.getByRole("status")).toContainText("Imported 6 lessons");
+  await page.goto("/");
+  await expect(page.getByText("passed every lesson written so far")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  for (const address of ["/quiz/", "/paths/"]) {
+    test(`${address} is accessible and fits a phone in the ${colorScheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      await page.setViewportSize({ width: 375, height: 740 });
+      await page.goto(address);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+}

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { CourseOutline } from "@/features/catalog/courses";
 
-type Props = { course: CourseOutline; ready?: boolean; level?: "h2" | "h3" };
+type Props = { course: CourseOutline; ready?: boolean; level?: "h2" | "h3"; progress?: string };
 
-export function ModulePanel({ course, ready = false, level: Heading = "h3" }: Props) {
+export function ModulePanel({ course, ready = false, level: Heading = "h3", progress }: Props) {
   return (
     <article className="flex h-full flex-col rounded-panel border border-line bg-panel">
       <Heading className="border-b border-line px-4 py-3 text-lg font-bold">
@@ -23,6 +23,12 @@ export function ModulePanel({ course, ready = false, level: Heading = "h3" }: Pr
         <dd>{course.plannedLessons}</dd>
         <dt className="text-ink-muted">You finish with</dt>
         <dd>{course.finalProject}</dd>
+        {progress && (
+          <>
+            <dt className="text-ink-muted">Your progress</dt>
+            <dd>{progress}</dd>
+          </>
+        )}
         {!ready && (
           <>
             <dt className="text-ink-muted">Status</dt>

@@ -3,13 +3,23 @@
 import { useState } from "react";
 import { ModulePanel } from "@/components/ModulePanel";
 import { Button } from "@/components/ui/Button";
+import { useHydrated } from "@/lib/useHydrated";
+import { passedIn, useProgress } from "../progress/useProgress";
 import type { CourseOutline } from "./courses";
 
 const CONTROL = "mt-1 block min-h-11 w-full rounded-panel border border-line bg-panel px-3 font-normal";
 const NONE = { search: "", topic: "", level: "" };
 
-export function Catalogue({ courses }: { courses: (CourseOutline & { ready: boolean })[] }) {
+/** `written` names the lessons a course has so far. */
+export function Catalogue({ courses }: { courses: (CourseOutline & { written: string[] })[] }) {
   const [filter, setFilter] = useState(NONE);
+  const { state } = useProgress();
+  const hydrated = useHydrated();
+  const progressIn = ({ slug, written }: { slug: string; written: string[] }) => {
+    if (!written.length || !state || state === "off") return undefined;
+    const passed = passedIn(state, slug);
+    return `${written.filter((lesson) => passed.has(`${slug}/${lesson}`)).length} of ${written.length} passed`;
+  };
   const search = filter.search.trim().toLowerCase();
   const shown = courses.filter(
     (course) =>
@@ -36,7 +46,7 @@ export function Catalogue({ courses }: { courses: (CourseOutline & { ready: bool
 
   return (
     <>
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <fieldset aria-label="Filters" disabled={!hydrated} className="mt-6 grid gap-4 sm:grid-cols-3">
         <label className="text-sm font-bold">
           Search courses
           <input
@@ -48,7 +58,7 @@ export function Catalogue({ courses }: { courses: (CourseOutline & { ready: bool
         </label>
         {select("topic", "Topic")}
         {select("level", "Difficulty")}
-      </div>
+      </fieldset>
       {shown.length === 0 ? (
         <div className="mt-8">
           <p className="mb-3">No courses match.</p>
@@ -60,7 +70,12 @@ export function Catalogue({ courses }: { courses: (CourseOutline & { ready: bool
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {shown.map((course) => (
             <li key={course.slug}>
-              <ModulePanel course={course} ready={course.ready} level="h2" />
+              <ModulePanel
+                course={course}
+                ready={course.written.length > 0}
+                level="h2"
+                progress={progressIn(course)}
+              />
             </li>
           ))}
         </ul>

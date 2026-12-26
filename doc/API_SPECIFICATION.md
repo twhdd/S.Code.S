@@ -89,6 +89,7 @@ interface ProgressStore {
   recordAttempt(course: string, lesson: string, report: CheckReport): Promise<RewardSummary>
   getSummary(): Promise<{ xp: number; level: number; streak: number }>
   setWeeklyTarget(days: number): Promise<void>
+  setPath(pathSlug: string): Promise<void>
   resetCourse(courseSlug: string): Promise<void>
   exportAll(): Promise<Blob>
   importAll(file: Blob, mode: "merge" | "replace"): Promise<ImportSummary>

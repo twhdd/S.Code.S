@@ -184,6 +184,24 @@ describe("export and import", () => {
     expect((await store.getState()).settings).toMatchObject({ weeklyTargetDays: 5, lastExportAt: expect.any(String) });
   });
 
+  test("remembers the chosen path, through an export and import, and a course reset", async () => {
+    const store = await used();
+    await store.setPath("work-with-data");
+    await store.resetCourse(COURSE);
+    const { store: other } = fresh();
+    await other.importAll(await store.exportAll(), "replace");
+    expect((await other.getState()).settings.pathSlug).toBe("work-with-data");
+  });
+
+  test("merging keeps the path chosen here", async () => {
+    const { store: phone } = fresh();
+    await phone.setPath("build-for-the-web");
+    const store = await used();
+    await store.setPath("work-with-data");
+    await store.importAll(await phone.exportAll(), "merge");
+    expect((await store.getState()).settings.pathSlug).toBe("work-with-data");
+  });
+
   test("replacing removes what the file does not have", async () => {
     const store = await used();
     const { store: empty } = fresh();

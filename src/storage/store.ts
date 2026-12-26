@@ -283,6 +283,12 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         await settings.put({ ...(await settings.get("settings")), weeklyTargetDays }, "settings");
       }),
 
+    setPath: (pathSlug: string) =>
+      write(async (tx) => {
+        const settings = tx.objectStore("settings");
+        await settings.put({ ...(await settings.get("settings")), pathSlug }, "settings");
+      }),
+
     /** Removes the course's code and passes. XP already earned stays, and is not paid again. */
     resetCourse: (course: string) =>
       write(async (tx) => {
