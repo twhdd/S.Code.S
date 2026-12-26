@@ -51,6 +51,16 @@ describe("running JavaScript", () => {
     expect(result.value).toBe(5);
   });
 
+  test.each([
+    ["", undefined],
+    ["return 0 / 0", NaN],
+    ["return 1 / 0", Infinity],
+  ])("does not turn %j into null", async (body, expected) => {
+    const result = await run(`function f() { ${body} }`, { call: { function: "f", args: [] } });
+    expect(result.status).toBe("ok");
+    expect(result.value).toBe(expected);
+  });
+
   test("says when the named function does not exist", async () => {
     const result = await run("const x = 1;", { call: { function: "add", args: [] } });
     expect(result.status).toBe("error");

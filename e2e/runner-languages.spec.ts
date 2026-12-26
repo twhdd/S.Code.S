@@ -94,6 +94,20 @@ for (const [language, program] of Object.entries(programs) as [Language, (typeof
   });
 }
 
+test("javascript: timers work in the browser", async ({ page }) => {
+  await open(page);
+  const code = 'setTimeout(() => console.log("later"), 10); const t = setInterval(() => {}, 5); clearInterval(t);';
+  const result = await run(page, "javascript", { "main.js": code });
+  expect(result, result.stderr).toMatchObject({ status: "ok", stdout: "later\n" });
+});
+
+test("learner code cannot restart its own time limit", async ({ page }) => {
+  await open(page);
+  const code = 'setInterval(() => postMessage({ type: "running" }), 1000);';
+  const result = await run(page, "javascript", { "main.js": code });
+  expect(result.status, result.stderr).toBe("timeout");
+});
+
 test("a flood of output is cut at 64 KB", async ({ page }) => {
   await open(page);
   const result = await run(page, "javascript", { "main.js": "while (true) console.log('x'.repeat(100))" });
@@ -150,6 +164,22 @@ test("web: shows the page and checks what is on it", async ({ page }) => {
   ]);
   expect(report.results.filter((result) => !result.passed)).toEqual([]);
   expect((await run(page, "web", files)).stdout).toBe("ready\n");
+});
+
+test("web: runs the page's scripts and styles where the page links them", async ({ page }) => {
+  await open(page);
+  const report = await check(
+    page,
+    "web",
+    {
+      "index.html":
+        '<link rel="stylesheet" href="./style.css"><p></p><script src="./script.js"></script><script>greet()</script>',
+      "style.css": "p { color: rgb(0, 0, 255); }",
+      "script.js": "function greet() { document.querySelector('p').textContent = 'hello'; }",
+    },
+    [{ id: "p", type: "dom", selector: "p", text: "hello", style: "color", value: "rgb(0, 0, 255)", ...text }],
+  );
+  expect(report.passed, JSON.stringify(report)).toBe(true);
 });
 
 test("web: an endless loop is stopped and the next run works", async ({ page }) => {

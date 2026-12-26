@@ -70,7 +70,9 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 - Runtime files allow cross-origin reads, which the sandbox requires. They are public files. The rest of the app does not allow it.
 - Output is capped at 64 KB. A content security policy blocks requests to other sites.
 - Messages in both directions are validated with Zod.
-- The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy should send the same one. Without it, the iframe still protects storage and the page, but only the `<meta>` policy stops learner code from reaching the network. M2a adds the [headers the sandbox needs](RUNTIME_EVALUATION.md#what-the-sandbox-needs).
+- The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy should send the same one. Without it, the iframe still protects storage and the page, but only the `<meta>` policy stops learner code from reaching the network. Files under `/runner/` get their own policy and allow cross-origin reads ([headers the sandbox needs](RUNTIME_EVALUATION.md#what-the-sandbox-needs)). The runner page also adds that policy to itself, built from its own address, and refuses to run unless the sandbox has given it no origin.
+- The launcher sends `localhost` to `127.0.0.1`, so progress is saved under one address.
+- `npm run build` bundles `src/runner/` and copies the pinned runtimes into `public/runner/`, which Git ignores.
 
 ## Limits
 

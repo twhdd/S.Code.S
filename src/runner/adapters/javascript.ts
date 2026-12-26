@@ -33,7 +33,14 @@ function constructsIn(node: unknown, found = new Set<string>()): Set<string> {
 
 /** Stands in for the timer functions so a program is not over while timers wait. */
 function trackTimers(onError: (error: unknown) => void) {
-  const real = { setTimeout, clearTimeout, setInterval, clearInterval };
+  const original = { setTimeout, clearTimeout, setInterval, clearInterval };
+  // Browsers reject these when called as methods of another object.
+  const real = {
+    setTimeout: original.setTimeout.bind(globalThis),
+    clearTimeout: original.clearTimeout.bind(globalThis),
+    setInterval: original.setInterval.bind(globalThis),
+    clearInterval: original.clearInterval.bind(globalThis),
+  };
   const pending = new Set<unknown>();
   let idle = () => {};
   const settle = () => pending.size === 0 && idle();
@@ -76,7 +83,7 @@ function trackTimers(onError: (error: unknown) => void) {
         idle = resolve;
         settle();
       }),
-    restore: () => void Object.assign(globalThis, real),
+    restore: () => void Object.assign(globalThis, original),
   };
 }
 
@@ -129,7 +136,8 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
     const found = await program(consoleForLearner, input, input);
     if (job.call) {
       if (typeof found !== "function") throw new Error(`There is no function called "${name}".`);
-      value = JSON.parse(JSON.stringify((await found(...job.call.args)) ?? null));
+      // A copy that can be sent in a message, keeping undefined, NaN and Infinity apart from null.
+      value = structuredClone(await found(...job.call.args));
     }
     await timers.finished();
   } catch (error) {

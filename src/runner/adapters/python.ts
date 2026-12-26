@@ -30,7 +30,11 @@ def _scodes_run(source, inspect, name, args):
             if not callable(namespace.get(name)):
                 raise NameError(f'There is no function called "{name}".')
             value = namespace[name](*json.loads(args))
-            outcome["value"] = json.loads(json.dumps(value, default=repr))
+            try:
+                outcome["value"] = json.loads(json.dumps(value, default=repr, allow_nan=False))
+            except ValueError:
+                # JSON has no infinity or NaN.
+                outcome["value"] = repr(value)
     except SystemExit:
         pass
     except BaseException as error:

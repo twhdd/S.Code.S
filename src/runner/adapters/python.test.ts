@@ -54,6 +54,11 @@ describe("running Python", () => {
     expect(result.value).toEqual([1, "x"]);
   });
 
+  test("returns infinity as a value rather than failing to report it", async () => {
+    const result = await run("def f():\n    return float('inf')", { call: { function: "f", args: [] } });
+    expect(result).toMatchObject({ status: "ok", value: "inf" });
+  });
+
   test("lists the constructs the source uses", async () => {
     const result = await run('s = "while"\nfor i in s:\n    pass', { inspect: true });
     expect(result.constructs).toContain("For");

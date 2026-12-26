@@ -2,7 +2,7 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1 is complete. M2a is next.
+Status: M1 and M2a are complete. M3 and M2b are next.
 
 | M | Delivers | Exit test |
 |---|---|---|

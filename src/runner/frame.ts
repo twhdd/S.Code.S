@@ -5,7 +5,7 @@
 import { runnerPolicy } from "../../launcher/policy.mjs";
 import { createOutput } from "./output";
 import type { Job, Language, Outcome, RunResult, WorkerMessage } from "./protocol";
-import { runPreview } from "./web/preview";
+import { discardPreview, runPreview } from "./web/preview";
 
 const LOAD_LIMIT_MS = 60_000;
 const RUN_LIMIT_MS = 5_000;
@@ -26,7 +26,7 @@ const WORKERS: Partial<Record<Language, string>> = {
 /** These start afresh for every run, so nothing carries over. */
 const SINGLE_USE: Language[] = ["javascript"];
 
-type Slot = { worker: Worker; ready: boolean };
+type Slot = { worker: Worker; url: string; ready: boolean };
 const slots = new Map<Language, Slot>();
 let stopCurrent: (() => void) | null = null;
 
@@ -35,13 +35,17 @@ const reply = (message: object) => parent.postMessage(message, "*");
 function start(language: Language): Slot {
   const script = `self.BASE=${JSON.stringify(base)};importScripts(${JSON.stringify(base + WORKERS[language])});`;
   const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
-  const slot = { worker: new Worker(url), ready: false };
+  const slot = { worker: new Worker(url), url, ready: false };
   slots.set(language, slot);
   return slot;
 }
 
 function discard(language: Language) {
-  slots.get(language)?.worker.terminate();
+  const slot = slots.get(language);
+  if (slot) {
+    slot.worker.terminate();
+    URL.revokeObjectURL(slot.url);
+  }
   slots.delete(language);
 }
 
@@ -51,6 +55,7 @@ function runWeb(id: number, job: Job) {
   const finish = (status: RunResult["status"], outcome?: Outcome) => {
     clearTimeout(timer);
     stopCurrent = null;
+    if (status === "stopped" || status === "timeout") discardPreview();
     const result: RunResult = {
       diagnostics: [],
       ...outcome,
@@ -77,6 +82,7 @@ function run(id: number, job: Job) {
   let began = performance.now();
   let timer = setTimeout(() => fail("Loading took too long."), LOAD_LIMIT_MS);
   let cut = false;
+  let running = false;
 
   const end = () => {
     clearTimeout(timer);
@@ -113,7 +119,9 @@ function run(id: number, job: Job) {
       send();
     } else if (data?.type === "load-failed") {
       fail(String(data.message));
-    } else if (data?.type === "running") {
+    } else if (data?.type === "running" && !running) {
+      // Only once: learner code could send this again to restart its own time limit.
+      running = true;
       clearTimeout(timer);
       began = performance.now();
       timer = setTimeout(() => finish("timeout"), RUN_LIMIT_MS);

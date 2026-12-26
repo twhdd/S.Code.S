@@ -53,14 +53,24 @@ function buildPage(job: Job): string {
   const page = new DOMParser().parseFromString(job.files["index.html"] ?? "", "text/html");
   const element = (tag: string, text: string) => Object.assign(page.createElement(tag), { textContent: text });
 
-  // The lesson's files are put inline, so links to them are not needed.
-  page.querySelector('link[href="style.css"]')?.remove();
-  page.querySelector('script[src="script.js"]')?.remove();
   for (const script of page.querySelectorAll("script:not([src])")) {
     script.textContent = guardLoops(script.textContent ?? "");
   }
-  if (job.files["style.css"]) page.head.append(element("style", job.files["style.css"]));
-  if (job.files["script.js"]) page.body.append(element("script", guardLoops(job.files["script.js"])));
+  // The lesson's files are put inline, where the page links them so the order stays the same.
+  const link = page.querySelector('link[href="style.css"], link[href="./style.css"]');
+  const style = element("style", job.files["style.css"] ?? "");
+  if (link) link.replaceWith(style);
+  else page.head.append(style);
+
+  const tag = page.querySelector('script[src="script.js"], script[src="./script.js"]');
+  const script = element("script", guardLoops(job.files["script.js"] ?? ""));
+  // Inline scripts cannot be deferred, so a deferred one goes to the end of the page.
+  const deferred = tag?.hasAttribute("defer") || tag?.getAttribute("type") === "module";
+  if (tag && !deferred) tag.replaceWith(script);
+  else {
+    tag?.remove();
+    page.body.append(script);
+  }
 
   const queries = JSON.stringify(job.query ?? []).replaceAll("<", "\\u003c");
   page.head.prepend(element("script", HARNESS.replace("QUERIES", () => queries)));
@@ -70,9 +80,15 @@ function buildPage(job: Job): string {
 let shown: HTMLIFrameElement | null = null;
 let stopListening = () => {};
 
-export function runPreview(job: Job, write: Write, done: (outcome: Outcome) => void) {
+/** Removes the page, so that a stopped or runaway one does not keep running. */
+export function discardPreview() {
   stopListening();
   shown?.remove();
+  shown = null;
+}
+
+export function runPreview(job: Job, write: Write, done: (outcome: Outcome) => void) {
+  discardPreview();
   if (job.inspect) return done({ status: "ok", diagnostics: [], constructs: constructsOf(job) });
 
   const frame = document.createElement("iframe");

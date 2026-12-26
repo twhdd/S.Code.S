@@ -15,10 +15,22 @@ test.afterAll(async () => {
   await other?.close();
 });
 
+/** Saves something the way the app will, for the probes to look for. */
+function saveProgress(page: Page) {
+  return page.evaluate(async () => {
+    await (await caches.open("progress")).put("/saved", new Response("secret"));
+    await new Promise((done) => {
+      const open = indexedDB.open("progress");
+      open.onupgradeneeded = () => open.result.createObjectStore("lessons");
+      open.onsuccess = () => done(open.result.close());
+    });
+  });
+}
+
 /** Learner code that tries every way out of a worker. Each attempt has its own path. */
-function probes(site: string, tag: string) {
+function probes(site: string, tag: string, app: string) {
   return `
-const site = ${JSON.stringify(site)}, tag = ${JSON.stringify(tag)};
+const site = ${JSON.stringify(site)}, tag = ${JSON.stringify(tag)}, app = ${JSON.stringify(app)};
 const url = (name) => site + "/" + tag + "-" + name;
 const report = {};
 const attempt = async (name, action) => {
@@ -41,8 +53,12 @@ await attempt("nested", () => new Promise((ok, no) => {
   worker.onmessage = (event) => (event.data ? ok() : no(new Error("blocked")));
   worker.onerror = no;
 }));
-await attempt("indexeddb", () => new Promise((ok, no) => { const open = indexedDB.open("probe"); open.onsuccess = ok; open.onerror = no; }));
-await attempt("caches", () => caches.open("probe"));
+await attempt("indexeddb", () => new Promise((ok, no) => {
+  const open = indexedDB.open("progress");
+  open.onsuccess = () => (open.result.objectStoreNames.contains("lessons") ? ok() : no(new Error("empty")));
+  open.onerror = no;
+}));
+await attempt("caches", async () => { if (!(await caches.match(app + "/saved"))) throw new Error("empty"); });
 console.log(JSON.stringify(report));
 `;
 }
@@ -76,11 +92,13 @@ function runInFrame(page: Page, code: string) {
 test("the probes do get out of an unprotected page", async ({ page }) => {
   await page.goto(`${bare.url}/blank`);
   const tag = `control-${test.info().project.name}`;
-  await page.evaluate(async (code) => {
-    const source = `(async () => {${code}})().then(() => postMessage(1))`;
+  await saveProgress(page);
+  const report = await page.evaluate(async (code) => {
+    const source = `console.log = (text) => postMessage(text); (async () => {${code}})()`;
     const worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
-    await new Promise((done) => (worker.onmessage = done));
-  }, probes(other.url, tag));
+    return new Promise<string>((done) => (worker.onmessage = (event) => done(event.data)));
+  }, probes(other.url, tag, bare.url));
+  expect(JSON.parse(report)).toMatchObject({ indexeddb: "reached", caches: "reached" });
   for (const name of ["fetch", "nocors", "xhr", "websocket", "eventsource", "importscripts", "import"]) {
     expect(other.hits, name).toContain(`/${tag}-${name}`);
   }
@@ -90,7 +108,8 @@ for (const host of ["launcher", "static host without headers"] as const) {
   test(`learner code cannot reach the network or storage (${host})`, async ({ page }) => {
     await page.goto(host === "launcher" ? "/" : `${bare.url}/`);
     const tag = `${host === "launcher" ? "a" : "b"}-${test.info().project.name}`;
-    const result = await runInFrame(page, probes(other.url, tag));
+    await saveProgress(page);
+    const result = await runInFrame(page, probes(other.url, tag, new URL(page.url()).origin));
 
     expect(result.status, result.stderr).toBe("ok");
     const report: Record<string, string> = JSON.parse(result.stdout);

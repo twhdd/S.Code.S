@@ -26,6 +26,8 @@ export type CheckReport = {
   passed: boolean;
   results: { id: string; passed: boolean; message: string; hint?: string }[];
   diagnostics: Diagnostic[];
+  /** The learner stopped the run, so this is not an attempt. */
+  stopped?: boolean;
 };
 
 const SUPPORTED: Record<Language, CheckType[]> = {
@@ -53,7 +55,8 @@ function sameValue(a: unknown, b: unknown): boolean {
 function tidy(text: string, rule: "exact" | "trim" | "ignore") {
   if (rule === "exact") return text;
   if (rule === "ignore") return text.replace(/\s+/g, "");
-  return text.replace(/[ \t\r]+$/gm, "").trimEnd();
+  // Indentation can be the point of an exercise, so only whole blank lines go from the start.
+  return text.replace(/[ \t\r]+$/gm, "").replace(/^\n+/, "").trimEnd();
 }
 
 function jobFor(check: Check, language: Language, files: Files): Job {
@@ -104,6 +107,9 @@ export async function runChecks(
   const unsupported = checks.find((check) => !SUPPORTED[language].includes(check.type));
   if (unsupported) throw new Error(`${language} does not support the "${unsupported.type}" check.`);
 
+  const vague = checks.find((check) => check.type === "dom" && check.value !== undefined && !check.attribute && !check.style);
+  if (vague) throw new Error(`Check "${vague.id}" gives a value but names no attribute or style.`);
+
   const runs = new Map<string, RunResult>();
   const results: CheckReport["results"] = [];
   let diagnostics: Diagnostic[] = [];
@@ -112,6 +118,7 @@ export async function runChecks(
     const job = jobFor(check, language, files);
     const key = JSON.stringify(job);
     const result = runs.get(key) ?? (await run(job));
+    if (result.status === "stopped") return { passed: false, stopped: true, results: [], diagnostics };
     runs.set(key, result);
     if (!diagnostics.length) diagnostics = result.diagnostics;
     const passed = result.status === "ok" && holds(check, result);

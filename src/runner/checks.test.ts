@@ -71,6 +71,24 @@ describe("checking a learner's program", () => {
     expect(jobs).toHaveLength(1);
   });
 
+  test("forgives blank lines before the output, but not indentation", async () => {
+    const check = { type: "output", expected: "5" } as const;
+    expect(await passes(check, { stdout: "\n\n5\n" })).toBe(true);
+    expect(await passes(check, { stdout: "  5\n" })).toBe(false);
+  });
+
+  test("refuses a page check that compares a value without saying of what", async () => {
+    await expect(passes({ type: "dom", selector: "p", value: "red" }, {}, "web")).rejects.toThrow("attribute");
+  });
+
+  test("abandons the remaining checks when the learner stops", async () => {
+    const { run, jobs } = fakeRun(() => ({ status: "stopped" }));
+    const checks: Check[] = ["1", "2"].map((stdin) => ({ id: stdin, type: "output", stdin, expected: "", ...base }));
+    const report = await runChecks(run, { language: "python", files: {}, checks });
+    expect(report).toMatchObject({ passed: false, stopped: true, results: [] });
+    expect(jobs).toHaveLength(1);
+  });
+
   test("refuses a check the language does not support", async () => {
     const { run } = fakeRun(() => ({}));
     const checks: Check[] = [{ id: "a", type: "query", rows: [], ordered: true, ...base }];

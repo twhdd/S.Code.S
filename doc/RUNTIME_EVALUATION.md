@@ -29,7 +29,7 @@ Program times are from runs outside the sandbox. The sandbox runs had up to six 
 
 ## What the sandbox needs
 
-Found by testing. The launcher does not do these yet; M2a adds them.
+Found by testing. M2a added all of them; the policy is in `launcher/policy.mjs`.
 
 1. `'wasm-unsafe-eval'` in `script-src`. WebKit refuses to run WebAssembly without it.
 2. The policy must name the app's address. Inside the sandbox, `'self'` does not match in Chromium or WebKit.
@@ -37,7 +37,31 @@ Found by testing. The launcher does not do these yet; M2a adds them.
 4. `Access-Control-Allow-Origin` on runtime files, because the sandbox counts as a separate origin.
 5. Classic workers that use `import()`. Chromium does not start module workers in the sandbox.
 
-With these in place, code in the sandbox page could not reach `localStorage`, IndexedDB, the parent page or another website, in any of the three browsers. M2a must repeat this check from inside the worker, where learner code runs.
+With these in place, code in the sandbox page could not reach `localStorage`, IndexedDB, the parent page or another website, in any of the three browsers.
+
+## M2a results
+
+`e2e/runner-isolation.spec.ts` repeats that check from inside the worker, where learner code runs, in Chromium, Firefox and WebKit. A second local server stands for another website and received no requests, both through the launcher and from a host that sends no headers. The same probes do reach it from an unprotected page. A worker started from a blob therefore inherits a policy that the runner page adds in a `<meta>` tag, and that tag can be written at run time from the page's own address.
+
+Python, JavaScript, SQL and HTML preview run this way.
+
+| | Python (Pyodide 314.0.8) | SQL (sql.js 1.17.0) |
+|---|---|---|
+| Size | 13.5 MB, 6.4 MB compressed | 0.8 MB, 0.4 MB compressed |
+
+The first Python run took 3.7 to 4.3 s from the launcher on the development computer, including loading Python; the next took under 0.1 s.
+
+Two things that needed work:
+
+- Pyodide 314 supports module workers only. The Python worker makes `importScripts` throw, which is how Pyodide recognises one, and loads `pyodide.mjs` with `import()`. A Pyodide upgrade can break this; the browser tests would show it.
+- The app's policy forbids `eval`, so Zod runs with `jitless` set.
+
+## Limits of the web preview
+
+A learner's page runs scripts in a document, not a worker.
+
+- Endless loops are stopped by adding a time check to every loop in `<script>` blocks and `script.js`. Loops in inline event attributes such as `onclick` are not covered.
+- **A page can reach the network through WebRTC in Chromium and Firefox.** No security policy directive covers it; a test saw UDP packets arrive from the preview, both through the launcher and without headers. WebKit does not offer WebRTC in the sandbox, and workers have none in any browser, so Python, JavaScript and SQL programs are unaffected. The page cannot read saved progress, so only its own contents and what is typed into it could leave. Not yet fixed.
 
 ## Decisions
 
