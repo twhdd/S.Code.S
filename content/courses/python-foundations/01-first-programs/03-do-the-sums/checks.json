@@ -1,0 +1,16 @@
+[
+  {
+    "id": "total",
+    "type": "output",
+    "expected": "48",
+    "message": "The total should be 48.",
+    "hint": "The total is the price once for each person."
+  },
+  {
+    "id": "multiplied",
+    "type": "source",
+    "construct": "Mult",
+    "message": "Python did not multiply anything.",
+    "hint": "Use * between the two variables."
+  }
+]

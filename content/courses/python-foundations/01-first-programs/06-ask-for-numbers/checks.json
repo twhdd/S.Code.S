@@ -1,0 +1,18 @@
+[
+  {
+    "id": "from-twenty",
+    "type": "output",
+    "expected": "21",
+    "message": "With the input 20, the answer should be 21.",
+    "hint": "Wrap input() in int() so that you can add 1 to it.",
+    "stdin": "20"
+  },
+  {
+    "id": "from-seven",
+    "type": "output",
+    "expected": "8",
+    "message": "The answer does not change with the age.",
+    "hint": "Work the answer out from the number that was read.",
+    "stdin": "7"
+  }
+]

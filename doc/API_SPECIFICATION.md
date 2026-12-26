@@ -96,10 +96,16 @@ interface ProgressStore {
 ## Lesson files
 
 ```
-content/courses/<course>/<chapter>/<lesson>/
-  lesson.md      instructions; front matter has slug, title, minutes
-  starter/       files the learner begins with
-  checks.json
-  solution/      must pass
-  wrong/<case>/  each must fail, naming the check expected to catch it
+content/courses/<course>/
+  course.json          title, language
+  <NN-chapter>/
+    chapter.json       title
+    <NN-lesson>/
+      lesson.md        instructions; front matter has slug, title, minutes
+      starter/         files the learner begins with; must not pass
+      checks.json
+      solution/        must pass
+      wrong/<check-id>--<what-is-wrong>/   the named check must fail it
 ```
+
+Folders are read in name order. `src/features/content/load.ts` defines the fields and rejects unknown ones. `npm run validate:content` runs every lesson through the check engine; it can run Python only so far, and each new course language has to be added to `courses.test.ts`.

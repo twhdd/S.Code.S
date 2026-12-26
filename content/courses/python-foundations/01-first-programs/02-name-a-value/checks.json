@@ -1,0 +1,16 @@
+[
+  {
+    "id": "twice",
+    "type": "output",
+    "expected": "Lisbon\nLisbon",
+    "message": "The output should be Lisbon on two lines.",
+    "hint": "Print the variable two times, without quotation marks around its name."
+  },
+  {
+    "id": "stored",
+    "type": "source",
+    "construct": "Assign",
+    "message": "The city is not stored in a variable.",
+    "hint": "Start with city = followed by the text in quotation marks."
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "greets-sam",
+    "type": "output",
+    "expected": "Hello, Sam!",
+    "message": "With the input Sam, the greeting does not match.",
+    "hint": "Check the comma, the space and the exclamation mark.",
+    "stdin": "Sam"
+  },
+  {
+    "id": "greets-anyone",
+    "type": "output",
+    "expected": "Hello, Priya!",
+    "message": "The greeting does not change with the name.",
+    "hint": "Put the variable that holds input() inside the text, not a fixed name.",
+    "stdin": "Priya"
+  }
+]

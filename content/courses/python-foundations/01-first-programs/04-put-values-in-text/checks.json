@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sentence",
+    "type": "output",
+    "expected": "Ada scored 7 points.",
+    "message": "The sentence does not match.",
+    "hint": "Check the f before the quotation mark, the curly brackets and the full stop."
+  },
+  {
+    "id": "f-string",
+    "type": "source",
+    "construct": "JoinedStr",
+    "message": "The sentence is not built with an f-string.",
+    "hint": "Write f\"...\" and put name and score in curly brackets."
+  },
+  {
+    "id": "uses-values",
+    "type": "source",
+    "construct": "FormattedValue",
+    "message": "The f-string does not use the variables.",
+    "hint": "Put name and score inside curly brackets instead of typing their values."
+  }
+]
