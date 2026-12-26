@@ -1,8 +1,8 @@
-# Patchbay
+# S.Code.S
 
 A free app for learning to program by writing and running real code. It works offline, needs no account, and keeps your work on your device.
 
-"Patchbay" is a working name. The app is at an early stage: the foundation is in place and the courses are being written.
+The app is at an early stage: the foundation is in place and the courses are being written.
 
 ## Run it
 
@@ -14,7 +14,7 @@ npm run build
 npm start
 ```
 
-Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. If another program uses the port, close it, or set `PATCHBAY_PORT` and keep using the same number.
+Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. If another program uses the port, close it, or set `SCODES_PORT` and keep using the same number.
 
 ## Work on it
 

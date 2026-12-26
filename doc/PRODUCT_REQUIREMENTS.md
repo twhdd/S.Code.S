@@ -1,6 +1,6 @@
-# Product requirements: Patchbay
+# Product requirements: S.Code.S
 
-Patchbay is a free app for learning to program by writing and running real code. It works as a download from GitHub or as a static website, from the same build. "Patchbay" is a working name; check it for trademark conflicts before launch.
+S.Code.S is a free app for learning to program by writing and running real code. It works as a download from GitHub or as a static website, from the same build. Check the name for trademark conflicts before launch.
 
 ## Principles
 

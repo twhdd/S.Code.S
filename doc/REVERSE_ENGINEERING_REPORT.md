@@ -8,7 +8,7 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 
 ## Boundaries
 
-- The reference informs which problems a learning platform must solve. **Patchbay** (working name) has its own identity, theme, palette, artwork, course structure and lesson text.
+- The reference informs which problems a learning platform must solve. **S.Code.S** has its own identity, theme, palette, artwork, course structure and lesson text.
 - The reference's terms prohibit copying any part of the service and excessive automated requests (E31). Sampling was limited to a few pages of each type, with no crawl and no asset or lesson extraction. Anyone planning a public launch should get their own legal advice on those terms.
 - The linked MIMIC skill defaults to mirroring a site. Only its observation and evidence-labelling discipline was used. Neither linked skill was installed or executed.
 
@@ -51,7 +51,7 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 ### 8. XP, levels, streaks and achievements
 - Verified: sampled exercises give 10 XP and the sampled challenge 5 XP (E06, E17).
 - Verified: profiles show level, XP, rank, badges and day streak (E21). Some editor tools unlock by XP (E13).
-- Verified: an opt-in 30-day challenge uses a virtual pet as its reward (E23), with a grace period of three missed days (E38). Patchbay has no equivalent in version 1.
+- Verified: an opt-in 30-day challenge uses a virtual pet as its reward (E23), with a grace period of three missed days (E38). S.Code.S has no equivalent in version 1.
 - Unknown: level curve, rank thresholds, badge criteria, streak rules and time zone.
 
 ### 9. Learning journeys
@@ -91,9 +91,9 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 ### 16. Schools
 - Verified: group licences with a teacher dashboard (E40).
 
-## What Patchbay does differently
+## What S.Code.S does differently
 
-| Reference behaviour | Patchbay decision |
+| Reference behaviour | S.Code.S decision |
 |---|---|
 | Later chapters, projects and most challenge packs are paid (E33, E34) | Everything is free and open. |
 | Later exercises are masked (E05) | All titles are visible; order is a recommendation. |

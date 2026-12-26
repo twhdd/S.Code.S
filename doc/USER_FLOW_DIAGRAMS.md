@@ -1,6 +1,6 @@
 # User flows
 
-These are Patchbay's flows. Observed reference behaviour is in REVERSE_ENGINEERING_REPORT.md.
+These are S.Code.S's flows. Observed reference behaviour is in REVERSE_ENGINEERING_REPORT.md.
 
 ## First use
 
@@ -62,7 +62,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A[Export file] --> B[Open Patchbay elsewhere]
+  A[Export file] --> B[Open S.Code.S elsewhere]
   B --> C[Choose file]
   C --> D{Valid?}
   D -->|no| E[Explain why, change nothing]

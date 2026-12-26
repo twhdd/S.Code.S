@@ -12,7 +12,7 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure" },
   webServer: {
     command: "node launcher/start.mjs",
-    env: { PATCHBAY_PORT: String(PORT) },
+    env: { SCODES_PORT: String(PORT) },
     url: `http://127.0.0.1:${PORT}`,
   },
   projects: [

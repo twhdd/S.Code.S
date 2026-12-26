@@ -7,11 +7,11 @@ import { PortInUseError, startServer } from "./server.mjs";
 const DEFAULT_PORT = 4173;
 
 function readPort() {
-  const value = process.env.PATCHBAY_PORT;
+  const value = process.env.SCODES_PORT;
   if (value === undefined) return DEFAULT_PORT;
   const port = Number(value);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error(`PATCHBAY_PORT must be a number from 1 to 65535, but it is "${value}".`);
+    throw new Error(`SCODES_PORT must be a number from 1 to 65535, but it is "${value}".`);
   }
   return port;
 }
@@ -22,13 +22,13 @@ async function main() {
     throw new Error('The app has not been built yet. Run "npm run build", then try again.');
   }
   const app = await startServer({ root, port: readPort() });
-  console.log(`Patchbay is running at ${app.url}`);
+  console.log(`S.Code.S is running at ${app.url}`);
   console.log("Open that address in your browser. Press Ctrl+C here to stop.");
 }
 
 main().catch((error) => {
   if (error instanceof PortInUseError) {
-    console.error(`${error.message} Patchbay may already be running: try http://127.0.0.1:${error.port}/`);
+    console.error(`${error.message} S.Code.S may already be running: try http://127.0.0.1:${error.port}/`);
     console.error("Otherwise close the program using that port. Your progress is tied to this address,");
     console.error("so starting on a different port would show an empty copy of the app.");
   } else {
