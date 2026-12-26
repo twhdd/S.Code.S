@@ -1,0 +1,131 @@
+import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { PortInUseError, startServer } from "./server.mjs";
+
+let workspace;
+let app;
+
+// node:http rather than fetch, because fetch tidies "../" and forbids setting Host.
+function send(requestPath, { method = "GET", headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = request(
+      { host: "127.0.0.1", port: app.port, path: requestPath, method, headers },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () =>
+          resolve({
+            status: res.statusCode,
+            headers: res.headers,
+            body: Buffer.concat(chunks).toString("utf8"),
+          }),
+        );
+      },
+    );
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+beforeAll(async () => {
+  workspace = await mkdtemp(path.join(tmpdir(), "patchbay-launcher-"));
+  const root = path.join(workspace, "out");
+  await mkdir(path.join(root, "courses"), { recursive: true });
+  await writeFile(path.join(root, "index.html"), "home page");
+  await writeFile(path.join(root, "404.html"), "missing page");
+  await writeFile(path.join(root, "courses", "index.html"), "courses page");
+  await writeFile(path.join(root, "runtime.wasm"), "wasm");
+  await writeFile(path.join(workspace, "secret.txt"), "secret");
+  app = await startServer({ root, port: 0 });
+});
+
+afterAll(async () => {
+  await app?.close();
+  await rm(workspace, { recursive: true, force: true });
+});
+
+describe("serving the build", () => {
+  test("serves the home page", async () => {
+    const res = await send("/");
+    expect(res.status).toBe(200);
+    expect(res.body).toBe("home page");
+    expect(res.headers["content-type"]).toBe("text/html; charset=utf-8");
+  });
+
+  test("serves a folder's index page and ignores the query string", async () => {
+    const res = await send("/courses/?topic=python");
+    expect(res.body).toBe("courses page");
+  });
+
+  test("redirects a folder without a trailing slash and keeps the query", async () => {
+    const res = await send("/courses?topic=python");
+    expect(res.status).toBe(308);
+    expect(res.headers.location).toBe("/courses/?topic=python");
+  });
+
+  test("uses the type browsers need for streaming WebAssembly", async () => {
+    const res = await send("/runtime.wasm");
+    expect(res.headers["content-type"]).toBe("application/wasm");
+  });
+
+  test("shows the app's own page for unknown addresses", async () => {
+    const res = await send("/nope/");
+    expect(res.status).toBe(404);
+    expect(res.body).toBe("missing page");
+  });
+
+  test("answers HEAD without a body", async () => {
+    const res = await send("/", { method: "HEAD" });
+    expect(res.status).toBe(200);
+    expect(res.body).toBe("");
+  });
+});
+
+describe("protecting the learner's computer", () => {
+  test.each(["/../secret.txt", "/%2e%2e/secret.txt", "/..%5csecret.txt", "/courses/../../secret.txt"])(
+    "does not serve files outside the build: %s",
+    async (requestPath) => {
+      const res = await send(requestPath);
+      expect(res.status).toBe(404);
+      expect(res.body).not.toContain("secret");
+    },
+  );
+
+  test("does not redirect to another site when the path starts with two slashes", async () => {
+    const res = await send("//courses");
+    expect(res.headers.location ?? "").not.toMatch(/^\/\//);
+  });
+
+  test("rejects a malformed address without crashing", async () => {
+    expect((await send("/%")).status).toBe(400);
+    expect((await send("/")).status).toBe(200);
+  });
+
+  test("rejects methods that are not reads", async () => {
+    const res = await send("/", { method: "POST" });
+    expect(res.status).toBe(405);
+  });
+
+  test("rejects other host names, which blocks DNS rebinding", async () => {
+    const res = await send("/", { headers: { Host: "evil.example" } });
+    expect(res.status).toBe(403);
+  });
+
+  test("listens on this computer only", () => {
+    expect(app.address).toBe("127.0.0.1");
+  });
+
+  test("tells the browser not to contact other sites", async () => {
+    const policy = (await send("/")).headers["content-security-policy"];
+    expect(policy).toContain("default-src 'self'");
+    expect(policy).toContain("connect-src 'self'");
+    expect(policy).not.toContain("http");
+  });
+});
+
+test("reports a busy port instead of moving, because progress is tied to the address", async () => {
+  await expect(startServer({ root: workspace, port: app.port })).rejects.toBeInstanceOf(PortInUseError);
+});

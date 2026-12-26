@@ -37,6 +37,8 @@ A2, A3 and A5 replace the earlier PostgreSQL, Docker and server-grading design.
 | Download | GitHub release with the built app and a small Node launcher that serves it on localhost | Opening the HTML file directly will not work: browsers block workers and WASM on `file://` |
 | Website | Any static host, such as GitHub Pages | Progress stays in each visitor's browser |
 
+The launcher uses port 4173 and stops if that port is busy. Browsers tie saved progress to the address, so moving to another port would show an empty app.
+
 A desktop installer (Tauri) can wrap the same build later and remove the need for Node.
 
 ## Modules
@@ -62,7 +64,7 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 - Workers start inside that iframe. After 5 seconds of execution the worker is terminated and replaced; load time is not counted.
 - Output is capped at 64 KB. A content security policy blocks requests to other sites.
 - Messages in both directions are validated with Zod.
-- The local launcher listens on 127.0.0.1 only and serves only the build folder.
+- The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy must be configured to send the same one.
 
 ## Limits
 

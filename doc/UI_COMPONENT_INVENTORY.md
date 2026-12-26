@@ -4,6 +4,8 @@ The Basis column cites the need seen in the reference, not its appearance.
 
 ## Primitives (shadcn/ui, restyled with our tokens)
 
+Simple ones such as Button are written directly. shadcn/ui components are added when a feature first needs one, such as Dialog or Tabs.
+
 Button, Input, Textarea, Checkbox, Radio group, Dialog, Sheet, Tabs, Accordion, Tooltip, Toast, Progress, Badge, Skeleton, Dropdown menu.
 
 ## Shared

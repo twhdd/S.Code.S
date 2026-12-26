@@ -2,6 +2,8 @@
 
 Each milestone ends with passing tests and a commit.
 
+Status: M1 is complete. M2 is next.
+
 | M | Delivers | Exit test |
 |---|---|---|
 | M1 | Project setup, CI, tokens, primitives, local launcher | A built copy starts from the launcher, offline |
