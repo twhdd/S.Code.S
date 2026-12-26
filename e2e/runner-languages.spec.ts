@@ -1,0 +1,182 @@
+import { expect, test, type Page } from "@playwright/test";
+import { build } from "esbuild";
+import path from "node:path";
+import { startBareServer, startOtherSite } from "./support/servers";
+import type { Check, CheckReport } from "../src/runner/checks";
+import type { Files, Language, RunResult } from "../src/runner/protocol";
+
+type Runner = {
+  run(input: { language: Language; files: Files; stdin?: string }): Promise<RunResult>;
+  check(input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport>;
+  stop(): void;
+};
+declare global {
+  interface Window {
+    runner: Runner;
+  }
+}
+
+let client: string;
+let bare: Awaited<ReturnType<typeof startBareServer>>;
+let other: Awaited<ReturnType<typeof startOtherSite>>;
+
+test.beforeAll(async () => {
+  // The app's own client, so these tests cover both ends of the messages.
+  const bundle = await build({
+    stdin: {
+      contents: `import { createRunner, frameChannel } from "./client";
+        const frame = document.createElement("iframe");
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.style.cssText = "width:800px;height:600px";
+        window.runner = createRunner(frameChannel(frame));
+        frame.src = "/runner/index.html";
+        document.body.append(frame);`,
+      resolveDir: path.resolve("src/runner"),
+      loader: "ts",
+    },
+    bundle: true,
+    write: false,
+    format: "iife",
+  });
+  client = bundle.outputFiles[0].text;
+  bare = await startBareServer(path.resolve("out"));
+  other = await startOtherSite();
+});
+
+test.afterAll(async () => {
+  await bare?.close();
+  await other?.close();
+});
+
+async function open(page: Page, url = "/") {
+  await page.goto(url);
+  await page.addScriptTag({ content: client });
+}
+
+const run = (page: Page, language: Language, files: Files, stdin = "") =>
+  page.evaluate((input) => window.runner.run(input), { language, files, stdin });
+
+const check = (page: Page, language: Language, files: Files, checks: Check[]) =>
+  page.evaluate((input) => window.runner.check(input), { language, files, checks });
+
+const text = { message: "Not yet" };
+
+const programs: Record<"javascript" | "python" | "sql", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
+  javascript: {
+    ok: { "main.js": "console.log('hi ' + input())" },
+    loop: { "main.js": "while (true) {}" },
+    printed: (result) => result.stdout,
+  },
+  python: {
+    ok: { "main.py": "print('hi ' + input())" },
+    loop: { "main.py": "while True: pass" },
+    printed: (result) => result.stdout,
+  },
+  sql: {
+    ok: { "query.sql": "select 'hi Sam' || char(10)" },
+    loop: { "query.sql": "with recursive n(i) as (select 1 union all select i from n) select count(*) from n" },
+    printed: (result) => result.tables?.[0].rows[0][0],
+  },
+};
+
+for (const [language, program] of Object.entries(programs) as [Language, (typeof programs)["sql"]][]) {
+  test(`${language}: runs, stops an endless loop, then runs again`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await open(page);
+    const first = await run(page, language, program.ok, "Sam");
+    expect(first.status, first.stderr).toBe("ok");
+    expect(program.printed(first)).toBe("hi Sam\n");
+
+    expect((await run(page, language, program.loop)).status).toBe("timeout");
+
+    const again = await run(page, language, program.ok, "Sam");
+    expect(program.printed(again)).toBe("hi Sam\n");
+  });
+}
+
+test("a flood of output is cut at 64 KB", async ({ page }) => {
+  await open(page);
+  const result = await run(page, "javascript", { "main.js": "while (true) console.log('x'.repeat(100))" });
+  expect(result).toMatchObject({ status: "timeout", truncated: true });
+  expect(result.stdout.length).toBeLessThanOrEqual(64 * 1024);
+});
+
+test("the learner can stop a running program", async ({ page }) => {
+  await open(page);
+  await run(page, "javascript", { "main.js": "" });
+  const status = await page.evaluate(async () => {
+    const running = window.runner.run({ language: "javascript", files: { "main.js": "while (true) {}" } });
+    setTimeout(() => window.runner.stop(), 500);
+    return (await running).status;
+  });
+  expect(status).toBe("stopped");
+});
+
+test("python: works from a static host, and checks a solution", async ({ page }) => {
+  test.setTimeout(90_000);
+  await open(page, `${bare.url}/`);
+  const files = { "main.py": "def double(n):\n    return n * 2\nfor i in range(2):\n    print(double(i))" };
+  const report = await check(page, "python", files, [
+    { id: "out", type: "output", expected: "0\n2\n", ...text },
+    { id: "call", type: "call", function: "double", args: [4], expected: 8, ...text },
+    { id: "loop", type: "source", construct: "For", ...text },
+    { id: "no-while", type: "source", construct: "While", forbidden: true, ...text },
+  ]);
+  expect(report.results.filter((result) => !result.passed)).toEqual([]);
+});
+
+test("sql: checks rows", async ({ page }) => {
+  await open(page);
+  const files = { "setup.sql": "create table t(n); insert into t values (2),(1);", "query.sql": "select n from t order by n" };
+  const report = await check(page, "sql", files, [
+    { id: "rows", type: "query", rows: [[1], [2]], ordered: true, ...text },
+    { id: "order", type: "source", construct: "orderby", ...text },
+  ]);
+  expect(report.passed, JSON.stringify(report)).toBe(true);
+});
+
+test("web: shows the page and checks what is on it", async ({ page }) => {
+  await open(page);
+  const files = {
+    "index.html": '<h1>Hi</h1><ul></ul><a href="/x">go</a><link rel="stylesheet" href="style.css">',
+    "style.css": "h1 { color: rgb(255, 0, 0); }",
+    "script.js": "for (const n of [1, 2]) document.querySelector('ul').append(document.createElement('li')); console.log('ready')",
+  };
+  const report = await check(page, "web", files, [
+    { id: "items", type: "dom", selector: "li", count: 2, ...text },
+    { id: "title", type: "dom", selector: "h1", text: "Hi", style: "color", value: "rgb(255, 0, 0)", ...text },
+    { id: "link", type: "dom", selector: "a", attribute: "href", value: "/x", ...text },
+    { id: "used", type: "source", construct: "color", ...text },
+  ]);
+  expect(report.results.filter((result) => !result.passed)).toEqual([]);
+  expect((await run(page, "web", files)).stdout).toBe("ready\n");
+});
+
+test("web: an endless loop is stopped and the next run works", async ({ page }) => {
+  await open(page);
+  const looping = await run(page, "web", { "index.html": "<p>a</p>", "script.js": "while (true) {}" });
+  expect(looping.status).toBe("timeout");
+  expect((await run(page, "web", { "index.html": "<p>b</p>" })).status).toBe("ok");
+});
+
+for (const host of ["launcher", "static host without headers"] as const) {
+  test(`web: the page cannot send anything to another site (${host})`, async ({ page }) => {
+    await open(page, host === "launcher" ? "/" : `${bare.url}/`);
+    const tag = `web-${host === "launcher" ? "a" : "b"}-${test.info().project.name}`;
+    const site = JSON.stringify(`${other.url}/${tag}-`);
+    const scripts = [
+      `fetch(${site} + "fetch").catch(() => {}); new Image().src = ${site} + "img";`,
+      `location.href = ${site} + "navigate";`,
+      `document.head.insertAdjacentHTML("beforeend", '<meta http-equiv="refresh" content="0;url=' + ${site} + 'refresh">');`,
+      `const form = document.createElement("form"); form.action = ${site} + "form"; document.body.append(form); form.submit();`,
+      `const link = document.createElement("a"); link.href = ${site} + "click"; document.body.append(link); link.click();`,
+    ];
+    for (const script of scripts) {
+      const result = await run(page, "web", { "index.html": "<p></p>", "script.js": `console.log("ran");${script}` });
+      // Without this the test would also pass if nothing ran at all.
+      expect(result.stdout, script).toContain("ran");
+    }
+    await page.waitForTimeout(1000);
+    expect(other.hits.filter((hit) => hit.startsWith(`/${tag}-`))).toEqual([]);
+  });
+}

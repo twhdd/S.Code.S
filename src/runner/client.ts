@@ -1,0 +1,113 @@
+/** The app's side of the runner: sends jobs to the sandboxed frame and checks what comes back. */
+import { z } from "zod";
+import { runChecks, type Check, type CheckReport } from "./checks";
+import type { Files, Job, Language, RunResult } from "./protocol";
+
+/** How long to wait for an answer. The frame has its own, shorter limits. */
+const ANSWER_LIMIT_MS = 90_000;
+
+// The app's security policy forbids eval, which Zod would otherwise use to speed up parsing.
+z.config({ jitless: true });
+
+const diagnostic = z.object({
+  file: z.string(),
+  line: z.number(),
+  column: z.number().optional(),
+  severity: z.enum(["error", "warning"]),
+  message: z.string(),
+});
+
+const runResult = z.object({
+  status: z.enum(["ok", "compile-error", "error", "timeout", "stopped"]),
+  stdout: z.string(),
+  stderr: z.string(),
+  diagnostics: z.array(diagnostic),
+  tables: z.array(z.object({ columns: z.array(z.string()), rows: z.array(z.array(z.unknown())) })).optional(),
+  value: z.unknown().optional(),
+  constructs: z.array(z.string()).optional(),
+  truncated: z.boolean(),
+  durationMs: z.number(),
+});
+
+const frameMessage = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("ready") }),
+  z.object({ type: z.literal("result"), id: z.number(), result: z.unknown() }),
+  z.object({ type: z.literal("unavailable"), id: z.number(), message: z.string() }),
+]);
+
+export class RunnerUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RunnerUnavailableError";
+  }
+}
+
+export type Channel = {
+  post(message: object): void;
+  subscribe(handler: (data: unknown) => void): void;
+};
+
+/** Talks to the runner frame, ignoring messages from anywhere else. */
+export function frameChannel(frame: HTMLIFrameElement): Channel {
+  return {
+    post: (message) => frame.contentWindow?.postMessage(message, "*"),
+    subscribe: (handler) =>
+      addEventListener("message", (event) => {
+        if (event.source === frame.contentWindow) handler(event.data);
+      }),
+  };
+}
+
+type RunInput = { language: Language; files: Files; stdin?: string };
+
+export function createRunner(channel: Channel) {
+  let lastId = 0;
+  let queue: Promise<unknown> = Promise.resolve();
+  let answer: ((message: z.infer<typeof frameMessage>) => void) | null = null;
+  let markReady = () => {};
+  const ready = new Promise<void>((resolve) => (markReady = resolve));
+
+  channel.subscribe((data) => {
+    const message = frameMessage.safeParse(data);
+    if (!message.success) return;
+    if (message.data.type === "ready") markReady();
+    else answer?.(message.data);
+  });
+
+  function send(job: Job): Promise<RunResult> {
+    const id = ++lastId;
+    return new Promise((resolve, reject) => {
+      const refuse = (reason: string) => {
+        clearTimeout(timer);
+        answer = null;
+        reject(new RunnerUnavailableError(reason));
+      };
+      const timer = setTimeout(() => refuse("The code runner did not answer."), ANSWER_LIMIT_MS);
+      ready.then(() => {
+        answer = (message) => {
+          if (message.type === "ready" || message.id !== id) return;
+          if (message.type === "unavailable") return refuse(message.message);
+          const result = runResult.safeParse(message.result);
+          if (!result.success) return refuse("The code runner sent an unreadable result.");
+          clearTimeout(timer);
+          answer = null;
+          resolve(result.data);
+        };
+        channel.post({ type: "run", id, job });
+      });
+    });
+  }
+
+  function enqueue(job: Job) {
+    const next = queue.then(() => send(job));
+    queue = next.catch(() => {});
+    return next;
+  }
+
+  return {
+    run: ({ stdin = "", ...input }: RunInput) => enqueue({ ...input, stdin }),
+    check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> =>
+      runChecks(enqueue, input),
+    stop: () => channel.post({ type: "stop" }),
+  };
+}

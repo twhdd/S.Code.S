@@ -15,6 +15,8 @@ await build({
   entryPoints: {
     frame: "src/runner/frame.ts",
     "javascript.worker": "src/runner/workers/javascript.ts",
+    "python.worker": "src/runner/workers/python.ts",
+    "sql.worker": "src/runner/workers/sql.ts",
   },
   outdir: out,
   bundle: true,
@@ -26,3 +28,14 @@ await build({
 });
 
 await cp(path.join(root, "src/runner/index.html"), path.join(out, "index.html"));
+
+// The language runtimes come from the pinned packages, never from a CDN.
+const RUNTIMES = {
+  python: ["pyodide", ["pyodide.mjs","pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]],
+  sql: ["sql.js/dist", ["sql-wasm.js", "sql-wasm.wasm"]],
+};
+for (const [folder, [source, files]] of Object.entries(RUNTIMES)) {
+  for (const file of files) {
+    await cp(path.join(root, "node_modules", source, file), path.join(out, folder, file));
+  }
+}

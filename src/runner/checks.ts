@@ -1,0 +1,125 @@
+import type { Files, Job, Language, RunResult, Diagnostic } from "./protocol";
+
+type Base = { id: string; message: string; hint?: string };
+
+export type Check = Base &
+  (
+    | { type: "output"; stdin?: string; expected: string; whitespace?: "exact" | "trim" | "ignore" }
+    | { type: "call"; function: string; args: unknown[]; expected: unknown }
+    | { type: "query"; rows: unknown[][]; ordered: boolean }
+    | {
+        type: "dom";
+        selector: string;
+        count?: number;
+        text?: string;
+        attribute?: string;
+        style?: string;
+        /** What the attribute or computed style must equal. */
+        value?: string;
+      }
+    | { type: "source"; construct: string; forbidden?: boolean }
+  );
+
+export type CheckType = Check["type"];
+
+export type CheckReport = {
+  passed: boolean;
+  results: { id: string; passed: boolean; message: string; hint?: string }[];
+  diagnostics: Diagnostic[];
+};
+
+const SUPPORTED: Record<Language, CheckType[]> = {
+  python: ["output", "call", "source"],
+  javascript: ["output", "call", "source"],
+  sql: ["query", "source"],
+  web: ["dom", "source"],
+  java: ["output", "call"],
+  cpp: ["output", "call"],
+  csharp: ["output", "call"],
+};
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const keys = Object.keys(a);
+  const other = b as Record<string, unknown>;
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => key in other && sameValue((a as Record<string, unknown>)[key], other[key]))
+  );
+}
+
+function tidy(text: string, rule: "exact" | "trim" | "ignore") {
+  if (rule === "exact") return text;
+  if (rule === "ignore") return text.replace(/\s+/g, "");
+  return text.replace(/[ \t\r]+$/gm, "").trimEnd();
+}
+
+function jobFor(check: Check, language: Language, files: Files): Job {
+  const job: Job = { language, files, stdin: "" };
+  if (check.type === "output") return { ...job, stdin: check.stdin ?? "" };
+  if (check.type === "call") return { ...job, call: { function: check.function, args: check.args } };
+  if (check.type === "source") return { ...job, inspect: true };
+  if (check.type === "dom") {
+    const { selector, attribute, style } = check;
+    return { ...job, query: [{ selector, attribute, style }] };
+  }
+  return job;
+}
+
+type Element = { count: number; text: string; attribute: string | null; style: string | null };
+
+function holds(check: Check, result: RunResult): boolean {
+  switch (check.type) {
+    case "output": {
+      const rule = check.whitespace ?? "trim";
+      return tidy(result.stdout, rule) === tidy(check.expected, rule);
+    }
+    case "call":
+      return sameValue(result.value, check.expected);
+    case "query": {
+      const rows = result.tables?.at(-1)?.rows;
+      if (!rows) return false;
+      const order = (list: unknown[][]) => (check.ordered ? list : list.map((row) => JSON.stringify(row)).sort());
+      return sameValue(order(rows), order(check.rows));
+    }
+    case "dom": {
+      const element = (result.value as Element[] | undefined)?.[0];
+      if (!element) return false;
+      if (check.count === undefined ? element.count === 0 : element.count !== check.count) return false;
+      if (check.text !== undefined && !element.text.includes(check.text)) return false;
+      if (check.value === undefined) return true;
+      return (check.attribute ? element.attribute : element.style) === check.value;
+    }
+    case "source":
+      return Boolean(result.constructs?.includes(check.construct)) !== Boolean(check.forbidden);
+  }
+}
+
+export async function runChecks(
+  run: (job: Job) => Promise<RunResult>,
+  { language, files, checks }: { language: Language; files: Files; checks: Check[] },
+): Promise<CheckReport> {
+  const unsupported = checks.find((check) => !SUPPORTED[language].includes(check.type));
+  if (unsupported) throw new Error(`${language} does not support the "${unsupported.type}" check.`);
+
+  const runs = new Map<string, RunResult>();
+  const results: CheckReport["results"] = [];
+  let diagnostics: Diagnostic[] = [];
+
+  for (const check of checks) {
+    const job = jobFor(check, language, files);
+    const key = JSON.stringify(job);
+    const result = runs.get(key) ?? (await run(job));
+    runs.set(key, result);
+    if (!diagnostics.length) diagnostics = result.diagnostics;
+    const passed = result.status === "ok" && holds(check, result);
+    results.push(
+      passed
+        ? { id: check.id, passed, message: "Passed" }
+        : { id: check.id, passed, message: check.message, hint: check.hint },
+    );
+  }
+  return { passed: results.every((result) => result.passed), results, diagnostics };
+}

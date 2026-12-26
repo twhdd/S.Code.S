@@ -1,0 +1,65 @@
+import { describe, expect, test } from "vitest";
+import { createRunner, RunnerUnavailableError, type Channel } from "./client";
+
+const RESULT = { status: "ok", stdout: "1", stderr: "", diagnostics: [], truncated: false, durationMs: 2 };
+
+type Sent = { type: string; id: number };
+
+/** A runner frame that answers as told. */
+function fakeChannel(answer: (message: Sent) => unknown) {
+  const sent: Sent[] = [];
+  let hear: (data: unknown) => void = () => {};
+  const channel: Channel = {
+    post(message) {
+      sent.push(message as Sent);
+      const reply = answer(message as Sent);
+      if (reply) queueMicrotask(() => hear(reply));
+    },
+    subscribe(handler) {
+      hear = handler;
+      queueMicrotask(() => hear({ type: "ready" }));
+    },
+  };
+  return { channel, sent };
+}
+
+const input = { language: "python", files: { "main.py": "print(1)" } } as const;
+
+describe("talking to the runner frame", () => {
+  test("sends a job and returns the frame's result", async () => {
+    const { channel, sent } = fakeChannel(({ id }) => ({ type: "result", id, result: RESULT }));
+    await expect(createRunner(channel).run(input)).resolves.toEqual(RESULT);
+    expect(sent[0]).toMatchObject({ type: "run", job: { stdin: "", files: input.files } });
+  });
+
+  test("runs one job at a time", async () => {
+    const { channel, sent } = fakeChannel(({ id }) => ({ type: "result", id, result: RESULT }));
+    const runner = createRunner(channel);
+    const both = Promise.all([runner.run(input), runner.run(input)]);
+    expect(sent.length).toBeLessThan(2);
+    await both;
+    expect(sent.map((message) => message.id)).toEqual([1, 2]);
+  });
+
+  test("rejects when the language cannot load, and works again afterwards", async () => {
+    let fail = true;
+    const { channel } = fakeChannel(({ id }) =>
+      fail ? { type: "unavailable", id, message: "no Python" } : { type: "result", id, result: RESULT },
+    );
+    const runner = createRunner(channel);
+    await expect(runner.run(input)).rejects.toBeInstanceOf(RunnerUnavailableError);
+    fail = false;
+    await expect(runner.run(input)).resolves.toEqual(RESULT);
+  });
+
+  test("rejects a result that is not shaped like one", async () => {
+    const { channel } = fakeChannel(({ id }) => ({ type: "result", id, result: { status: "great" } }));
+    await expect(createRunner(channel).run(input)).rejects.toBeInstanceOf(RunnerUnavailableError);
+  });
+
+  test("asks the frame to stop", () => {
+    const { channel, sent } = fakeChannel(() => null);
+    createRunner(channel).stop();
+    expect(sent).toEqual([{ type: "stop" }]);
+  });
+});

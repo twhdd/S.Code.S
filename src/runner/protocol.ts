@@ -53,4 +53,6 @@ export type WorkerMessage =
   | { type: "load-failed"; message: string }
   | { type: "running" }
   | { type: "out"; stream: Stream; text: string }
+  /** Sent once, at once: a program that times out never reports its outcome. */
+  | { type: "truncated" }
   | { type: "done"; outcome: Outcome };

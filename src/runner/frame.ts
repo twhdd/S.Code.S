@@ -5,6 +5,7 @@
 import { runnerPolicy } from "../../launcher/policy.mjs";
 import { createOutput } from "./output";
 import type { Job, Language, Outcome, RunResult, WorkerMessage } from "./protocol";
+import { runPreview } from "./web/preview";
 
 const LOAD_LIMIT_MS = 60_000;
 const RUN_LIMIT_MS = 5_000;
@@ -19,6 +20,8 @@ document.head.append(meta);
 
 const WORKERS: Partial<Record<Language, string>> = {
   javascript: "javascript.worker.js",
+  python: "python.worker.js",
+  sql: "sql.worker.js",
 };
 /** These start afresh for every run, so nothing carries over. */
 const SINGLE_USE: Language[] = ["javascript"];
@@ -30,7 +33,7 @@ let stopCurrent: (() => void) | null = null;
 const reply = (message: object) => parent.postMessage(message, "*");
 
 function start(language: Language): Slot {
-  const script = `importScripts(${JSON.stringify(base + WORKERS[language])});`;
+  const script = `self.BASE=${JSON.stringify(base)};importScripts(${JSON.stringify(base + WORKERS[language])});`;
   const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
   const slot = { worker: new Worker(url), ready: false };
   slots.set(language, slot);
@@ -42,7 +45,28 @@ function discard(language: Language) {
   slots.delete(language);
 }
 
+function runWeb(id: number, job: Job) {
+  const output = createOutput();
+  const began = performance.now();
+  const finish = (status: RunResult["status"], outcome?: Outcome) => {
+    clearTimeout(timer);
+    stopCurrent = null;
+    const result: RunResult = {
+      diagnostics: [],
+      ...outcome,
+      ...output.read(),
+      status,
+      durationMs: Math.round(performance.now() - began),
+    };
+    reply({ type: "result", id, result });
+  };
+  const timer = setTimeout(() => finish("timeout"), RUN_LIMIT_MS);
+  stopCurrent = () => finish("stopped");
+  runPreview(job, output.write, (outcome) => finish(outcome.status, outcome));
+}
+
 function run(id: number, job: Job) {
+  if (job.language === "web") return runWeb(id, job);
   if (!WORKERS[job.language]) {
     reply({ type: "unavailable", id, message: `${job.language} is not supported yet.` });
     return;
@@ -52,6 +76,7 @@ function run(id: number, job: Job) {
   const slot = slots.get(job.language) ?? start(job.language);
   let began = performance.now();
   let timer = setTimeout(() => fail("Loading took too long."), LOAD_LIMIT_MS);
+  let cut = false;
 
   const end = () => {
     clearTimeout(timer);
@@ -66,7 +91,7 @@ function run(id: number, job: Job) {
       diagnostics: [],
       ...outcome,
       ...printed,
-      truncated: printed.truncated || Boolean(outcome?.truncated),
+      truncated: cut || printed.truncated || Boolean(outcome?.truncated),
       status,
       durationMs: Math.round(performance.now() - began),
     };
@@ -94,6 +119,8 @@ function run(id: number, job: Job) {
       timer = setTimeout(() => finish("timeout"), RUN_LIMIT_MS);
     } else if (data?.type === "out" && (data.stream === "stdout" || data.stream === "stderr")) {
       output.write(data.stream, String(data.text));
+    } else if (data?.type === "truncated") {
+      cut = true;
     } else if (data?.type === "done" && data.outcome) {
       finish(data.outcome.status, data.outcome);
     }

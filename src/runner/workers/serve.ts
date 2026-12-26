@@ -13,10 +13,15 @@ export function serve(load: () => Promise<Adapter>) {
         const output = createOutput();
         send({ type: "running" });
         let outcome: Outcome;
+        let cut = false;
         try {
           outcome = await adapter.execute(data, (stream, text) => {
             const kept = output.write(stream, text);
             if (kept) send({ type: "out", stream, text: kept });
+            if (!cut && kept.length < text.length) {
+              cut = true;
+              send({ type: "truncated" });
+            }
           });
         } catch (error) {
           send({ type: "out", stream: "stderr", text: `${String(error)}\n` });
