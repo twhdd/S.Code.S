@@ -2,7 +2,7 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1, M2a, M3 and M4 are complete. M5 and M2b are next. Code and passes are not saved until M5. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python only, so SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+Status: M1 to M5 are complete, apart from M2b. M6 and M2b are next. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python only, so SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
 | M | Delivers | Exit test |
 |---|---|---|

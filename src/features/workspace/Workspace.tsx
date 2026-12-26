@@ -5,7 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
 import type { Files, RunResult } from "../../runner/protocol";
+import { progress } from "../../storage/app";
+import { ACHIEVEMENTS } from "../../storage/rules";
+import type { RewardSummary } from "../../storage/store";
 import { CodeEditor } from "./CodeEditor";
+import { useSavedCode } from "./useSavedCode";
 import { getRunner, resetRunner, stopRunner } from "./runner";
 
 const TABS = ["Lesson", "Code", "Result"] as const;
@@ -15,10 +19,12 @@ type Outcome =
   | { kind: "idle" }
   | { kind: "busy" }
   | { kind: "run"; result: RunResult }
-  | { kind: "check"; report: CheckReport }
+  | { kind: "check"; report: CheckReport; reward?: RewardSummary }
   | { kind: "unavailable"; message: string };
 
 type Props = {
+  course: string;
+  lesson: string;
   starter: Files;
   checks: Check[];
   next: { href: string; label: string };
@@ -41,6 +47,10 @@ function Output({ outcome }: { outcome: Outcome }) {
         <p className={`font-bold ${passed ? "text-pass" : "text-fail"}`}>
           {passed ? "✓ Lesson passed" : "✗ Not yet"}
         </p>
+        {!!outcome.reward?.gained && <p>+{outcome.reward.gained} XP</p>}
+        {outcome.reward?.unlocked.map((slug) => (
+          <p key={slug}>Achievement unlocked: {ACHIEVEMENTS.find((item) => item.slug === slug)?.title}</p>
+        ))}
         {diagnostics.map((item) => (
           <p key={`${item.line}:${item.message}`} className="font-mono text-sm">
             Line {item.line}: {item.message}
@@ -78,8 +88,16 @@ function Output({ outcome }: { outcome: Outcome }) {
   );
 }
 
-export function Workspace({ starter, checks, next, children }: Props) {
-  const [code, setCode] = useState(starter[FILE] ?? "");
+const SAVE_TEXT = {
+  untouched: "",
+  saving: "Saving…",
+  saved: "Saved on this device",
+  off: "This browser is blocking or out of storage, so your work is not being saved.",
+};
+
+export function Workspace({ course, lesson, starter, checks, next, children }: Props) {
+  const saved = useSavedCode(course, lesson, FILE, starter[FILE] ?? "");
+  const code = saved.code ?? "";
   const [input, setInput] = useState("");
   const [tab, setTab] = useState<Tab>("Lesson");
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
@@ -104,7 +122,27 @@ export function Workspace({ starter, checks, next, children }: Props) {
   const run = () =>
     start(async () => ({ kind: "run", result: await getRunner().run({ language: "python", files, stdin: input }) }));
   const submit = () =>
-    start(async () => ({ kind: "check", report: await getRunner().check({ language: "python", files, checks }) }));
+    start(async () => {
+      void saved.flush();
+      const report = await getRunner().check({ language: "python", files, checks });
+      if (report.stopped) return { kind: "check", report };
+      try {
+        const reward = await progress.recordAttempt(course, lesson, report);
+        if (report.passed) {
+          saved.setPassed(true);
+          // Asks the browser not to clear progress when space runs short. Not awaited: it may prompt.
+          void navigator.storage?.persist?.();
+        }
+        return { kind: "check", report, reward };
+      } catch (error) {
+        console.warn("This attempt could not be saved.", error);
+        saved.setState("off");
+        return { kind: "check", report };
+      }
+    });
+  const resetCode = () => {
+    if (window.confirm("Replace your code with the starter code?")) saved.reset();
+  };
 
   /** Below 960 px one panel shows at a time. They stay mounted, so nothing is lost. */
   const panel = (name: Tab) => ({
@@ -136,7 +174,22 @@ export function Workspace({ starter, checks, next, children }: Props) {
         <div {...panel("Lesson")}>{children}</div>
         <div className="flex min-w-0 flex-col gap-4">
           <div {...panel("Code")}>
-            <CodeEditor value={code} onChange={setCode} />
+            <div className="mb-2 flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm">
+              <p>
+                {saved.passed && <span className="mr-3 font-bold text-pass">✓ Passed</span>}
+                <span role="status" className="text-ink-muted">
+                  {SAVE_TEXT[saved.state]}
+                </span>
+              </p>
+              <Button variant="quiet" onClick={resetCode} disabled={saved.code === null}>
+                Reset code
+              </Button>
+            </div>
+            {saved.code === null ? (
+              <p className="h-72">Opening your code…</p>
+            ) : (
+              <CodeEditor key={saved.revision} value={code} onChange={saved.edit} />
+            )}
             <label className="mt-3 block text-sm font-bold">
               Program input
               <textarea
@@ -148,13 +201,13 @@ export function Workspace({ starter, checks, next, children }: Props) {
             </label>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="quiet" onClick={run} disabled={busy}>
+            <Button variant="quiet" onClick={run} disabled={busy || saved.code === null}>
               Run
             </Button>
             <Button variant="quiet" onClick={() => stopRunner()} disabled={!busy}>
               Stop
             </Button>
-            <Button onClick={submit} disabled={busy}>
+            <Button onClick={submit} disabled={busy || saved.code === null}>
               Submit
             </Button>
             <Link href={next.href} className="ml-auto inline-flex min-h-11 items-center font-bold text-accent underline">

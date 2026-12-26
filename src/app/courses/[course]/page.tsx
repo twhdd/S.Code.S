@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { COURSES } from "@/features/catalog/courses";
 import { getCourse, writtenCourses } from "@/features/content/courses";
+import { LessonList } from "@/features/progress/LessonList";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => writtenCourses().map((course) => ({ course: course.slug }));
@@ -24,24 +24,14 @@ export default async function CoursePage({ params }: Props) {
       <p className="mt-3 text-ink-muted">
         {lessons.length} lessons so far, about <span>{minutes} minutes</span>. Start anywhere.
       </p>
-      {course.chapters.map((chapter) => (
-        <section key={chapter.title} className="mt-10">
-          <h2 className="text-2xl font-bold">{chapter.title}</h2>
-          <ol className="mt-4 divide-y divide-line rounded-panel border border-line bg-panel">
-            {chapter.lessons.map((lesson) => (
-              <li key={lesson.slug}>
-                <Link
-                  href={`/courses/${slug}/${lesson.slug}/`}
-                  className="flex min-h-11 items-center justify-between gap-4 px-4 py-2"
-                >
-                  <span className="underline">{lesson.title}</span>
-                  <span className="shrink-0 text-sm text-ink-muted">{lesson.minutes} min</span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <LessonList
+        course={slug}
+        chapters={course.chapters.map((chapter) => ({
+          title: chapter.title,
+          // Only what the list shows: solutions stay out of the page.
+          lessons: chapter.lessons.map(({ slug, title, minutes }) => ({ slug, title, minutes })),
+        }))}
+      />
     </>
   );
 }

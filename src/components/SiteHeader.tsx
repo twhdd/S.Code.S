@@ -15,11 +15,21 @@ function PatchMark() {
 export function SiteHeader() {
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 px-4 py-3 sm:px-6">
         <Link href="/" className="flex min-h-11 items-center gap-3 font-display text-xl font-bold">
           <PatchMark />
           {APP_NAME}
         </Link>
+        <nav aria-label="Main" className="ml-auto flex">
+          {[
+            ["/courses/", "Courses"],
+            ["/progress/", "Progress"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="flex min-h-11 items-center px-3 underline">
+              {label}
+            </Link>
+          ))}
+        </nav>
         <ThemeToggle />
       </div>
     </header>

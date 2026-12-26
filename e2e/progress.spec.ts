@@ -1,0 +1,163 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { LESSON, openTab, pass, write } from "./support/lesson";
+
+const COURSE = "/courses/python-foundations/";
+
+test("code and a pass survive a reload, and XP is paid once", async ({ page }) => {
+  test.setTimeout(90_000);
+  await pass(page);
+  const output = page.getByRole("region", { name: "Output" });
+  await expect(output).toContainText("+10 XP");
+  await expect(output).toContainText("First signal");
+
+  await write(page, 'print("kept")');
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText('print("kept")');
+  await expect(page.getByText("✓ Passed", { exact: true })).toBeVisible();
+
+  await page.goto(COURSE);
+  await expect(page.getByText("1 of 6 passed")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Make Python say something/ })).toContainText("Passed");
+});
+
+test("typed code is kept when moving straight to another lesson", async ({ page }) => {
+  await page.goto(LESSON);
+  await write(page, "x = 1");
+  await page.getByRole("link", { name: "Next lesson" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Give a value a name" })).toBeVisible();
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("x = 1");
+});
+
+test("a second tab picks up newer code instead of overwriting it", async ({ page, context }) => {
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(LESSON);
+  await write(other, "x = 2");
+  await expect(other.getByText("Saved on this device")).toBeVisible();
+  // What the browser sends when the learner goes back to the first tab.
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("x = 2");
+});
+
+test("a save that fails is tried again", async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    let failures = 1;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if (failures-- > 0) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+  });
+  await page.goto(LESSON);
+  await write(page, "x = 3");
+  await expect(page.getByText("not being saved")).toBeVisible();
+  await expect(page.getByText("Saved on this device")).toBeVisible({ timeout: 15_000 });
+});
+
+test("a retry left over from an earlier visit never overwrites newer code", async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if ((window as { full?: boolean }).full) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+  });
+  const setFull = (full: boolean) => page.evaluate((value) => Object.assign(window, { full: value }), full);
+
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await setFull(true);
+  await write(page, "old = 1");
+  await expect(page.getByText("not being saved")).toBeVisible();
+  // Links, not page loads, so anything the lesson left running stays alive.
+  await openTab(page, "Lesson");
+  await page.getByRole("link", { name: "Python foundations" }).click();
+  await page.getByRole("link", { name: /Make Python say something/ }).click();
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  // Room again. The new code is saved before an earlier retry would come round.
+  await setFull(false);
+  await write(page, "new = 2");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  // Longer than the pause before a retry.
+  await page.waitForTimeout(6000);
+  await page.reload();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("new = 2");
+});
+
+test("reset code brings the starter back", async ({ page }) => {
+  await page.goto(LESSON);
+  await write(page, "x = 1");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Reset code" }).click();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("Write your two instructions");
+  await expect(page.getByText("Saved on this device")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".monaco-editor .view-lines")).toContainText("Write your two instructions");
+});
+
+test("progress exports, and imports into a fresh browser", async ({ page, browser }) => {
+  test.setTimeout(90_000);
+  await pass(page);
+  await page.getByRole("link", { name: "Progress" }).click();
+  await expect(page.getByText("10 XP", { exact: true })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "First signal" })).toContainText("Unlocked");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export progress" }).click();
+  const file = await (await download).path();
+
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/progress/");
+  await expect(other.getByText("0 XP", { exact: true })).toBeVisible();
+  await other.getByLabel("Import file").setInputFiles(file);
+  await expect(other.getByRole("status")).toContainText("Imported 1 lesson");
+  await expect(other.getByText("10 XP", { exact: true })).toBeVisible();
+
+  await other.getByLabel("Import file").setInputFiles({
+    name: "bad.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{ no"),
+  });
+  await expect(other.getByRole("alert").filter({ hasText: "not a JSON file" })).toBeVisible();
+  await expect(other.getByText("10 XP", { exact: true })).toBeVisible();
+
+  other.on("dialog", (dialog) => dialog.accept());
+  await other.getByRole("button", { name: "Reset Python foundations" }).press("Enter");
+  await expect(other.getByRole("status")).toContainText("Python foundations was reset");
+  // The button that had focus is gone, so focus moves to the result.
+  await expect(other.getByRole("status")).toBeFocused();
+  await other.goto(COURSE);
+  await expect(other.getByText("0 of 6 passed")).toBeVisible();
+  await other.context().close();
+});
+
+test("a lesson still works when the browser blocks storage", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "indexedDB", {
+      value: {
+        open() {
+          throw new Error("blocked");
+        },
+      },
+    });
+  });
+  await pass(page);
+  await expect(page.getByText("not being saved")).toBeVisible();
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the progress page is accessible and fits a phone in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await page.setViewportSize({ width: 375, height: 740 });
+    await page.goto("/progress/");
+    await expect(page.getByText("0 XP", { exact: true })).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }))).toEqual([]);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}

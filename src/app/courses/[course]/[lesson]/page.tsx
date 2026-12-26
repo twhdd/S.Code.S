@@ -40,7 +40,14 @@ export default async function LessonPage(props: Props) {
     : { href: `/courses/${courseSlug}/`, label: "Back to the course" };
   // Only what the browser needs: solutions and wrong answers stay out of the page.
   return (
-    <Workspace key={lesson.slug} starter={lesson.starter} checks={lesson.checks} next={next}>
+    <Workspace
+      key={lesson.slug}
+      course={courseSlug}
+      lesson={lesson.slug}
+      starter={lesson.starter}
+      checks={lesson.checks}
+      next={next}
+    >
       <p className="text-sm">
         <Link href={`/courses/${courseSlug}/`} className="inline-flex min-h-11 items-center text-accent underline">
           {course.title}

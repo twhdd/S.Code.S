@@ -1,13 +1,10 @@
 /** The app's side of the runner: sends jobs to the sandboxed frame and checks what comes back. */
-import { z } from "zod";
+import { z } from "../lib/zod";
 import { runChecks, type Check, type CheckReport } from "./checks";
 import type { Files, Job, Language, RunResult } from "./protocol";
 
 /** How long to wait for an answer. The frame has its own, shorter limits. */
 const ANSWER_LIMIT_MS = 90_000;
-
-// The app's security policy forbids eval, which Zod would otherwise use to speed up parsing.
-z.config({ jitless: true });
 
 const diagnostic = z.object({
   file: z.string(),

@@ -18,7 +18,9 @@ erDiagram
 | `rewards` | `kind:slug` | `amount`, `createdAt`, `localDate` |
 | `achievements` | `achievementSlug` | `unlockedAt` |
 | `activityDays` | `localDate` | `passes` |
-| `settings` | `"settings"` | `editorFontSize`, `pathSlug`, `weeklyTargetDays`, `lastExportAt` |
+| `settings` | `"settings"` | `weeklyTargetDays`, `lastExportAt` (`editorFontSize` and `pathSlug` come with the features that use them) |
+
+`lessonSlug` is `<course>/<lesson>`, so two courses can use the same lesson name. The database is called `scodes`.
 
 The theme is kept in `localStorage` instead, because it must be read before the first paint to avoid a flash of the wrong colours.
 

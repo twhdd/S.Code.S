@@ -1,25 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-
-const LESSON = "/courses/python-foundations/print-a-message/";
-const SOLUTION = 'print("Ready to code!")\nprint("Line two, coming through.")';
-
-/** Below 960 px the workspace shows one part at a time. */
-async function openTab(page: Page, name: string) {
-  const tab = page.getByRole("tab", { name });
-  if (await tab.isVisible()) await tab.click();
-}
-
-async function write(page: Page, code: string) {
-  await openTab(page, "Code");
-  await page.locator(".monaco-editor .view-lines").click();
-  // Monaco picks its shortcuts from the browser's name, which can differ from this machine's.
-  const mac = await page.evaluate(() => navigator.userAgent.includes("Mac"));
-  await page.keyboard.press(mac ? "Meta+a" : "Control+a");
-  await page.keyboard.press("Delete");
-  await page.keyboard.type(code);
-  await expect(page.locator(".monaco-editor .view-line")).toHaveText(code.split("\n"));
-}
+import { LESSON, openTab, SOLUTION, write } from "./support/lesson";
 
 const outside = (page: Page) => {
   const problems: string[] = [];

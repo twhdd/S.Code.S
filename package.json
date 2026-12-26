@@ -21,6 +21,7 @@
     "@fontsource-variable/bricolage-grotesque": "6.0.0",
     "@fontsource/commit-mono": "6.0.0",
     "acorn": "8.19.2",
+    "idb": "8.0.4",
     "monaco-editor": "0.58.0",
     "next": "16.5.3",
     "node-sql-parser": "5.4.0",
@@ -43,6 +44,7 @@
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
+    "fake-indexeddb": "6.2.9",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

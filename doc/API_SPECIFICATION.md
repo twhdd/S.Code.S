@@ -83,10 +83,12 @@ For Java, C++ and C#, `call` compiles a small test program together with the lea
 
 ```ts
 interface ProgressStore {
-  getLesson(slug: string): Promise<LessonProgress | null>
-  saveFiles(slug: string, files: Files): Promise<void>
-  recordAttempt(slug: string, report: CheckReport): Promise<RewardSummary>
+  getState(): Promise<ProgressState>   // every store, for the progress page
+  getLesson(course: string, lesson: string): Promise<LessonProgress | null>
+  saveFiles(course: string, lesson: string, files: Files): Promise<void>
+  recordAttempt(course: string, lesson: string, report: CheckReport): Promise<RewardSummary>
   getSummary(): Promise<{ xp: number; level: number; streak: number }>
+  setWeeklyTarget(days: number): Promise<void>
   resetCourse(courseSlug: string): Promise<void>
   exportAll(): Promise<Blob>
   importAll(file: Blob, mode: "merge" | "replace"): Promise<ImportSummary>

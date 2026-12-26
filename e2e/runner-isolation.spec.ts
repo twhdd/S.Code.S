@@ -20,7 +20,7 @@ function saveProgress(page: Page) {
   return page.evaluate(async () => {
     await (await caches.open("progress")).put("/saved", new Response("secret"));
     await new Promise((done) => {
-      const open = indexedDB.open("progress");
+      const open = indexedDB.open("scodes");
       open.onupgradeneeded = () => open.result.createObjectStore("lessons");
       open.onsuccess = () => done(open.result.close());
     });
@@ -54,7 +54,7 @@ await attempt("nested", () => new Promise((ok, no) => {
   worker.onerror = no;
 }));
 await attempt("indexeddb", () => new Promise((ok, no) => {
-  const open = indexedDB.open("progress");
+  const open = indexedDB.open("scodes");
   open.onsuccess = () => (open.result.objectStoreNames.contains("lessons") ? ok() : no(new Error("empty")));
   open.onerror = no;
 }));

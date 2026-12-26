@@ -1,0 +1,250 @@
+import "fake-indexeddb/auto";
+import { describe, expect, test } from "vitest";
+import { createStore, ImportError } from "./store";
+
+let databases = 0;
+function fresh(start = new Date(2026, 2, 1, 12)) {
+  let time = start;
+  const store = createStore(`test-${++databases}`, () => time);
+  return { store, travel: (to: Date) => (time = to) };
+}
+
+const COURSE = "python-foundations";
+const PASS = { passed: true, results: [], diagnostics: [] };
+const FAIL = { passed: false, results: [{ id: "out", passed: false, message: "no" }], diagnostics: [] };
+const FILES = { "main.py": "print(1)" };
+
+const exported = async (store: ReturnType<typeof createStore>) => {
+  const { exportedAt, ...rest } = JSON.parse(await (await store.exportAll()).text());
+  expect(exportedAt).toBeTruthy();
+  return rest;
+};
+const file = (value: unknown) => new Blob([typeof value === "string" ? value : JSON.stringify(value)]);
+
+describe("saving work", () => {
+  test("keeps the code, and saving never un-passes a lesson", async () => {
+    const { store } = fresh();
+    await store.saveFiles(COURSE, "a", FILES);
+    expect(await store.getLesson(COURSE, "a")).toMatchObject({ status: "started", files: FILES });
+    await store.recordAttempt(COURSE, "a", PASS);
+    await store.saveFiles(COURSE, "a", { "main.py": "broken" });
+    expect(await store.getLesson(COURSE, "a")).toMatchObject({ status: "completed", files: { "main.py": "broken" } });
+  });
+});
+
+describe("rewards", () => {
+  test("pays a lesson once, however often it is passed", async () => {
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(10);
+    expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(0);
+    expect(await store.getSummary()).toEqual({ xp: 10, level: 1, streak: 1 });
+  });
+
+  test("pays once when two passes arrive together", async () => {
+    const { store } = fresh();
+    const both = await Promise.all([store.recordAttempt(COURSE, "a", PASS), store.recordAttempt(COURSE, "a", PASS)]);
+    expect(both.map((reward) => reward.gained).sort()).toEqual([0, 10]);
+  });
+
+  test("does not pay again after the course is reset", async () => {
+    const { store } = fresh();
+    await store.recordAttempt(COURSE, "a", PASS);
+    await store.resetCourse(COURSE);
+    expect(await store.getLesson(COURSE, "a")).toBeNull();
+    expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(0);
+    expect((await store.getSummary()).xp).toBe(10);
+  });
+
+  test("gives nothing for a failed attempt", async () => {
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, "a", FAIL)).gained).toBe(0);
+    expect(await store.getSummary()).toEqual({ xp: 0, level: 1, streak: 0 });
+  });
+
+  test("keeps only the newest 20 attempts at a lesson", async () => {
+    const { store } = fresh();
+    for (let i = 0; i < 23; i++) await store.recordAttempt(COURSE, "a", FAIL);
+    expect((await exported(store)).attempts).toHaveLength(20);
+  });
+});
+
+describe("achievements", () => {
+  test("unlocks each once, and reports it at that moment", async () => {
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, "a", PASS)).unlocked).toEqual(["first-pass"]);
+    expect((await store.recordAttempt(COURSE, "b", PASS)).unlocked).toEqual([]);
+  });
+
+  test("rewards sticking with a lesson", async () => {
+    const { store, travel } = fresh();
+    for (const minute of [1, 2, 3]) {
+      travel(new Date(2026, 2, 1, 12, minute));
+      await store.recordAttempt(COURSE, "a", FAIL);
+    }
+    travel(new Date(2026, 2, 1, 12, 4));
+    expect((await store.recordAttempt(COURSE, "a", PASS)).unlocked).toContain("persistence");
+  });
+
+  test("unlocks a three day streak on the third day", async () => {
+    const { store, travel } = fresh();
+    await store.recordAttempt(COURSE, "a", PASS);
+    travel(new Date(2026, 2, 2, 12));
+    await store.recordAttempt(COURSE, "a", PASS);
+    travel(new Date(2026, 2, 3, 12));
+    expect((await store.recordAttempt(COURSE, "a", PASS)).unlocked).toEqual(["streak-3"]);
+  });
+
+  test("does not call a course finished while most of it is unwritten", async () => {
+    const { store } = fresh();
+    for (const lesson of ["a", "b", "c", "d", "e", "f"]) await store.recordAttempt(COURSE, lesson, PASS);
+    const state = await store.getState();
+    expect(state.achievements.map((item) => item.achievementSlug)).not.toContain("course-complete");
+  });
+});
+
+async function used() {
+  const { store } = fresh();
+  await store.saveFiles(COURSE, "b", FILES);
+  await store.recordAttempt(COURSE, "a", FAIL);
+  await store.recordAttempt(COURSE, "a", PASS);
+  await store.setWeeklyTarget(5);
+  return store;
+}
+
+describe("export and import", () => {
+  test("brings everything into an empty app unchanged", async () => {
+    const from = await used();
+    const { store: to } = fresh();
+    await to.importAll(await from.exportAll(), "replace");
+    expect(await exported(to)).toEqual(await exported(from));
+  });
+
+  test("merging the same file twice changes nothing and pays nothing twice", async () => {
+    const from = await used();
+    const backup = await from.exportAll();
+    const before = await exported(from);
+    await from.importAll(backup, "merge");
+    await from.importAll(backup, "merge");
+    expect(await exported(from)).toEqual(before);
+  });
+
+  test("merging keeps a pass, and the newer code", async () => {
+    const { store: phone } = fresh(new Date(2026, 2, 1));
+    await phone.recordAttempt(COURSE, "a", PASS);
+    const { store: laptop } = fresh(new Date(2026, 2, 5));
+    await laptop.saveFiles(COURSE, "a", { "main.py": "newer" });
+    await laptop.importAll(await phone.exportAll(), "merge");
+    expect(await laptop.getLesson(COURSE, "a")).toMatchObject({ status: "completed", files: { "main.py": "newer" } });
+    expect((await laptop.getSummary()).xp).toBe(10);
+  });
+
+  test.each(["the empty record", "the real code"])(
+    "merging keeps code when the other side only pressed Submit, importing %s",
+    async (incoming) => {
+      const { store: real } = fresh(new Date(2026, 2, 1));
+      await real.saveFiles(COURSE, "a", FILES);
+      const { store: untouched } = fresh(new Date(2026, 2, 5));
+      await untouched.recordAttempt(COURSE, "a", FAIL);
+      const [to, from] = incoming === "the empty record" ? [real, untouched] : [untouched, real];
+      await to.importAll(await from.exportAll(), "merge");
+      expect((await to.getLesson(COURSE, "a"))?.files).toEqual(FILES);
+    },
+  );
+
+  test("a Submit does not make old code look newer than it is", async () => {
+    const { store: old, travel } = fresh(new Date(2026, 2, 1));
+    await old.saveFiles(COURSE, "a", { "main.py": "old" });
+    travel(new Date(2026, 2, 9));
+    await old.recordAttempt(COURSE, "a", FAIL);
+    const { store: current } = fresh(new Date(2026, 2, 5));
+    await current.saveFiles(COURSE, "a", { "main.py": "current" });
+    await current.importAll(await old.exportAll(), "merge");
+    expect((await current.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "current" });
+  });
+
+  test("replacing removes what the file does not have", async () => {
+    const store = await used();
+    const { store: empty } = fresh();
+    await store.importAll(await empty.exportAll(), "replace");
+    expect((await store.getState()).lessons).toEqual([]);
+    expect((await store.getSummary()).xp).toBe(0);
+  });
+
+  test.each([
+    ["not JSON", "{ no", /not a JSON/],
+    ["another app's", { app: "other", schemaVersion: 1 }, /not an S\.Code\.S export/],
+    ["newer", { app: "S.Code.S", schemaVersion: 2 }, /newer version/],
+    ["damaged", { app: "S.Code.S", schemaVersion: 1, lessonProgress: "x" }, /damaged/],
+  ])("refuses a %s file and changes nothing", async (_, content, message) => {
+    const store = await used();
+    const before = await exported(store);
+    const attempt = store.importAll(file(content), "replace");
+    await expect(attempt).rejects.toBeInstanceOf(ImportError);
+    await expect(attempt).rejects.toThrow(message);
+    expect(await exported(store)).toEqual(before);
+  });
+
+  const backupOf = async (store: ReturnType<typeof createStore>) => JSON.parse(await (await store.exportAll()).text());
+
+  test("a huge attempt number in a file cannot stop later saving", async () => {
+    const data = await backupOf(await used());
+    data.attempts[0].id = Number.MAX_SAFE_INTEGER;
+    const { store } = fresh();
+    await store.importAll(file(data), "replace");
+    await store.recordAttempt(COURSE, "c", PASS);
+    await store.recordAttempt(COURSE, "d", PASS);
+    expect((await store.getSummary()).xp).toBe(30);
+  });
+
+  test("refuses to save a file so large that its backup could not be imported", async () => {
+    const { store } = fresh();
+    await expect(store.saveFiles(COURSE, "a", { "main.py": "x".repeat(200_001) })).rejects.toThrow(/too large/);
+    await store.saveFiles(COURSE, "a", { "main.py": "x".repeat(200_000) });
+    const { store: other } = fresh();
+    await expect(other.importAll(await store.exportAll(), "replace")).resolves.toEqual({ lessons: 1 });
+  });
+
+  test("refuses a lesson filed under the wrong course", async () => {
+    const store = await used();
+    const data = await backupOf(store);
+    data.lessonProgress[0].courseSlug = "other";
+    await expect(store.importAll(file(data), "replace")).rejects.toThrow(/damaged/);
+  });
+
+  test("does not let a date in the future overwrite code", async () => {
+    const store = await used();
+    const data = await backupOf(store);
+    data.lessonProgress.find((row: { files: object }) => "main.py" in row.files).updatedAt = "9999-01-01T00:00:00.000Z";
+    await store.saveFiles(COURSE, "b", { "main.py": "mine" });
+    await store.importAll(file(data), "merge");
+    expect((await store.getLesson(COURSE, "b"))?.files).toEqual({ "main.py": "mine" });
+  });
+
+  test("merging does not pile up more than 20 attempts at a lesson", async () => {
+    const { store: a } = fresh(new Date(2026, 2, 1));
+    const { store: b } = fresh(new Date(2026, 2, 2));
+    for (let i = 0; i < 15; i++) {
+      await a.recordAttempt(COURSE, "a", FAIL);
+    }
+    for (let i = 0; i < 15; i++) {
+      await b.recordAttempt(COURSE, "a", PASS);
+    }
+    const data = await backupOf(b);
+    // Fifteen rows that differ from each other, so none is a duplicate.
+    data.attempts.forEach((row: { createdAt: string }, i: number) => (row.createdAt = `2026-03-02T10:00:${10 + i}.000Z`));
+    await a.importAll(file(data), "merge");
+    const attempts = (await backupOf(a)).attempts;
+    expect(attempts).toHaveLength(20);
+    expect(attempts.filter((row: { passed: boolean }) => row.passed)).toHaveLength(15);
+  });
+
+  test("changes nothing when writing fails part way", async () => {
+    const store = await used();
+    const before = await exported(store);
+    const data = JSON.parse(await (await store.exportAll()).text());
+    // Passes validation, but two rows with one key make the second write fail.
+    data.achievements.push(data.achievements[0]);
+    await expect(store.importAll(file(data), "replace")).rejects.toThrow();
+    expect(await exported(store)).toEqual(before);
+  });
+});
