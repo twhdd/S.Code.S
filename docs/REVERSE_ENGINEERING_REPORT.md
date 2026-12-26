@@ -95,9 +95,12 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 
 | Reference behaviour | Patchbay decision |
 |---|---|
-| Paid plan for later chapters, certificates and unlimited AI (E25) | Everything is free. There is no plan or entitlement field in the data model. |
-| Later exercises are masked (E05) | All titles are visible and any lesson can be opened. Order is a recommendation. |
-| Guest progress lost on reload (E11) | Guest work is kept on the device and offered for import at sign-up. The server re-grades imported code before awarding XP. |
+| Later chapters, projects and most challenge packs are paid (E33, E34) | Everything is free and open. |
+| Later exercises are masked (E05) | All titles are visible; order is a recommendation. |
+| Guest progress lost on reload (E11) | Progress is saved on the device, with no account. |
 | Editor tools unlocked by XP (E13) | All tools are available from the start. |
-| Human project review before a certificate (E26) | Automated checks plus a self-review checklist; peer review is optional and never blocks a certificate. |
-| Grading apparently in the browser (E08) | The server grades every submission and is the only source of XP. |
+| Staff review projects (E34) | Automated checks, a self-review checklist and a sample solution. |
+| Runs code through a remote service (E07, inferred) | Runs code in the browser, so it works offline. |
+| Narrow instruction column on tablets (E43) | Tabs below 960 px. |
+
+Certificates, the AI assistant, the open-ended editor, community and classroom features were left out by decision. See [PAID_FEATURES.md](PAID_FEATURES.md).

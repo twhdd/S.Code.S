@@ -1,57 +1,48 @@
 # Product requirements: Patchbay
 
-Patchbay is a free, self-hostable platform for learning to program by writing and running real code. "Patchbay" is a working name; check it for trademark conflicts before launch.
+Patchbay is a free app for learning to program by writing and running real code. It works as a download from GitHub or as a static website, from the same build. "Patchbay" is a working name; check it for trademark conflicts before launch.
 
 ## Principles
 
-1. **Free means free.** No plans, trials, usage tiers or upgrade prompts. The data model has no entitlement concept.
-2. **Guests can learn.** An account saves and syncs work; it is never needed to read or run a lesson.
-3. **The server decides.** Grading, XP, achievements and certificates are computed on the server.
-4. **Original throughout.** Name, theme, artwork, course structure and lesson text are written for this project.
-5. **Runs on one machine.** `docker compose up` starts everything.
-
-## Users
-
-- **Newcomer**: first contact with code; needs short steps and useful error messages.
-- **Returner**: resumes after a gap; needs to see what to do next.
-- **Self-hoster**: a teacher or club running a private copy.
+1. **Free means free.** No plans, accounts, usage limits or upgrade prompts.
+2. **Learning only.** A feature that does not help someone learn is left out.
+3. **Yours, on your device.** Progress is stored locally and can be exported. Nothing is sent anywhere.
+4. **Works offline** once downloaded.
+5. **Original throughout.** Name, theme, artwork, course structure and lesson text are written for this project.
 
 ## Functional requirements
 
 | ID | Requirement | Basis |
 |----|-------------|-------|
-| R01 | Landing page explains the product and opens a lesson in one click | E01 |
-| R02 | Catalogue with text search, topic and difficulty filters, and an empty state | E02, E03 |
-| R03 | Course page with chapters, time estimate and the learner's progress | E04 |
-| R04 | Workspace: instructions, editor, output or preview; tabbed on small screens | E06, E15, E29 |
-| R05 | Run executes code without affecting progress | E07 |
-| R06 | Submit grades on the server and returns per-check results with hints | E08, E09 |
-| R07 | Every lesson is open to everyone; order is recommended only | departs from E05, E12 |
-| R08 | Guest progress survives reloads and can be imported at sign-up after re-grading | departs from E11 |
-| R09 | Email and password accounts, password reset; GitHub and Google optional | E24 |
-| R10 | Onboarding asks goal, experience and weekly target; can be skipped | original design |
-| R11 | Dashboard: resume point, weekly activity, streak, recent achievements | original design |
-| R12 | XP, levels, streaks and achievements with published rules | E13, E21 |
-| R13 | Learning paths group courses and show combined progress | E03 |
-| R14 | Projects: brief, multi-file editor, automated checks, submission, optional publishing | E18 to E20 |
-| R15 | Public profile, private by default | E21 |
-| R16 | Certificate as PDF with verification page and QR code | E26 |
-| R17 | Optional AI tutor that gives hints; the site works fully without it | E25 |
-| R18 | Challenge sets that reuse the workspace | E16, E17 |
+| R01 | Home page: first visit opens a lesson in one click; later visits show the resume point | E01 |
+| R02 | Catalogue with search, topic and difficulty filters, and an empty state | E02, E03, E44 |
+| R03 | Course page with chapters, time estimate and progress | E04 |
+| R04 | Workspace: instructions, editor, output or preview; tabbed on small screens | E06, E15, E43, E45 |
+| R05 | Run executes code without affecting progress; errors are shown in full | E07, E42 |
+| R06 | Submit runs checks and gives a hint for each failure | E08, E09 |
+| R07 | Every chapter and lesson is open; order is recommended only | E05, E33 |
+| R08 | Progress and code survive restarts; export, import, and reset per course | E11, E37 |
+| R09 | Optional start quiz that suggests a path | E36 |
+| R10 | XP, levels, streak and achievements with published rules | E13, E21 |
+| R11 | Learning paths with combined progress | E03 |
+| R12 | A challenge pack for each course | E16, E17, E34 |
+| R13 | A cheat sheet for each course, searchable and printable | E34 |
+| R14 | A checkpoint project and a final project for each course | E04, E34 |
+| R15 | Project review: automated checks, a self-review checklist, and a sample solution to compare after passing | E34 |
 
 ## Quality requirements
 
-- Accessibility: WCAG 2.2 AA; the editor must have a documented keyboard exit.
-- Security: learner code never runs in the web process. See [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md).
-- Privacy: no third-party analytics; account export and deletion.
-- Performance targets: lesson page interactive within 2.5 s on a mid-range laptop; a simple run returns within 3 s.
+- WCAG 2.2 AA; the editor has a documented keyboard exit.
+- Learner code cannot read or alter saved progress.
+- No analytics and no third-party requests at run time.
+- Runs in current Chrome, Edge, Firefox and Safari.
 
-## Out of scope for version 1
+## Dropped by decision
 
-Community feed, follows, comments, live events, classrooms, native apps, and languages other than Python, JavaScript, HTML/CSS and SQL.
+Certificates, AI assistant, open-ended project editor, custom addresses, mentoring, live sessions, career help, classrooms and community features. Accounts, public profiles and portfolios went with them, since nothing remaining needs a server.
 
 ## Success criteria
 
-- A new visitor completes a first exercise without an account.
+- A new user passes a first exercise within minutes of downloading.
 - Every exercise has a reference solution that passes and a wrong solution that fails, both checked in CI.
-- All flows in Phase 6 of the brief pass in Playwright at desktop, tablet and mobile sizes.
+- Playwright covers every flow at desktop, tablet and mobile sizes.

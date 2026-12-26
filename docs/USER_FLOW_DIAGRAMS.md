@@ -2,23 +2,17 @@
 
 These are Patchbay's flows. Observed reference behaviour is in REVERSE_ENGINEERING_REPORT.md.
 
-## Guest to member
+## First use
 
 ```mermaid
 flowchart TD
-  A[Landing page] --> B[Open any lesson]
-  B --> C[Run and submit as guest]
-  C --> D[Progress kept on this device]
-  D --> E{Create account?}
-  E -->|not now| B
-  E -->|yes| F[Register]
-  F --> G[Onboarding, skippable]
-  G --> H{Guest work found?}
-  H -->|no| K[Dashboard]
-  H -->|yes| I[Offer import]
-  I -->|accept| J[Server re-grades each lesson]
-  J --> K
-  I -->|decline| K
+  A[Download and start, or open the website] --> B[Home]
+  B --> C{Take the start quiz?}
+  C -->|yes| D[Suggested path]
+  C -->|no| E[Catalogue or first lesson]
+  D --> F[Lesson]
+  E --> F
+  F --> G[Progress saved on this device]
 ```
 
 ## Lesson
@@ -27,64 +21,51 @@ flowchart TD
 stateDiagram-v2
   [*] --> Editing
   Editing --> Running: Run
-  Running --> Editing: output or error
-  Editing --> Grading: Submit
-  Grading --> Failed: a check fails
+  Running --> Editing: output, error, timeout or stop
+  Editing --> Checking: Submit
+  Checking --> Failed: a check fails
   Failed --> Editing: hint shown
-  Grading --> Passed: all checks pass
-  Grading --> Editing: runner unavailable, code kept
+  Checking --> Passed: all checks pass
+  Checking --> Editing: runtime failed to load, code kept
   Passed --> Next: continue
   Editing --> Next: move on without passing
   Next --> [*]
-```
-
-## Course to certificate
-
-```mermaid
-flowchart TD
-  A[Complete required lessons] --> B[Open final project]
-  B --> C[Build in project editor]
-  C --> D[Self-review checklist]
-  D --> E[Submit]
-  E --> F{Checks pass?}
-  F -->|no| C
-  F -->|yes| G[Confirm name on certificate]
-  G --> H[Certificate issued]
-  H --> I[PDF and public verification page]
 ```
 
 ## Project
 
 ```mermaid
 flowchart LR
-  A[Brief or blank project] --> B[Edit files]
-  B --> C[Run or preview]
-  C --> B
-  C --> D{Publish?}
-  D -->|yes| E[Public page and profile]
-  D -->|no| F[Stays private]
-  E --> G[Others can copy]
+  A[Read the brief] --> B[Build and run]
+  B --> C[Submit]
+  C --> D{Checks pass?}
+  D -->|no| B
+  D -->|yes| E[Self-review checklist]
+  E --> F[Compare with a sample solution]
+  F --> G[Project complete]
 ```
 
-## Password reset
+## Course
 
 ```mermaid
 flowchart LR
-  A[Request reset] --> B[Same reply for any email]
-  B --> C{SMTP configured?}
-  C -->|yes| D[Email link]
-  C -->|no| E[Link in server log for the host]
-  D --> F[Set new password]
-  E --> F
-  F --> G[Other sessions ended]
+  A[Early chapters] --> B[Checkpoint project]
+  B --> C[Later chapters]
+  C --> D[Final project]
+  D --> E[Course complete]
+  A -.-> F[Challenge pack]
+  C -.-> F
+  A -.-> G[Cheat sheet]
 ```
 
-## Tutor
+## Moving progress to another device
 
 ```mermaid
 flowchart LR
-  A{Tutor enabled?} -->|no| B[Control not shown]
-  A -->|yes| C[Ask about this lesson]
-  C --> D[One hint, streamed]
-  D --> C
+  A[Export file] --> B[Open Patchbay elsewhere]
+  B --> C[Choose file]
+  C --> D{Valid?}
+  D -->|no| E[Explain why, change nothing]
+  D -->|yes| F{Merge or replace?}
+  F --> G[Import and show summary]
 ```
