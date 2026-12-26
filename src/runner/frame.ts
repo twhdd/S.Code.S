@@ -32,9 +32,25 @@ let stopCurrent: (() => void) | null = null;
 
 const reply = (message: object) => parent.postMessage(message, "*");
 
+/**
+ * The workers' code, read up front and put straight into their blobs. A script brought in with
+ * importScripts from another origin counts as hidden, and browsers then report no unhandled
+ * rejections from learner code run by it.
+ */
+const sources = new Map<Language, string>();
+
+async function loadSources() {
+  await Promise.all(
+    Object.entries(WORKERS).map(async ([language, file]) => {
+      const response = await fetch(base + file);
+      if (response.ok) sources.set(language as Language, await response.text());
+    }),
+  );
+}
+
 function start(language: Language): Slot {
-  const script = `self.BASE=${JSON.stringify(base)};importScripts(${JSON.stringify(base + WORKERS[language])});`;
-  const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
+  const script = [`self.BASE=${JSON.stringify(base)};`, sources.get(language) ?? ""];
+  const url = URL.createObjectURL(new Blob(script, { type: "text/javascript" }));
   const slot = { worker: new Worker(url), url, ready: false };
   slots.set(language, slot);
   return slot;
@@ -74,6 +90,10 @@ function run(id: number, job: Job) {
   if (job.language === "web") return runWeb(id, job);
   if (!WORKERS[job.language]) {
     reply({ type: "unavailable", id, message: `${job.language} is not supported yet.` });
+    return;
+  }
+  if (!sources.has(job.language)) {
+    reply({ type: "unavailable", id, message: "The language runtime failed to load." });
     return;
   }
 
@@ -147,7 +167,10 @@ if (self.origin === "null") {
       stopCurrent?.();
     }
   });
-  reply({ type: "ready" });
+  // Ready either way: a language whose code did not arrive says so when asked to run.
+  loadSources()
+    .catch((error) => console.error("Could not load the runner's workers:", error))
+    .finally(() => reply({ type: "ready" }));
 } else {
   document.body.textContent = "The code runner only works inside the app.";
 }

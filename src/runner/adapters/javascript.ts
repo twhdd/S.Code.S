@@ -43,7 +43,10 @@ function trackTimers(onError: (error: unknown) => void) {
   };
   const pending = new Set<unknown>();
   let idle = () => {};
-  const settle = () => pending.size === 0 && idle();
+  // Checked again a moment later: code waiting on a timer may be about to set the next one.
+  const settle = () => {
+    if (pending.size === 0) real.setTimeout(() => pending.size === 0 && idle(), 10);
+  };
 
   const run = (handler: unknown, args: unknown[]) => {
     try {
@@ -103,9 +106,17 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   const diagnostics: Diagnostic[] = [];
   const fail = (error: unknown) => {
     write("stderr", `${show(error)}\n`);
-    const frame = /main\.js:(\d+):(\d+)/.exec((error as Error)?.stack ?? "");
+    const { stack, line, sourceURL } = (error ?? {}) as { stack?: string; line?: number; sourceURL?: string };
+    const frame = /main\.js:(\d+):(\d+)/.exec(stack ?? "");
     if (frame) diagnostics.push(errorAt(Number(frame[1]) - WRAPPER_LINES, show(error), Number(frame[2])));
+    // WebKit leaves the stack blank for this code but still records the line.
+    else if (line && (!sourceURL || sourceURL === FILE)) diagnostics.push(errorAt(line - WRAPPER_LINES, show(error)));
     else diagnostics.push(errorAt(1, show(error)));
+  };
+  // A promise that fails with nobody waiting for it would otherwise pass unnoticed.
+  const rejected = (event: Event) => {
+    event.preventDefault();
+    fail((event as PromiseRejectionEvent).reason);
   };
 
   const lines = job.stdin.replace(/\n$/, "").split("\n");
@@ -130,6 +141,7 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
 
   const timers = trackTimers(fail);
   let value: unknown;
+  globalThis.addEventListener?.("unhandledrejection", rejected);
   try {
     const body = `${source}${lookup}\n//# sourceURL=${FILE}`;
     const program = new AsyncFunction("console", "input", "prompt", body);
@@ -143,6 +155,7 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   } catch (error) {
     fail(error);
   } finally {
+    globalThis.removeEventListener?.("unhandledrejection", rejected);
     timers.restore();
   }
 

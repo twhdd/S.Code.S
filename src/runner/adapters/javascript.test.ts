@@ -28,6 +28,14 @@ describe("running JavaScript", () => {
     expect(result.stdout).toBe("later\n");
   });
 
+  test("waits for a program that sleeps more than once", async () => {
+    const result = await run(
+      "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n" +
+        "async function main() { for (let i = 0; i < 3; i++) { await sleep(5); console.log(i); } }\nmain();",
+    );
+    expect(result).toMatchObject({ status: "ok", stdout: "0\n1\n2\n" });
+  });
+
   test("reports a syntax error with its line", async () => {
     const result = await run("const a = 1;\nconst = 2;");
     expect(result.status).toBe("compile-error");

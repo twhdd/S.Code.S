@@ -18,8 +18,22 @@ const HARNESS = `(() => {
     if (performance.now() - started > 4000) { up({ type: "stuck" }); throw new Error("A loop ran for too long."); }
   };
   const errors = [];
+  let hidden = false;
   addEventListener("error", (event) => {
-    errors.push({ file: "script.js", line: event.lineno || 1, severity: "error", message: String(event.message) });
+    // WebKit reports errors in a sandboxed page as "Script error." with no line.
+    if (!event.lineno) {
+      hidden = true;
+      up({ type: "out", stream: "stderr", text: "A script on the page has an error. This browser does not say where.\\n" });
+      return;
+    }
+    // The browser counts lines in the page as built, so translate back to the learner's files.
+    const at = SCRIPTS.filter((s) => event.lineno >= s.start && event.lineno <= s.end).pop();
+    errors.push({
+      file: at ? at.file : "index.html",
+      line: at ? event.lineno - at.start + at.line : 1,
+      severity: "error",
+      message: String(event.message),
+    });
     up({ type: "out", stream: "stderr", text: String(event.message) + "\\n" });
   });
   addEventListener("load", () => setTimeout(() => {
@@ -34,7 +48,7 @@ const HARNESS = `(() => {
         style: style && first ? getComputedStyle(first).getPropertyValue(style) : null,
       };
     });
-    up({ type: "loaded", value, errors });
+    up({ type: "loaded", value, errors, hidden });
   }, 50));
 })();`;
 
@@ -53,8 +67,15 @@ function buildPage(job: Job): string {
   const page = new DOMParser().parseFromString(job.files["index.html"] ?? "", "text/html");
   const element = (tag: string, text: string) => Object.assign(page.createElement(tag), { textContent: text });
 
+  // Where each script came from, so that errors can name the learner's own file and line.
+  const source = (job.files["index.html"] ?? "").replace(/\r\n?/g, "\n");
+  let from = 0;
   for (const script of page.querySelectorAll("script:not([src])")) {
-    script.textContent = guardLoops(script.textContent ?? "");
+    const text = script.textContent ?? "";
+    const found = source.indexOf(text, from);
+    if (found >= 0) from = found + text.length;
+    script.setAttribute("data-from", `index.html:${source.slice(0, Math.max(found, 0)).split("\n").length}`);
+    script.textContent = guardLoops(text);
   }
   // The lesson's files are put inline, where the page links them so the order stays the same.
   const link = page.querySelector('link[href="style.css"], link[href="./style.css"]');
@@ -64,6 +85,7 @@ function buildPage(job: Job): string {
 
   const tag = page.querySelector('script[src="script.js"], script[src="./script.js"]');
   const script = element("script", guardLoops(job.files["script.js"] ?? ""));
+  script.setAttribute("data-from", "script.js:1");
   // Inline scripts cannot be deferred, so a deferred one goes to the end of the page.
   const deferred = tag?.hasAttribute("defer") || tag?.getAttribute("type") === "module";
   if (tag && !deferred) tag.replaceWith(script);
@@ -74,7 +96,13 @@ function buildPage(job: Job): string {
 
   const queries = JSON.stringify(job.query ?? []).replaceAll("<", "\\u003c");
   page.head.prepend(element("script", HARNESS.replace("QUERIES", () => queries)));
-  return `<!doctype html>${page.documentElement.outerHTML}`;
+  const html = `<!doctype html>${page.documentElement.outerHTML}`;
+  const scripts = [...html.matchAll(/<script[^>]*data-from="([^":]+):(\d+)"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => {
+    const start = html.slice(0, match.index).split("\n").length;
+    return { file: match[1], line: Number(match[2]), start, end: start + match[3].split("\n").length - 1 };
+  });
+  // One line of JSON, so it does not move the lines just counted.
+  return html.replace("SCRIPTS.filter", () => `${JSON.stringify(scripts)}.filter`);
 }
 
 let shown: HTMLIFrameElement | null = null;
@@ -107,7 +135,8 @@ export function runPreview(job: Job, write: Write, done: (outcome: Outcome) => v
     else if (data.type === "stuck") finish({ status: "timeout", diagnostics: [] });
     else if (data.type === "loaded") {
       const diagnostics = Array.isArray(data.errors) ? data.errors : [];
-      finish({ status: diagnostics.length ? "error" : "ok", diagnostics, value: data.value });
+      const status = diagnostics.length || data.hidden ? "error" : "ok";
+      finish({ status, diagnostics, value: data.value });
     }
   };
   addEventListener("message", hear);

@@ -61,7 +61,8 @@ Two things that needed work:
 A learner's page runs scripts in a document, not a worker.
 
 - Endless loops are stopped by adding a time check to every loop in `<script>` blocks and `script.js`. Loops in inline event attributes such as `onclick` are not covered.
-- **A page can reach the network through WebRTC in Chromium and Firefox.** No security policy directive covers it; a test saw UDP packets arrive from the preview, both through the launcher and without headers. WebKit does not offer WebRTC in the sandbox, and workers have none in any browser, so Python, JavaScript and SQL programs are unaffected. The page cannot read saved progress, so only its own contents and what is typed into it could leave. Not yet fixed.
+- **A page can reach the network through WebRTC in Chromium and Firefox.** A test saw UDP packets leave the preview, both through the launcher and without headers. The policy directive `webrtc 'block'` was tried and neither browser enforced it. Firefox does not send to loopback addresses, so test against the computer's network address. The WebKit used in tests does not offer WebRTC in the sandbox, and workers have none in any browser, so Python, JavaScript and SQL programs are unaffected. The page cannot read saved progress, so only its own contents and what is typed into it could leave. Not fixed.
+- WebKit reports an error in the page as "Script error." with no line, so the runner says there is an error without saying where.
 
 ## Decisions
 

@@ -101,6 +101,34 @@ test("javascript: timers work in the browser", async ({ page }) => {
   expect(result, result.stderr).toMatchObject({ status: "ok", stdout: "later\n" });
 });
 
+test("javascript: reports errors nobody caught, with their line", async ({ page }) => {
+  await open(page);
+  const thrown = await run(page, "javascript", { "main.js": 'const a = 1;\nthrow new Error("boom");' });
+  expect(thrown.diagnostics[0], thrown.stderr).toMatchObject({ file: "main.js", line: 2 });
+
+  const code = 'async function main() { throw new Error("lost"); }\nmain();';
+  const rejected = await run(page, "javascript", { "main.js": code });
+  expect(rejected.status).toBe("error");
+  expect(rejected.stderr).toContain("lost");
+});
+
+test("web: says which file and line an error is on", async ({ page, browserName }) => {
+  await open(page);
+  if (browserName === "webkit") {
+    // WebKit hides the details of errors in a sandboxed page, so no line is better than a wrong one.
+    const hidden = await run(page, "web", { "index.html": "<p></p>", "script.js": "missing();" });
+    expect(hidden).toMatchObject({ status: "error", diagnostics: [] });
+    expect(hidden.stderr).toContain("error");
+    return;
+  }
+  const inScript = await run(page, "web", { "index.html": "<p></p>", "script.js": "const a = 1;\nmissing();" });
+  expect(inScript.diagnostics[0]).toMatchObject({ file: "script.js", line: 2 });
+
+  const html = "<p></p>\n<script>\nconst b = 1;\nabsent();\n</script>";
+  const inline = await run(page, "web", { "index.html": html });
+  expect(inline.diagnostics[0]).toMatchObject({ file: "index.html", line: 4 });
+});
+
 test("learner code cannot restart its own time limit", async ({ page }) => {
   await open(page);
   const code = 'setInterval(() => postMessage({ type: "running" }), 1000);';
