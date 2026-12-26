@@ -93,6 +93,7 @@ const SAVE_TEXT = {
   saving: "Saving…",
   saved: "Saved on this device",
   off: "This browser is blocking or out of storage, so your work is not being saved.",
+  unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
 };
 
 export function Workspace({ course, lesson, starter, checks, next, children }: Props) {
@@ -136,7 +137,8 @@ export function Workspace({ course, lesson, starter, checks, next, children }: P
         return { kind: "check", report, reward };
       } catch (error) {
         console.warn("This attempt could not be saved.", error);
-        saved.setState("off");
+        // The message about code that could not be opened says more, so it stays.
+        saved.setState((current) => (current === "unopened" ? current : "off"));
         return { kind: "check", report };
       }
     });

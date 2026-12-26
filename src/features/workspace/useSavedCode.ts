@@ -2,11 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { progress } from "../../storage/app";
+import { failedSaves, unsavedCode } from "./unsaved";
+import { useLeaveWarning } from "./useLeaveWarning";
 
 const PAUSE_MS = 400;
 const RETRY_MS = 5000;
 
-export type SaveState = "untouched" | "saving" | "saved" | "off";
+/** "unopened": the saved code could not be read, so nothing is written over it. */
+export type SaveState = "untouched" | "saving" | "saved" | "off" | "unopened";
 
 const off = (error: unknown) => console.warn("Progress cannot be saved in this browser.", error);
 
@@ -23,43 +26,37 @@ export function useSavedCode(course: string, lesson: string, file: string, start
   /** Writes under way. Until they finish, the database is behind the editor. */
   const writing = useRef(0);
   const mounted = useRef(true);
+  /** False until the saved code has been read. */
+  const loaded = useRef(false);
+  /** True while leaving could lose what was typed. */
+  const atRisk = useRef(false);
+  const key = `${course}/${lesson}/${file}`;
+  useLeaveWarning(atRisk);
 
   useEffect(() => {
     shown.current = code;
   }, [code]);
 
-  useEffect(() => {
-    let left = false;
-    progress.getLesson(course, lesson).then(
-      (mine) => {
-        if (left) return;
-        setCode(mine?.files[file] ?? starter);
-        setPassed(mine?.status === "completed");
-      },
-      (error) => {
-        off(error);
-        if (left) return;
-        setCode(starter);
-        setState("off");
-      },
-    );
-    return () => {
-      left = true;
-    };
-  }, [course, lesson, file, starter]);
-
   const flush = useCallback(
     async function save() {
       clearTimeout(timer.current);
       const next = waiting.current;
-      if (next === null) return;
+      // Nothing is written before the saved code has been read: it would be written over.
+      if (next === null || !loaded.current) return;
       waiting.current = null;
       writing.current++;
       try {
         await progress.saveFiles(course, lesson, { [file]: next });
-        if (waiting.current === null) setState("saved");
+        if (unsavedCode.get(key) === next) unsavedCode.delete(key);
+        failedSaves.delete(key);
+        if (waiting.current === null) {
+          atRisk.current = false;
+          setState("saved");
+        }
       } catch (error) {
         off(error);
+        atRisk.current = true;
+        failedSaves.add(key);
         setState("off");
         // Tried again shortly with what the editor shows now: a later save may already hold newer
         // text than this one. Not after leaving the lesson, where a late retry would overwrite
@@ -71,7 +68,7 @@ export function useSavedCode(course: string, lesson: string, file: string, start
         writing.current--;
       }
     },
-    [course, lesson, file],
+    [course, lesson, file, key],
   );
 
   // Another tab, an import or a reset may have changed the saved code while this tab was away.
@@ -82,7 +79,12 @@ export function useSavedCode(course: string, lesson: string, file: string, start
       progress.getLesson(course, lesson).then((mine) => {
         const stored = mine?.files[file] ?? starter;
         setPassed(mine?.status === "completed");
-        if (behind() || stored === shown.current) return;
+        if (behind()) return;
+        if (!loaded.current) {
+          loaded.current = true;
+          setState("untouched");
+        }
+        if (stored === shown.current) return;
         shown.current = stored;
         setCode(stored);
         setRevision((current) => current + 1);
@@ -114,14 +116,43 @@ export function useSavedCode(course: string, lesson: string, file: string, start
   const edit = useCallback(
     (next: string) => {
       setCode(next);
-      setState((current) => (current === "off" ? "off" : "saving"));
+      setState((current) => (current === "off" || current === "unopened" ? current : "saving"));
       shown.current = next;
       waiting.current = next;
+      if (loaded.current) unsavedCode.set(key, next);
+      else atRisk.current = true;
       clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), PAUSE_MS);
     },
-    [flush],
+    [flush, key],
   );
+
+  useEffect(() => {
+    let left = false;
+    loaded.current = false;
+    // Typed on an earlier visit and never saved, so newer than what is stored.
+    const kept = unsavedCode.get(key);
+    if (kept !== undefined) atRisk.current = true;
+    progress.getLesson(course, lesson).then(
+      (mine) => {
+        if (left) return;
+        loaded.current = true;
+        setPassed(mine?.status === "completed");
+        if (kept === undefined) setCode(mine?.files[file] ?? starter);
+        else edit(kept);
+      },
+      (error) => {
+        off(error);
+        if (left) return;
+        setCode(kept ?? starter);
+        setState("unopened");
+        if (kept !== undefined) waiting.current = shown.current = kept;
+      },
+    );
+    return () => {
+      left = true;
+    };
+  }, [course, lesson, file, starter, key, edit]);
 
   const reset = useCallback(() => {
     edit(starter);

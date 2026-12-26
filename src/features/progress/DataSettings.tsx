@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { progress } from "../../storage/app";
 import { localDate } from "../../storage/rules";
+import { forgetUnsaved } from "../workspace/unsaved";
 
 type Props = {
   lastExportAt?: string;
@@ -54,6 +55,7 @@ export function DataSettings({ lastExportAt, courses, onChange }: Props) {
         return "Nothing was imported.";
       }
       const { lessons } = await progress.importAll(file, mode);
+      if (mode === "replace") forgetUnsaved();
       return `Imported ${lessons} ${lessons === 1 ? "lesson" : "lessons"}.`;
     });
 
@@ -63,6 +65,7 @@ export function DataSettings({ lastExportAt, courses, onChange }: Props) {
         return "Nothing was reset.";
       }
       await progress.resetCourse(slug);
+      forgetUnsaved(slug);
       return `${title} was reset.`;
     });
 

@@ -308,9 +308,11 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         settings: { ...settings, lastExportAt: exportedAt },
       };
       // Only a note for the progress page. A full disk must not stop the learner getting a copy.
-      await write((tx) => tx.objectStore("settings").put(data.settings, "settings")).catch((error) =>
-        console.warn("The export date could not be saved.", error),
-      );
+      // Read again here, so that a setting changed while the export ran is not put back.
+      await write(async (tx) => {
+        const store = tx.objectStore("settings");
+        await store.put({ ...(await store.get("settings")), lastExportAt: exportedAt }, "settings");
+      }).catch((error) => console.warn("The export date could not be saved.", error));
       return new Blob([JSON.stringify(data)], { type: "application/json" });
     },
 

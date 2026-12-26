@@ -75,6 +75,8 @@ test("a retry left over from an earlier visit never overwrites newer code", asyn
   await expect(page.getByText("not being saved")).toBeVisible();
   // Links, not page loads, so anything the lesson left running stays alive.
   await openTab(page, "Lesson");
+  // Saving has failed, so leaving asks first.
+  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("link", { name: "Python foundations" }).click();
   await page.getByRole("link", { name: /Make Python say something/ }).click();
   await expect(page.locator(".monaco-editor")).toBeVisible();

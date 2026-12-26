@@ -177,6 +177,13 @@ describe("export and import", () => {
     }
   });
 
+  test("keeps a setting changed while the export is running", async () => {
+    const store = await used();
+    await store.setWeeklyTarget(2);
+    await Promise.all([store.exportAll(), store.setWeeklyTarget(5)]);
+    expect((await store.getState()).settings).toMatchObject({ weeklyTargetDays: 5, lastExportAt: expect.any(String) });
+  });
+
   test("replacing removes what the file does not have", async () => {
     const store = await used();
     const { store: empty } = fresh();
