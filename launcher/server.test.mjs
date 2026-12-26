@@ -3,6 +3,7 @@ import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { runnerPolicy } from "./policy.mjs";
 import { PortInUseError, startServer } from "./server.mjs";
 
 let workspace;
@@ -38,6 +39,8 @@ beforeAll(async () => {
   await writeFile(path.join(root, "404.html"), "missing page");
   await writeFile(path.join(root, "courses", "index.html"), "courses page");
   await writeFile(path.join(root, "runtime.wasm"), "wasm");
+  await mkdir(path.join(root, "runner"));
+  await writeFile(path.join(root, "runner", "frame.js"), "frame");
   await writeFile(path.join(workspace, "secret.txt"), "secret");
   app = await startServer({ root, port: 0 });
 });
@@ -81,6 +84,35 @@ describe("serving the build", () => {
     const res = await send("/", { method: "HEAD" });
     expect(res.status).toBe(200);
     expect(res.body).toBe("");
+  });
+});
+
+describe("serving the code runner", () => {
+  test("gives runner files their own policy, naming this address", async () => {
+    const res = await send("/runner/frame.js");
+    expect(res.headers["content-security-policy"]).toBe(
+      `${runnerPolicy(`http://127.0.0.1:${app.port}/runner/`)}; frame-ancestors 'self'`,
+    );
+  });
+
+  test("lets the sandbox, which has no origin, read runner files", async () => {
+    const res = await send("/runner/frame.js");
+    expect(res.headers["access-control-allow-origin"]).toBe("*");
+  });
+
+  test.each(["/", "/runtime.wasm", "/nope/", "/runner/../index.html"])(
+    "keeps the rest of the app closed: %s",
+    async (requestPath) => {
+      const res = await send(requestPath);
+      expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+      expect(res.headers["content-security-policy"]).not.toContain("unsafe-eval");
+    },
+  );
+
+  test("sends localhost to 127.0.0.1, so progress is saved under one address", async () => {
+    const res = await send("/courses/?topic=sql", { headers: { Host: `localhost:${app.port}` } });
+    expect(res.status).toBe(308);
+    expect(res.headers.location).toBe(`http://127.0.0.1:${app.port}/courses/?topic=sql`);
   });
 });
 

@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
+import { runnerPolicy } from "./policy.mjs";
 
 const HOST = "127.0.0.1";
 
@@ -86,9 +87,21 @@ function sendText(res, status, message, headers = {}) {
   res.end(message);
 }
 
-function sendFile(req, res, status, file) {
+/**
+ * The sandboxed runner has no origin of its own, so its files must allow cross-origin reads
+ * and carry a policy that names this address. They are public files with nothing private.
+ */
+function runnerHeaders(root, host, file) {
+  if (!file.startsWith(path.join(root, "runner") + path.sep)) return {};
+  return {
+    "Content-Security-Policy": `${runnerPolicy(`http://${host}/runner/`)}; frame-ancestors 'self'`,
+    "Access-Control-Allow-Origin": "*",
+  };
+}
+
+function sendFile(req, res, status, file, headers = {}) {
   const type = CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
-  res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": type, "Cache-Control": "no-cache" });
+  res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": type, "Cache-Control": "no-cache", ...headers });
   if (req.method === "HEAD") {
     res.end();
     return;
@@ -106,6 +119,12 @@ async function handle(root, req, res) {
     return sendText(res, 405, "Only reading is allowed.", { Allow: "GET, HEAD" });
   }
 
+  // Browsers save progress per address, so the app is only ever shown at one of the two.
+  if (req.headers.host !== `${HOST}:${req.socket.localPort}`) {
+    const location = `http://${HOST}:${req.socket.localPort}/${req.url.replace(/^[/\\]+/, "")}`;
+    return sendText(res, 308, "Moved.", { Location: location });
+  }
+
   const queryStart = req.url.indexOf("?");
   const rawPath = queryStart === -1 ? req.url : req.url.slice(0, queryStart);
   const query = queryStart === -1 ? "" : req.url.slice(queryStart);
@@ -113,7 +132,9 @@ async function handle(root, req, res) {
   if (urlPath === null) return sendText(res, 400, "The address is not valid.");
 
   const result = await resolveRequest(root, urlPath);
-  if (result.kind === "file") return sendFile(req, res, 200, result.file);
+  if (result.kind === "file") {
+    return sendFile(req, res, 200, result.file, runnerHeaders(root, req.headers.host, result.file));
+  }
   if (result.kind === "redirect") {
     // One leading slash only: "//name" would send the browser to another site.
     const location = `/${rawPath.replace(/^[/\\]+/, "")}/${query}`;

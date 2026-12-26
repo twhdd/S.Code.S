@@ -1,0 +1,118 @@
+/**
+ * Runs inside the sandboxed iframe. It owns the workers, enforces the time limits
+ * and answers the app by message.
+ */
+import { runnerPolicy } from "../../launcher/policy.mjs";
+import { createOutput } from "./output";
+import type { Job, Language, Outcome, RunResult, WorkerMessage } from "./protocol";
+
+const LOAD_LIMIT_MS = 60_000;
+const RUN_LIMIT_MS = 5_000;
+
+const base = new URL("./", location.href).href;
+
+// Before any worker exists, so that every worker inherits it.
+const meta = document.createElement("meta");
+meta.httpEquiv = "Content-Security-Policy";
+meta.content = runnerPolicy(base);
+document.head.append(meta);
+
+const WORKERS: Partial<Record<Language, string>> = {
+  javascript: "javascript.worker.js",
+};
+/** These start afresh for every run, so nothing carries over. */
+const SINGLE_USE: Language[] = ["javascript"];
+
+type Slot = { worker: Worker; ready: boolean };
+const slots = new Map<Language, Slot>();
+let stopCurrent: (() => void) | null = null;
+
+const reply = (message: object) => parent.postMessage(message, "*");
+
+function start(language: Language): Slot {
+  const script = `importScripts(${JSON.stringify(base + WORKERS[language])});`;
+  const url = URL.createObjectURL(new Blob([script], { type: "text/javascript" }));
+  const slot = { worker: new Worker(url), ready: false };
+  slots.set(language, slot);
+  return slot;
+}
+
+function discard(language: Language) {
+  slots.get(language)?.worker.terminate();
+  slots.delete(language);
+}
+
+function run(id: number, job: Job) {
+  if (!WORKERS[job.language]) {
+    reply({ type: "unavailable", id, message: `${job.language} is not supported yet.` });
+    return;
+  }
+
+  const output = createOutput();
+  const slot = slots.get(job.language) ?? start(job.language);
+  let began = performance.now();
+  let timer = setTimeout(() => fail("Loading took too long."), LOAD_LIMIT_MS);
+
+  const end = () => {
+    clearTimeout(timer);
+    slot.worker.onmessage = slot.worker.onerror = null;
+    stopCurrent = null;
+  };
+  const finish = (status: RunResult["status"], outcome?: Outcome) => {
+    end();
+    if (!outcome || SINGLE_USE.includes(job.language)) discard(job.language);
+    const printed = output.read();
+    const result: RunResult = {
+      diagnostics: [],
+      ...outcome,
+      ...printed,
+      truncated: printed.truncated || Boolean(outcome?.truncated),
+      status,
+      durationMs: Math.round(performance.now() - began),
+    };
+    reply({ type: "result", id, result });
+  };
+  function fail(message: string) {
+    end();
+    discard(job.language);
+    reply({ type: "unavailable", id, message });
+  }
+  const send = () => slot.worker.postMessage(job);
+
+  stopCurrent = () => finish("stopped");
+  slot.worker.onerror = (event) => fail(event.message || "The language runtime failed to load.");
+  slot.worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
+    // Learner code shares this channel, so nothing here is taken on trust.
+    if (data?.type === "ready" && !slot.ready) {
+      slot.ready = true;
+      send();
+    } else if (data?.type === "load-failed") {
+      fail(String(data.message));
+    } else if (data?.type === "running") {
+      clearTimeout(timer);
+      began = performance.now();
+      timer = setTimeout(() => finish("timeout"), RUN_LIMIT_MS);
+    } else if (data?.type === "out" && (data.stream === "stdout" || data.stream === "stderr")) {
+      output.write(data.stream, String(data.text));
+    } else if (data?.type === "done" && data.outcome) {
+      finish(data.outcome.status, data.outcome);
+    }
+  };
+  if (slot.ready) send();
+}
+
+// Without its own origin this page could read saved progress, so it refuses to work.
+if (self.origin === "null") {
+  addEventListener("message", ({ source, data }) => {
+    if (source !== parent) return;
+    if (data?.type === "run") {
+      stopCurrent?.();
+      run(data.id, data.job);
+    } else if (data?.type === "stop") {
+      stopCurrent?.();
+    }
+  });
+  reply({ type: "ready" });
+} else {
+  document.body.textContent = "The code runner only works inside the app.";
+}

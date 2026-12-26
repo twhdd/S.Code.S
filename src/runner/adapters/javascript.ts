@@ -1,0 +1,144 @@
+import { parse } from "acorn";
+import type { Adapter, Diagnostic, Job, Outcome, Write } from "../protocol";
+
+const FILE = "main.js";
+/** `new Function` puts two lines of its own above the body. */
+const WRAPPER_LINES = 2;
+
+const AsyncFunction = async function () {}.constructor as FunctionConstructor;
+
+function errorAt(line: number, message: string, column?: number): Diagnostic {
+  return { file: FILE, line, column, severity: "error", message };
+}
+
+function show(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value instanceof Error) return `${value.name}: ${value.message}`;
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+function constructsIn(node: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(node)) node.forEach((child) => constructsIn(child, found));
+  else if (node && typeof node === "object") {
+    const { type } = node as { type?: unknown };
+    if (typeof type === "string") found.add(type);
+    Object.values(node).forEach((child) => constructsIn(child, found));
+  }
+  return found;
+}
+
+/** Stands in for the timer functions so a program is not over while timers wait. */
+function trackTimers(onError: (error: unknown) => void) {
+  const real = { setTimeout, clearTimeout, setInterval, clearInterval };
+  const pending = new Set<unknown>();
+  let idle = () => {};
+  const settle = () => pending.size === 0 && idle();
+
+  const run = (handler: unknown, args: unknown[]) => {
+    try {
+      if (typeof handler === "function") handler(...args);
+    } catch (error) {
+      onError(error);
+    }
+  };
+  const clear = (realClear: (id: never) => void) => (id: unknown) => {
+    realClear(id as never);
+    pending.delete(id);
+    settle();
+  };
+
+  Object.assign(globalThis, {
+    setTimeout(handler: unknown, ms?: number, ...args: unknown[]) {
+      const id: unknown = real.setTimeout(() => {
+        run(handler, args);
+        pending.delete(id);
+        settle();
+      }, ms);
+      pending.add(id);
+      return id;
+    },
+    setInterval(handler: unknown, ms?: number, ...args: unknown[]) {
+      const id: unknown = real.setInterval(() => run(handler, args), ms);
+      pending.add(id);
+      return id;
+    },
+    clearTimeout: clear(real.clearTimeout),
+    clearInterval: clear(real.clearInterval),
+  });
+
+  return {
+    finished: () =>
+      new Promise<void>((resolve) => {
+        idle = resolve;
+        settle();
+      }),
+    restore: () => void Object.assign(globalThis, real),
+  };
+}
+
+async function execute(job: Job, write: Write): Promise<Outcome> {
+  const source = job.files[FILE] ?? "";
+
+  let tree: unknown;
+  try {
+    tree = parse(source, { ecmaVersion: "latest", allowAwaitOutsideFunction: true, locations: true });
+  } catch (error) {
+    const { message, loc } = error as Error & { loc?: { line: number; column: number } };
+    write("stderr", `SyntaxError: ${message}\n`);
+    return { status: "compile-error", diagnostics: [errorAt(loc?.line ?? 1, message, loc?.column)] };
+  }
+  if (job.inspect) return { status: "ok", diagnostics: [], constructs: [...constructsIn(tree)] };
+
+  const diagnostics: Diagnostic[] = [];
+  const fail = (error: unknown) => {
+    write("stderr", `${show(error)}\n`);
+    const frame = /main\.js:(\d+):(\d+)/.exec((error as Error)?.stack ?? "");
+    if (frame) diagnostics.push(errorAt(Number(frame[1]) - WRAPPER_LINES, show(error), Number(frame[2])));
+    else diagnostics.push(errorAt(1, show(error)));
+  };
+
+  const lines = job.stdin.replace(/\n$/, "").split("\n");
+  const input = () => lines.shift() ?? "";
+  const print = (stream: "stdout" | "stderr") => (...values: unknown[]) =>
+    write(stream, `${values.map(show).join(" ")}\n`);
+  const consoleForLearner = {
+    log: print("stdout"),
+    info: print("stdout"),
+    debug: print("stdout"),
+    table: print("stdout"),
+    warn: print("stderr"),
+    error: print("stderr"),
+  };
+
+  const name = job.call?.function ?? "";
+  if (job.call && !/^[A-Za-z_$][\w$]*$/.test(name)) {
+    write("stderr", `"${name}" is not a function name.\n`);
+    return { status: "error", diagnostics };
+  }
+  const lookup = job.call ? `\n;return typeof ${name} === "function" ? ${name} : undefined;` : "";
+
+  const timers = trackTimers(fail);
+  let value: unknown;
+  try {
+    const body = `${source}${lookup}\n//# sourceURL=${FILE}`;
+    const program = new AsyncFunction("console", "input", "prompt", body);
+    const found = await program(consoleForLearner, input, input);
+    if (job.call) {
+      if (typeof found !== "function") throw new Error(`There is no function called "${name}".`);
+      value = JSON.parse(JSON.stringify((await found(...job.call.args)) ?? null));
+    }
+    await timers.finished();
+  } catch (error) {
+    fail(error);
+  } finally {
+    timers.restore();
+  }
+
+  return { status: diagnostics.length ? "error" : "ok", diagnostics, value };
+}
+
+export const javascript: Adapter = { execute };

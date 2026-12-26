@@ -1,0 +1,65 @@
+import { describe, expect, test } from "vitest";
+import { createOutput } from "../output";
+import type { Job } from "../protocol";
+import { javascript } from "./javascript";
+
+async function run(code: string, extra: Partial<Job> = {}) {
+  const output = createOutput();
+  const outcome = await javascript.execute(
+    { language: "javascript", files: { "main.js": code }, stdin: "", ...extra },
+    (stream, text) => output.write(stream, text),
+  );
+  return { ...outcome, ...output.read() };
+}
+
+describe("running JavaScript", () => {
+  test("prints what the program logs", async () => {
+    const result = await run('console.log("a", 1); console.log({ b: [2] });');
+    expect(result).toMatchObject({ status: "ok", stdout: 'a 1\n{"b":[2]}\n' });
+  });
+
+  test("reads prepared input one line at a time", async () => {
+    const result = await run("console.log(input() + input())", { stdin: "Sa\nm\n" });
+    expect(result.stdout).toBe("Sam\n");
+  });
+
+  test("waits for timers before finishing", async () => {
+    const result = await run('setTimeout(() => console.log("later"), 10);');
+    expect(result.stdout).toBe("later\n");
+  });
+
+  test("reports a syntax error with its line", async () => {
+    const result = await run("const a = 1;\nconst = 2;");
+    expect(result.status).toBe("compile-error");
+    expect(result.diagnostics[0]).toMatchObject({ file: "main.js", line: 2, severity: "error" });
+  });
+
+  test("reports an uncaught error and keeps earlier output", async () => {
+    const result = await run('console.log("before"); throw new Error("boom");');
+    expect(result).toMatchObject({ status: "error", stdout: "before\n" });
+    expect(result.stderr).toContain("boom");
+  });
+
+  test("reports an error thrown later from a timer", async () => {
+    const result = await run('setTimeout(() => { throw new Error("late"); }, 1);');
+    expect(result.status).toBe("error");
+    expect(result.stderr).toContain("late");
+  });
+
+  test("returns what a named function returns", async () => {
+    const result = await run("function add(a, b) { return a + b; }", { call: { function: "add", args: [2, 3] } });
+    expect(result.value).toBe(5);
+  });
+
+  test("says when the named function does not exist", async () => {
+    const result = await run("const x = 1;", { call: { function: "add", args: [] } });
+    expect(result.status).toBe("error");
+    expect(result.stderr).toContain("add");
+  });
+
+  test("lists the constructs the source uses, ignoring text in strings", async () => {
+    const result = await run('const s = "for"; while (false) {}', { inspect: true });
+    expect(result.constructs).toContain("WhileStatement");
+    expect(result.constructs).not.toContain("ForStatement");
+  });
+});

@@ -1,0 +1,56 @@
+/** The messages and results passed between the app, the runner frame and its workers. */
+export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp";
+export type Files = Record<string, string>;
+
+export type DomQuery = { selector: string; attribute?: string; style?: string };
+
+export type Job = {
+  language: Language;
+  files: Files;
+  stdin: string;
+  /** Call this function after the program and return its value. */
+  call?: { function: string; args: unknown[] };
+  /** List the constructs the source uses instead of running it. */
+  inspect?: boolean;
+  /** Web only: what to read from the page once it has loaded. */
+  query?: DomQuery[];
+};
+
+export type Diagnostic = {
+  file: string;
+  line: number;
+  column?: number;
+  severity: "error" | "warning";
+  message: string;
+};
+
+export type Table = { columns: string[]; rows: unknown[][] };
+
+export type Stream = "stdout" | "stderr";
+export type Write = (stream: Stream, text: string) => void;
+
+export type Outcome = {
+  status: "ok" | "compile-error" | "error" | "timeout";
+  diagnostics: Diagnostic[];
+  tables?: Table[];
+  value?: unknown;
+  constructs?: string[];
+  truncated?: boolean;
+};
+
+export type RunResult = Omit<Outcome, "status"> & {
+  status: Outcome["status"] | "stopped";
+  stdout: string;
+  stderr: string;
+  truncated: boolean;
+  durationMs: number;
+};
+
+export type Adapter = { execute(job: Job, write: Write): Promise<Outcome> };
+
+export type WorkerMessage =
+  | { type: "ready" }
+  | { type: "load-failed"; message: string }
+  | { type: "running" }
+  | { type: "out"; stream: Stream; text: string }
+  | { type: "done"; outcome: Outcome };
