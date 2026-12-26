@@ -36,8 +36,11 @@ type CheckReport = {
   passed: boolean
   results: { id: string; passed: boolean; message: string; hint?: string }[]
   diagnostics: Diagnostic[]
+  stopped?: boolean // the learner pressed Stop; results are empty and it is not an attempt
 }
 ```
+
+The shape of each check is the `Check` type in `src/runner/checks.ts`.
 
 A failure to load a runtime rejects with `RunnerUnavailableError`; the learner's code is kept.
 
