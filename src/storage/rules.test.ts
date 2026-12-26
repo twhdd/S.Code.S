@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { levelFor, levelStart, localDate, longestStreak, streak, weekOf } from "./rules";
+import { addDays, levelFor,levelStart, localDate, longestStreak, streak, weekOf } from "./rules";
 
 describe("levels", () => {
   test("begin at 0, 50, 150 and 300 XP", () => {
@@ -26,6 +26,12 @@ describe("days", () => {
     expect(longestStreak(["2026-01-01", "2026-01-02", "2026-01-03", "2026-02-10"])).toBe(3);
     expect(longestStreak([])).toBe(0);
   });
+
+  // An imported file may hold this many, and every Submit works the streak out again.
+  test("finds the longest run among very many days at once", () => {
+    const days = Array.from({ length: 40_000 }, (_, index) => addDays("2000-01-01", index * 2));
+    expect(longestStreak(days)).toBe(1);
+  }, 2000);
 
   test("a week runs from Monday to Sunday", () => {
     expect(weekOf("2026-03-01")).toEqual([

@@ -93,12 +93,17 @@ function unnumbered(attempt: Attempt) {
   return row;
 }
 
-async function trimAttempts(tx: Write, lessonSlug: string) {
+/** Reads the attempts once, however many lessons an import touches. */
+async function trimAttempts(tx: Write, lessonSlugs: Set<string>) {
   const attempts = tx.objectStore("attempts");
-  const old = (await attempts.getAll())
-    .filter((attempt) => attempt.lessonSlug === lessonSlug)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  for (const attempt of old.slice(0, -ATTEMPTS_KEPT)) await attempts.delete(attempt.id!);
+  const newestFirst = (await attempts.getAll()).sort((a, b) => a.createdAt.localeCompare(b.createdAt)).reverse();
+  const kept = new Map<string, number>();
+  for (const { id, lessonSlug } of newestFirst) {
+    if (!lessonSlugs.has(lessonSlug)) continue;
+    const count = (kept.get(lessonSlug) ?? 0) + 1;
+    kept.set(lessonSlug, count);
+    if (count > ATTEMPTS_KEPT) await attempts.delete(id!);
+  }
 }
 
 const hasCode = (lesson: LessonRecord) => Object.keys(lesson.files).length > 0;
@@ -129,9 +134,7 @@ async function merge(tx: Write, data: ExportFile, now: string) {
     if (!seen.has(key(incoming))) await attempts.add(unnumbered(incoming));
     seen.add(key(incoming));
   }
-  for (const lessonSlug of new Set(data.attempts.map((attempt) => attempt.lessonSlug))) {
-    await trimAttempts(tx, lessonSlug);
-  }
+  await trimAttempts(tx, new Set(data.attempts.map((attempt) => attempt.lessonSlug)));
 
   for (const incoming of data.rewards) {
     const mine = await tx.objectStore("rewards").get(incoming.key);
@@ -244,7 +247,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
           checkIds: report.results.filter((result) => !result.passed).map((result) => result.id),
           createdAt: stamp,
         });
-        await trimAttempts(tx, lessonSlug);
+        await trimAttempts(tx, new Set([lessonSlug]));
 
         const lessons = tx.objectStore("lessonProgress");
         const mine = await lessons.get(lessonSlug);

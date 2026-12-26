@@ -37,9 +37,17 @@ export function streak(dates: string[], today: string) {
   return length;
 }
 
+/** One pass over the sorted days: an imported file may hold tens of thousands. */
 export function longestStreak(dates: string[]) {
-  const active = new Set(dates);
-  return Math.max(0, ...dates.filter((date) => !active.has(addDays(date, 1))).map((date) => streak(dates, date)));
+  let longest = 0;
+  let length = 0;
+  let previous = "";
+  for (const date of [...new Set(dates)].sort()) {
+    length = previous && addDays(previous, 1) === date ? length + 1 : 1;
+    longest = Math.max(longest, length);
+    previous = date;
+  }
+  return longest;
 }
 
 /** Monday to Sunday of the week the date is in. */
@@ -84,16 +92,16 @@ export const ACHIEVEMENTS: { slug: string; title: string; criteria: string; met:
     slug: "persistence",
     title: "Kept at it",
     criteria: "Pass a lesson after at least three tries that did not pass.",
-    met: (progress) =>
-      completed(progress).some(
-        (lesson) =>
-          progress.attempts.filter(
-            (attempt) =>
-              attempt.lessonSlug === lesson.lessonSlug &&
-              !attempt.passed &&
-              attempt.createdAt < (lesson.completedAt ?? ""),
-          ).length >= 3,
-      ),
+    met: (progress) => {
+      const passedAt = new Map(completed(progress).map((lesson) => [lesson.lessonSlug, lesson.completedAt ?? ""]));
+      const failures = new Map<string, number>();
+      for (const { lessonSlug, passed, createdAt } of progress.attempts) {
+        if (!passed && createdAt < (passedAt.get(lessonSlug) ?? "")) {
+          failures.set(lessonSlug, (failures.get(lessonSlug) ?? 0) + 1);
+        }
+      }
+      return [...failures.values()].some((count) => count >= 3);
+    },
   },
   {
     slug: "course-complete",
