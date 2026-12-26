@@ -38,3 +38,16 @@ Viewports: "desktop" is the browser pane's own size (reported as 1024x768 by the
 | E30 | network log | desktop | Asset and data paths follow Next.js pages-router conventions (`/_next/static/chunks/pages/`, `/_next/data/`). |
 | E31 | `/terms` | desktop | Terms prohibit copying any part of the service, including by scraping, and excessive automated requests. |
 | E32 | this machine | n/a | Node 24.19, npm 11.7, Git 2.55, Python 3.14, WSL 2.7, Docker 29.10 with a running Linux daemon. psql, pnpm and a native Ollama are not installed; an `ollama/ollama:0.40.16` Docker image is present. Whether any model is downloaded was not checked. |
+| E33 | Help Center | desktop | Free access covers roughly the first half of a course (first 2 of 4 chapters, or first 4 of 8) and two challenge packs. Another passage on the same page gives a lower figure, so the exact split is uncertain. |
+| E34 | Help Center | desktop | Paid: later chapters, cheat sheets in two tool courses, remaining challenge packs, checkpoint and final projects, line-by-line staff review, certificates, mentor channels, career workshops, early access to features. |
+| E35 | Help Center | desktop | Certificates are offered for Python, HTML, CSS, JavaScript, Java and React. |
+| E36 | Help Center | desktop | Onboarding is a short quiz and video, then an intro scene, then a course chosen from the answers. |
+| E37 | Help Center | desktop | Learners can reset progress per course; this cannot be undone. |
+| E38 | Help Center | desktop | 30-day challenge: any coding activity counts and is logged daily. Missing more than three days in a row ends the run, and it can be restarted at any time. |
+| E39 | `/builds` | desktop | Seven project types, public links, remixing with an off switch, asset upload and subdomains for web projects. Free: 5 projects, 10 MB each. Paid: unlimited projects, 1 GB each. The comparison also lists custom URLs and hiding the platform logo. |
+| E40 | `/educators` | desktop | Schools buy group licences by quote. Includes a teacher dashboard with classrooms, invite links and student progress. |
+| E41 | `/pricing` | desktop | Comparison rows also list priority community support, live learning sessions and career help as paid. The lifetime plan adds a profile badge. |
+| E42 | `/python/01-setting-up` | desktop | A runtime error appears in the terminal as a standard Python traceback. |
+| E43 | `/python/01-setting-up` | tablet 768x1024 | Panes stay side by side and the instruction column becomes very narrow. Navigation collapses to a menu. |
+| E44 | `/courses` | desktop | A search with no match shows a message naming the term and suggesting another search. The URL does not change. |
+| E45 | `/python/01-setting-up` | mobile | The Code tab has the editor, Run and Submit. The Output tab has the terminal and Submit. |

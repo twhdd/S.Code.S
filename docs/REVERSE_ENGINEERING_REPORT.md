@@ -21,7 +21,7 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 
 ### 2. Catalogue and filters
 - Verified: category filters and text search on one page; cards carry difficulty and certificate labels (E02, E03).
-- Unknown: empty-result state.
+- Verified: a search with no match explains itself and suggests another; the search is not kept in the URL (E44).
 
 ### 3. Course pages
 - Verified: on mobile the page gains Chapters, Progress and Resources tabs (E28).
@@ -30,7 +30,7 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 - Inferred: masking is a sequence and curiosity device separate from the account gate, because exercise 2 opened after exercise 1 passed (E05, E10).
 
 ### 4. Lesson workspace
-- Verified: instructions, editor and output are visible together on desktop and become tabs on mobile (E06, E29).
+- Verified: instructions, editor and output are visible together on desktop and become tabs on mobile (E06, E29, E45). At tablet width the panes remain and instructions become cramped (E43), which supports our 960 px switch to tabs.
 - Verified: web lessons replace the terminal with a page preview (E15).
 - Verified: Next is locked until a pass; a failed attempt offers Skip (E06, E08, E09).
 
@@ -38,7 +38,8 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 - Verified: Run and Submit are separate. Run shows output; Submit returns pass or a targeted hint (E07, E08, E09).
 - Inferred: checks can inspect source or output type, since the hint concerned quoting (E08).
 - Inferred: this exercise is graded in the browser, since no further `/api/` request was logged. A socket or third-party call could have been missed (E08).
-- Unknown: grading for other languages, time limits, runtime error presentation.
+- Verified: runtime errors appear as standard tracebacks (E42).
+- Unknown: grading for other languages, time limits.
 
 ### 6. Code execution
 - Inferred: execution uses a remote service opened with a short-lived token (E07).
@@ -50,7 +51,7 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 ### 8. XP, levels, streaks and achievements
 - Verified: sampled exercises give 10 XP and the sampled challenge 5 XP (E06, E17).
 - Verified: profiles show level, XP, rank, badges and day streak (E21). Some editor tools unlock by XP (E13).
-- Verified: an opt-in 30-day challenge uses a virtual pet as its reward (E23). Patchbay has no equivalent in version 1.
+- Verified: an opt-in 30-day challenge uses a virtual pet as its reward (E23), with a grace period of three missed days (E38). Patchbay has no equivalent in version 1.
 - Unknown: level curve, rank thresholds, badge criteria, streak rules and time zone.
 
 ### 9. Learning journeys
@@ -60,7 +61,8 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 ### 10. Projects and portfolio
 - Verified: long-form tutorials with social actions (E18, E19); a public showcase and profile projects tab (E01, E21).
 - Inferred: the online editor supports multiple files, remixing and sharing (E20).
-- Unknown: submission form and reviewer workflow.
+- Verified: seven project types, public links, remixing, assets and subdomains, with free-plan limits (E39). Staff review checkpoint and final projects (E34).
+- Unknown: submission form.
 
 ### 11. Profiles and community
 - Verified: public profiles, follows and a tagged feed (E21, E22).
@@ -70,10 +72,12 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 - Verified: Google, GitHub and email sign-up, with password reset (E24).
 - Verified: guests can start learning; a mid-course lesson required sign-up (E09, E12).
 - Verified: guest progress was not kept across a full page load (E10, E11).
-- Unknown: validation messages, email confirmation, onboarding steps.
+- Verified, from the Help Center: onboarding is a short quiz and video leading to a suggested course (E36); progress can be reset per course (E37).
+- Unknown: validation messages, email confirmation.
 
 ### 13. Certificates
 - Verified, from the FAQ: they need course completion and a reviewed final project, and include a verification URL and QR code (E26).
+- Verified: offered for six courses (E35).
 - Unknown: review criteria and turnaround.
 
 ### 14. AI tutoring
@@ -83,6 +87,9 @@ Reference: codedex.io. Evidence IDs refer to [EVIDENCE_LOG.md](EVIDENCE_LOG.md).
 ### 15. Technology
 - Verified: Next.js using the pages router (E30).
 - Unknown: database, authentication provider and hosting.
+
+### 16. Schools
+- Verified: group licences with a teacher dashboard (E40).
 
 ## What Patchbay does differently
 
