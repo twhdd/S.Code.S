@@ -1,0 +1,4 @@
+[
+  { "id": "even", "type": "output", "stdin": "8", "expected": "Even", "message": "With 8, print Even.", "hint": "An even number leaves 0: number % 2 == 0." },
+  { "id": "odd", "type": "output", "stdin": "7", "expected": "Odd", "message": "With 7, print Odd.", "hint": "Put the Odd line under else." }
+]

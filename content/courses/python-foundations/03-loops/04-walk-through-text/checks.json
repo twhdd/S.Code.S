@@ -1,0 +1,4 @@
+[
+  { "id": "banana", "type": "output", "stdin": "banana", "expected": "3", "message": "banana has 3 of the letter a.", "hint": "Add 1 to a count each time the letter equals \"a\"." },
+  { "id": "none", "type": "output", "stdin": "kiwi", "expected": "0", "message": "kiwi has no a, so print 0.", "hint": "Start the count at 0 and print it after the loop." }
+]

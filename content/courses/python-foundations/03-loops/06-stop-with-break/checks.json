@@ -1,0 +1,5 @@
+[
+  { "id": "two-numbers", "type": "output", "stdin": "3\n4\n0", "expected": "7", "message": "For 3, 4 and 0, print 7.", "hint": "Add each number to a total, and print it after the loop." },
+  { "id": "many", "type": "output", "stdin": "1\n2\n3\n4\n5\n0", "expected": "15", "message": "The program should read until it meets 0.", "hint": "Read inside the loop, and break when the number is 0." },
+  { "id": "nothing", "type": "output", "stdin": "0", "expected": "0", "message": "If the first number is 0, the total is 0.", "hint": "Start the total at 0 before the loop." }
+]

@@ -2,7 +2,7 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1 to M6 are complete, apart from M2b. M2b and M7 are next. Only Python has lessons, so the Compiled languages and Build for the web paths have none to open yet. Paths are a plain list; the cable diagram in the design documents is not built. Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python only, so SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+Status: M1 to M6 are complete, apart from M2b. M2b and M7 are next. Only Python has lessons (18 of 30, in three chapters), so the Compiled languages and Build for the web paths have none to open yet. Paths are a plain list; the cable diagram in the design documents is not built. Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python only, so SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
 | M | Delivers | Exit test |
 |---|---|---|

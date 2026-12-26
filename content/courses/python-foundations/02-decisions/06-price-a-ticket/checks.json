@@ -1,0 +1,6 @@
+[
+  { "id": "free", "type": "output", "stdin": "3", "expected": "0", "message": "At age 3 the price is 0.", "hint": "Ask about under 5 first." },
+  { "id": "child", "type": "output", "stdin": "5", "expected": "5", "message": "At age 5 the price is 5.", "hint": "Under 5 means age < 5, so 5 itself pays." },
+  { "id": "adult", "type": "output", "stdin": "16", "expected": "9", "message": "At age 16 the price is 9.", "hint": "Under 16 does not include 16." },
+  { "id": "senior", "type": "output", "stdin": "65", "expected": "5", "message": "At age 65 the price is 5.", "hint": "Join age < 16 and age >= 65 with or." }
+]

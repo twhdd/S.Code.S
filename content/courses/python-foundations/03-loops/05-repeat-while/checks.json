@@ -1,0 +1,5 @@
+[
+  { "id": "from-three", "type": "output", "stdin": "3", "expected": "3\n2\n1\nLift off", "message": "With 3, count 3, 2, 1 and then Lift off.", "hint": "Print the number, then take 1 away, while it is above 0." },
+  { "id": "from-one", "type": "output", "stdin": "1", "expected": "1\nLift off", "message": "With 1, print 1 and then Lift off.", "hint": "Start from the number you read." },
+  { "id": "uses-while", "type": "source", "construct": "While", "message": "The program has no while loop.", "hint": "Start the loop with while number > 0:" }
+]

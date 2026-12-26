@@ -1,0 +1,6 @@
+[
+  { "id": "hot", "type": "output", "stdin": "35", "expected": "Too hot\nDone", "message": "With 35, print Too hot and then Done.", "hint": "Indent only the Too hot line under the if." },
+  { "id": "mild", "type": "output", "stdin": "20", "expected": "Done", "message": "With 20, print only Done.", "hint": "The Done line must not be indented." },
+  { "id": "exactly-thirty", "type": "output", "stdin": "30", "expected": "Done", "message": "30 is not above 30, so print only Done.", "hint": "Use > rather than >=." },
+  { "id": "uses-if", "type": "source", "construct": "If", "message": "The program makes no decision.", "hint": "Start a line with if and end it with a colon." }
+]

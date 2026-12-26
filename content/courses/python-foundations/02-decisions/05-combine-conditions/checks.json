@@ -1,0 +1,5 @@
+[
+  { "id": "welcome", "type": "output", "stdin": "12\nyes", "expected": "Come in", "message": "A 12 year old with a ticket may come in.", "hint": "Use age >= 12 and ticket == \"yes\"." },
+  { "id": "no-ticket", "type": "output", "stdin": "30\nno", "expected": "Not today", "message": "Without a ticket, print Not today.", "hint": "Join the two questions with and." },
+  { "id": "too-young", "type": "output", "stdin": "8\nyes", "expected": "Not today", "message": "Under 12, print Not today.", "hint": "Both questions must be True." }
+]

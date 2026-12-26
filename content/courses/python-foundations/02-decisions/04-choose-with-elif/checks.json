@@ -1,0 +1,7 @@
+[
+  { "id": "gold", "type": "output", "stdin": "95", "expected": "Gold", "message": "With 95, print only Gold.", "hint": "Ask about 90 first, and use elif for the next question." },
+  { "id": "silver", "type": "output", "stdin": "75", "expected": "Silver", "message": "With 75, print Silver.", "hint": "Add an elif for 60 or more." },
+  { "id": "bronze", "type": "output", "stdin": "10", "expected": "Bronze", "message": "With 10, print Bronze.", "hint": "else catches everything that is left." },
+  { "id": "silver-edge", "type": "output", "stdin": "60", "expected": "Silver", "message": "60 is enough for Silver.", "hint": "Use >= rather than >." },
+  { "id": "edges", "type": "output", "stdin": "90", "expected": "Gold", "message": "90 is enough for Gold.", "hint": "Use >= rather than >." }
+]

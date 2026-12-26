@@ -1,0 +1,5 @@
+[
+  { "id": "older", "type": "output", "stdin": "14", "expected": "True", "message": "With the input 14, the answer is True.", "hint": "Print the comparison itself, using >= and 13." },
+  { "id": "younger", "type": "output", "stdin": "9", "expected": "False", "message": "With the input 9, the answer is False.", "hint": "Compare the number that was read." },
+  { "id": "exactly", "type": "output", "stdin": "13", "expected": "True", "message": "13 is at least 13.", "hint": "Use >= so that 13 counts too." }
+]

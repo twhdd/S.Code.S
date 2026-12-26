@@ -1,0 +1,4 @@
+[
+  { "id": "to-four", "type": "output", "stdin": "4", "expected": "1\n2\n3\n4", "message": "With 4, print 1 to 4, one on each line.", "hint": "Use range(1, last + 1)." },
+  { "id": "to-two", "type": "output", "stdin": "2", "expected": "1\n2", "message": "The count should stop at the number read.", "hint": "Put the number you read into range." }
+]

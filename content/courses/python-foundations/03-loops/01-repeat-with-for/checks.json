@@ -1,0 +1,4 @@
+[
+  { "id": "knocks", "type": "output", "expected": "Knock\nKnock\nKnock\nWho is there?", "message": "Print Knock three times, then the question once.", "hint": "Use range(3), and do not indent the question." },
+  { "id": "uses-for", "type": "source", "construct": "For", "message": "The program has no loop.", "hint": "Start with for turn in range(3):" }
+]
