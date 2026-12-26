@@ -1,0 +1,4 @@
+[
+  { "id": "several", "type": "call", "function": "total_price", "args": [4, 3], "expected": 12, "message": "total_price(4, 3) should return 12.", "hint": "Multiply price by quantity." },
+  { "id": "one", "type": "call", "function": "total_price", "args": [7], "expected": 7, "message": "total_price(7) should return 7.", "hint": "Write quantity=1 in the def line." }
+]

@@ -54,7 +54,7 @@ test("a returning learner resumes, and sees progress on the catalogue and paths"
   await page.goto("/");
   await expect(resume(page).getByRole("link", { name: "Resume: Give a value a name" })).toBeVisible();
   await page.goto("/courses/");
-  await expect(page.getByText("1 of 18 passed")).toBeVisible();
+  await expect(page.getByText("1 of 30 passed")).toBeVisible();
   await page.goto("/paths/");
   await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 46 lessons passed");
 });
@@ -101,6 +101,18 @@ test("a learner who has passed everything written is not treated as new", async 
     "walk-through-text",
     "repeat-while",
     "stop-with-break",
+    "define-a-function",
+    "pass-in-values",
+    "return-a-value",
+    "several-parameters",
+    "decide-inside-a-function",
+    "count-the-vowels",
+    "make-a-list",
+    "grow-a-list",
+    "loop-over-a-list",
+    "pick-from-a-list",
+    "look-up-by-name",
+    "loop-over-a-dictionary",
   ];
   const file = {
     app: "S.Code.S",
@@ -126,7 +138,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 18 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 30 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

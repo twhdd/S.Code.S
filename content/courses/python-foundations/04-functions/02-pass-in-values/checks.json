@@ -1,0 +1,4 @@
+[
+  { "id": "greets-both", "type": "output", "expected": "Hello, Ada!\nHello, Lin!", "message": "Greet Ada, then Lin.", "hint": "Use name inside the text: f\"Hello, {name}!\"" },
+  { "id": "uses-def", "type": "source", "construct": "FunctionDef", "message": "Write the greeting as a function.", "hint": "Start with def greet(name):" }
+]

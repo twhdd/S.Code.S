@@ -1,0 +1,4 @@
+[
+  { "id": "adds", "type": "call", "function": "add_item", "args": [["milk"], "bread"], "expected": ["milk", "bread"], "message": "bread should join milk at the end.", "hint": "Call basket.append(item), then return basket." },
+  { "id": "empty", "type": "call", "function": "add_item", "args": [[], "egg"], "expected": ["egg"], "message": "Adding to an empty basket gives just that item.", "hint": "append works on an empty list too." }
+]

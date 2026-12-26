@@ -1,0 +1,5 @@
+[
+  { "id": "three", "type": "call", "function": "average", "args": [[2, 4, 6]], "expected": 4, "message": "The average of 2, 4 and 6 is 4.", "hint": "Add them up, then divide by len(scores)." },
+  { "id": "two", "type": "call", "function": "average", "args": [[1, 2]], "expected": 1.5, "message": "The average of 1 and 2 is 1.5.", "hint": "Use /, and divide by len(scores)." },
+  { "id": "empty", "type": "call", "function": "average", "args": [[]], "expected": 0, "message": "Return 0 for an empty list.", "hint": "Check len(scores) == 0 before dividing." }
+]

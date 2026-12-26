@@ -1,0 +1,5 @@
+[
+  { "id": "three", "type": "call", "function": "ends", "args": [["a", "b", "c"]], "expected": ["a", "c"], "message": "For a, b, c return a and c.", "hint": "Return [items[0], items[-1]]" },
+  { "id": "one", "type": "call", "function": "ends", "args": [[5]], "expected": [5, 5], "message": "With one value, it is both first and last.", "hint": "items[-1] is always the last value." },
+  { "id": "long", "type": "call", "function": "ends", "args": [[2, 9, 4, 7]], "expected": [2, 7], "message": "For 2, 9, 4, 7 return 2 and 7.", "hint": "The list can be any length." }
+]

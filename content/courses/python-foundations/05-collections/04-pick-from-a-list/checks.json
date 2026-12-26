@@ -1,0 +1,5 @@
+[
+  { "id": "mixed", "type": "call", "function": "passing", "args": [[40, 90, 70]], "expected": [90, 70], "message": "From 40, 90 and 70, keep 90 and 70.", "hint": "Append a score only when it passes." },
+  { "id": "edge", "type": "call", "function": "passing", "args": [[49, 50]], "expected": [50], "message": "Exactly 50 is a pass.", "hint": "50 or more means score >= 50." },
+  { "id": "none", "type": "call", "function": "passing", "args": [[]], "expected": [], "message": "No scores give an empty list.", "hint": "Start with an empty list and return it." }
+]

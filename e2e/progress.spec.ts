@@ -18,7 +18,7 @@ test("code and a pass survive a reload, and XP is paid once", async ({ page }) =
   await expect(page.getByText("✓ Passed", { exact: true })).toBeVisible();
 
   await page.goto(COURSE);
-  await expect(page.getByText("1 of 18 passed")).toBeVisible();
+  await expect(page.getByText("1 of 30 passed")).toBeVisible();
   await expect(page.getByRole("link", { name: /Make Python say something/ })).toContainText("Passed");
 });
 
@@ -256,7 +256,7 @@ test("progress exports, and imports into a fresh browser", async ({ page, browse
   // The button that had focus is gone, so focus moves to the result.
   await expect(other.getByRole("status")).toBeFocused();
   await other.goto(COURSE);
-  await expect(other.getByText("0 of 18 passed")).toBeVisible();
+  await expect(other.getByText("0 of 30 passed")).toBeVisible();
   await other.context().close();
 });
 

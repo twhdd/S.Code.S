@@ -1,0 +1,5 @@
+[
+  { "id": "large", "type": "call", "function": "delivery_cost", "args": [80], "expected": 0, "message": "An order of 80 has free delivery.", "hint": "Return 0 when total is large enough." },
+  { "id": "edge", "type": "call", "function": "delivery_cost", "args": [50], "expected": 0, "message": "An order of exactly 50 has free delivery.", "hint": "50 or more means total >= 50." },
+  { "id": "small", "type": "call", "function": "delivery_cost", "args": [49], "expected": 5, "message": "An order of 49 pays 5.", "hint": "Return 5 below 50." }
+]

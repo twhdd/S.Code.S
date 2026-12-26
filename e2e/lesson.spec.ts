@@ -134,7 +134,7 @@ test("the course page lists its lessons and time", async ({ page }) => {
   await page.goto("/courses/");
   await page.getByRole("link", { name: "Python foundations" }).click();
   await expect(page.getByRole("heading", { level: 2, name: "First programs" })).toBeVisible();
-  await expect(page.getByText("133 minutes")).toBeVisible();
+  await expect(page.getByText("243 minutes")).toBeVisible();
   await expect(page.getByRole("link", { name: /Turn typed text into a number/ })).toBeVisible();
 });
 

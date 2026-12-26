@@ -1,0 +1,4 @@
+[
+  { "id": "four", "type": "call", "function": "square", "args": [4], "expected": 16, "message": "square(4) should return 16.", "hint": "Use return, not print." },
+  { "id": "seven", "type": "call", "function": "square", "args": [7], "expected": 49, "message": "square(7) should return 49.", "hint": "Multiply the number by itself." }
+]

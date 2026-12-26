@@ -1,0 +1,4 @@
+[
+  { "id": "existing", "type": "call", "function": "restock", "args": [{ "apple": 3 }, "apple", 2], "expected": { "apple": 5 }, "message": "3 apples and 2 more make 5.", "hint": "Add to the count with stock[item] += amount." },
+  { "id": "new-item", "type": "call", "function": "restock", "args": [{ "apple": 3 }, "pear", 4], "expected": { "apple": 3, "pear": 4 }, "message": "A new pear count starts at 4, and apples stay.", "hint": "Check item in stock first." }
+]

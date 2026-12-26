@@ -1,0 +1,5 @@
+[
+  { "id": "banana", "type": "call", "function": "count_vowels", "args": ["banana"], "expected": 3, "message": "count_vowels(\"banana\") should return 3.", "hint": "Add 1 for each letter that is a vowel." },
+  { "id": "every-vowel", "type": "call", "function": "count_vowels", "args": ["sequoia"], "expected": 5, "message": "count_vowels(\"sequoia\") should return 5.", "hint": "Check all five: letter in \"aeiou\"" },
+  { "id": "none", "type": "call", "function": "count_vowels", "args": ["sky"], "expected": 0, "message": "count_vowels(\"sky\") should return 0.", "hint": "Start the count at 0 and return it after the loop." }
+]

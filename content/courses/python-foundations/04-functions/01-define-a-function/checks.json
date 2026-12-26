@@ -1,0 +1,4 @@
+[
+  { "id": "sung-twice", "type": "output", "expected": "La la\nHey\nLa la\nHey", "message": "Print La la and Hey, twice over.", "hint": "Call chorus() two times, after the function." },
+  { "id": "uses-def", "type": "source", "construct": "FunctionDef", "message": "Put the two lines in a function.", "hint": "Start with def chorus():" }
+]

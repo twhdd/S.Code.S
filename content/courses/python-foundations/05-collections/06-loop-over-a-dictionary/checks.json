@@ -1,0 +1,5 @@
+[
+  { "id": "mixed", "type": "call", "function": "running_low", "args": [{ "apple": 2, "pear": 9, "fig": 0 }], "expected": ["apple", "fig"], "message": "apple and fig are running low.", "hint": "Append the name when its count is under 5." },
+  { "id": "edge", "type": "call", "function": "running_low", "args": [{ "kiwi": 5, "plum": 4 }], "expected": ["plum"], "message": "5 is enough, but 4 is low.", "hint": "Fewer than 5 means count < 5." },
+  { "id": "none", "type": "call", "function": "running_low", "args": [{}], "expected": [], "message": "An empty shop has nothing to reorder.", "hint": "Return the list even when it is empty." }
+]
