@@ -12,6 +12,9 @@ flowchart LR
     F --> P[Python worker<br/>Pyodide]
     F --> J[JavaScript worker]
     F --> Q[SQL worker<br/>SQLite WASM]
+    F --> K[C++ or Java<br/>compiler worker]
+    F --> X[C++ or Java<br/>program worker]
+    F --> N[C# worker<br/>.NET and Roslyn]
     A <-->|messages| V[HTML preview iframe]
   end
   C[Course files] -->|build time| A
@@ -27,6 +30,7 @@ flowchart LR
 | A4 | All runtimes and fonts are bundled | Works offline; no third-party requests |
 | A5 | Checks run on the device | With no certificates or rankings, a forged pass affects nobody else |
 | A6 | Course content in repository files | Reviewable in Git; contributors can send pull requests |
+| A7 | Java, C++ and C# also compile in the browser | Keeps one design with no server. Tools, test results and open questions are in [RUNTIME_EVALUATION.md](RUNTIME_EVALUATION.md). |
 
 A2, A3 and A5 replace the earlier PostgreSQL, Docker and server-grading design.
 
@@ -61,10 +65,12 @@ launcher/       local server for the download
 Learner code, including code pasted from elsewhere, must not reach saved progress.
 
 - The runner iframe uses `sandbox="allow-scripts"` without `allow-same-origin`, so it has a separate origin with no access to the app's storage or page.
-- Workers start inside that iframe. After 5 seconds of execution the worker is terminated and replaced; load time is not counted.
+- Workers start inside that iframe, as classic workers created from a blob. After 5 seconds of execution the worker is terminated and replaced. Loading and compiling are not counted; compiling has its own limit of 60 seconds.
+- C++ and Java programs run in a different worker from their compiler, so stopping an endless loop keeps the compiler loaded. C# compiles and runs in one worker, so stopping a program means reloading .NET, which took 2.5 to 7.5 seconds in tests.
+- Runtime files allow cross-origin reads, which the sandbox requires. They are public files. The rest of the app does not allow it.
 - Output is capped at 64 KB. A content security policy blocks requests to other sites.
 - Messages in both directions are validated with Zod.
-- The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy must be configured to send the same one.
+- The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy must be configured to send the same one. M2a adds the [headers the sandbox needs](RUNTIME_EVALUATION.md#what-the-sandbox-needs).
 
 ## Limits
 
@@ -72,4 +78,5 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 - `input()` reads from an input box filled in before running, not interactively.
 - Clearing browser data erases progress, so the app requests persistent storage and prompts for occasional exports.
 - Progress does not sync between devices except by export and import.
-- Languages needing a native compiler, such as Java, C++ and C#, are not practical in this design.
+- Java, C++ and C# add about 170 MB to the download, uncompressed. Each loads only when one of its lessons opens. The files are fetched at build time, not stored in Git.
+- C++ has no exceptions, and Java has a subset of its standard library.

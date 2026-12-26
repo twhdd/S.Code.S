@@ -36,4 +36,25 @@ export const COURSES: readonly CourseOutline[] = [
     plannedLessons: 16,
     finalProject: "Library lending report",
   },
+  {
+    slug: "csharp-foundations",
+    title: "C# foundations",
+    summary: "Model everyday things with types, and let the compiler catch slips early.",
+    plannedLessons: 28,
+    finalProject: "Habit tracker",
+  },
+  {
+    slug: "java-foundations",
+    title: "Java foundations",
+    summary: "Build programs from classes that each do one job well.",
+    plannedLessons: 28,
+    finalProject: "Parcel sorter",
+  },
+  {
+    slug: "cpp-foundations",
+    title: "C++ foundations",
+    summary: "Learn what your program does with memory, one careful step at a time.",
+    plannedLessons: 26,
+    finalProject: "Maze walker",
+  },
 ];

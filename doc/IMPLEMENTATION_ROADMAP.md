@@ -2,12 +2,13 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1 is complete. M2 is next.
+Status: M1 is complete. M2a is next.
 
 | M | Delivers | Exit test |
 |---|---|---|
 | M1 | Project setup, CI, tokens, primitives, local launcher | A built copy starts from the launcher, offline |
-| M2 | Sandbox, four runtimes, check engine | Endless loops stop; learner code cannot reach storage or the network |
+| M2a | Sandbox and its headers, check engine, Python, JavaScript, SQL, web | In three browsers: endless loops stop; learner code cannot reach storage or the network |
+| M2b | C++, C#, Java | The M2a tests, plus keyboard input and compile errors with line numbers, for each language |
 | M3 | Content format, validators, first Python chapter | Reference solutions pass and wrong solutions fail |
 | M4 | Catalogue, course page, lesson workspace | A lesson is passed at three screen sizes |
 | M5 | Storage, XP, levels, streak, achievements, export and import | Export and import round-trip; rewards never double |
@@ -16,7 +17,7 @@ Status: M1 is complete. M2 is next.
 | M8 | Remaining content, course by course | Validators pass for every course |
 | M9 | Accessibility and responsive review, release package | Full Playwright suite passes on the packaged build |
 
-M2 comes early because it carries the most technical risk. If a runtime cannot work inside the sandbox, the architecture changes before anything depends on it.
+M2a and M2b come early because they carry the most technical risk. If a runtime cannot work inside the sandbox, the architecture changes before anything depends on it. M3 can start after M2a. A language that fails M2b is held back without delaying the others.
 
 ## Content for version 1
 
@@ -28,10 +29,13 @@ All lessons, examples and projects are written for Patchbay.
 | JavaScript foundations | 26 | Unit converter | Bill splitter |
 | HTML and CSS | 24 | Recipe page | Accessible event page |
 | SQL basics | 16 | Shop sales questions | Library lending report |
+| C# foundations | 28 | Temperature log | Habit tracker |
+| Java foundations | 28 | Ticket pricing | Parcel sorter |
+| C++ foundations | 26 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 96 lessons, 32 challenges, 8 projects, 4 cheat sheets. A course ships only when complete.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 178 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. The first four are written first, so the app can be released before the last three are done.
 
-Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS).
+Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 
 ## Tests
 
@@ -46,8 +50,12 @@ Registration, login and certificate tests from the brief no longer apply.
 
 | Risk | Response |
 |---|---|
-| Runtimes inside a sandboxed iframe | Proved first, in M2, in all three browser engines |
-| Python download size and start time | Measure in M2; load only when a Python lesson opens |
+| Runtimes inside a sandboxed iframe | C++ and C# prototypes pass in all three engines; the rest are proved in M2a and M2b |
+| Java compiler licence is unclear | Settle with the author before any release that includes it |
+| C++ compiler repository is archived | Pin the version; `browsercc` is the fallback |
+| C# needs our own .NET build | Prove keyboard input and the full library first in M2b |
+| Download grows by about 170 MB | Load per language; consider optional language packs in M9 |
+| Python download size and start time | Measure in M2a; load only when a Python lesson opens |
 | Learners losing progress by clearing data | Persistent storage request, export prompts |
 | Content volume | Format and validators first; ship course by course |
 | Name conflict | Trademark check before launch; the name lives in one config value |
