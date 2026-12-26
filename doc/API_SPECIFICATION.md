@@ -5,7 +5,7 @@ There is no HTTP API. These are the contracts between modules.
 ## Runner
 
 ```ts
-type Language = "python" | "javascript" | "sql" | "web"
+type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp"
 type Files = Record<string, string>
 
 interface CodeRunner {
@@ -15,21 +15,45 @@ interface CodeRunner {
 }
 
 type RunResult = {
-  status: "ok" | "error" | "timeout" | "stopped"
+  status: "ok" | "compile-error" | "error" | "timeout" | "stopped"
   stdout: string
   stderr: string
+  diagnostics: Diagnostic[]
   tables?: { columns: string[]; rows: unknown[][] }[]
   truncated: boolean
   durationMs: number
 }
 
+type Diagnostic = {
+  file: string
+  line: number
+  column?: number
+  severity: "error" | "warning"
+  message: string
+}
+
 type CheckReport = {
   passed: boolean
   results: { id: string; passed: boolean; message: string; hint?: string }[]
+  diagnostics: Diagnostic[]
 }
 ```
 
 A failure to load a runtime rejects with `RunnerUnavailableError`; the learner's code is kept.
+
+### Language adapters
+
+Each language implements this inside the sandbox. `prepare` compiles; a language with no compile step only bundles its files. A set of checks compiles once per program and executes as often as needed.
+
+```ts
+interface LanguageAdapter<Program> {
+  capabilities: { stdin: boolean; checks: CheckType[] }
+  prepare(files: Files): Promise<{ program: Program | null; diagnostics: Diagnostic[] }>
+  execute(program: Program, stdin: string): Promise<Omit<RunResult, "diagnostics">>
+}
+```
+
+The 5-second limit covers `execute` only.
 
 ## Checks
 
@@ -40,6 +64,17 @@ A failure to load a runtime rejects with `RunnerUnavailableError`; the learner's
 | `query` | Rows from a query, with order considered or not |
 | `dom` | Elements, attributes and computed styles |
 | `source` | Use of a required construct, by parsing rather than text search |
+
+`CheckType` is one of these names. Each language supports some of them:
+
+| Language | Check types |
+|---|---|
+| Python, JavaScript | `output`, `call`, `source` |
+| SQL | `query`, `source` |
+| Web | `dom`, `source` |
+| Java, C++, C# | `output`, `call` |
+
+For Java, C++ and C#, `call` compiles a small test program together with the learner's files. The content validator rejects a lesson that uses a check its language does not support.
 
 ## Storage
 

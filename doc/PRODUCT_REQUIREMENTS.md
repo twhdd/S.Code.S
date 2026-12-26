@@ -29,6 +29,7 @@ Patchbay is a free app for learning to program by writing and running real code.
 | R13 | A cheat sheet for each course, searchable and printable | E34 |
 | R14 | A checkpoint project and a final project for each course | E04, E34 |
 | R15 | Project review: automated checks, a self-review checklist, and a sample solution to compare after passing | E34 |
+| R16 | Courses in Python, JavaScript, HTML and CSS, SQL, C#, Java and C++, with all code running on the device | E16, E35; C++ is our own addition |
 
 ## Quality requirements
 

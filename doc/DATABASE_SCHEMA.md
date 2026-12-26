@@ -18,7 +18,9 @@ erDiagram
 | `rewards` | `kind:slug` | `amount`, `createdAt`, `localDate` |
 | `achievements` | `achievementSlug` | `unlockedAt` |
 | `activityDays` | `localDate` | `passes` |
-| `settings` | `"settings"` | `theme`, `editorFontSize`, `pathSlug`, `weeklyTargetDays`, `lastExportAt` |
+| `settings` | `"settings"` | `editorFontSize`, `pathSlug`, `weeklyTargetDays`, `lastExportAt` |
+
+The theme is kept in `localStorage` instead, because it must be read before the first paint to avoid a flash of the wrong colours.
 
 Projects and challenges use `lessonProgress` too; `selfReview` is added for projects.
 

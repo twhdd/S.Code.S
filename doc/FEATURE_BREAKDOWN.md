@@ -9,7 +9,7 @@
 | 3 | Catalogue | Verified (E02, E44) | R02 | Search and filters combine and live in the URL |
 | 4 | Course and lesson interface | Verified (E04, E06, E45) | R03, R04, R07 | Works at 375, 768 and 1280 px |
 | 5 | Code editor | Verified (E06, E14) | R04 | Multiple files, autosave, reset, textarea fallback |
-| 6 | Execution and checks | Behaviour verified (E07 to E09, E42) | R05, R06 | Endless loops are stopped; hints per check |
+| 6 | Execution and checks | Behaviour verified (E07 to E09, E42) | R05, R06, R16 | Endless loops are stopped; hints per check; compile errors show their line |
 | 7 | Progress | Partly verified (E11, E37) | R08 | Survives restart; export and import round-trip |
 | 8 | XP, levels, streak, achievements | Display verified (E21); rules *own* | R10 | Rewards never counted twice |
 | 9 | Learning paths | Verified (E03) | R11 | Shared courses count in every path |

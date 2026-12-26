@@ -1,0 +1,29 @@
+# Patchbay
+
+A free app for learning to program by writing and running real code. It works offline, needs no account, and keeps your work on your device.
+
+"Patchbay" is a working name. The app is at an early stage: the foundation is in place and the courses are being written.
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22 or later.
+
+```
+npm ci
+npm run build
+npm start
+```
+
+Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. If another program uses the port, close it, or set `PATCHBAY_PORT` and keep using the same number.
+
+## Work on it
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Starts a development server that reloads as you edit |
+| `npm test` | Runs unit tests |
+| `npm run test:e2e` | Tests the built app in three browsers; build first, and run `npx playwright install` once |
+| `npm run lint` | Checks code style |
+| `npm run typecheck` | Checks types |
+
+Plans and decisions are in [doc](doc). Start with the [roadmap](doc/IMPLEMENTATION_ROADMAP.md).
