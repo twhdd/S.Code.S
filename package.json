@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "node tools/build-runner.mjs && next dev",
-    "build": "node tools/build-runner.mjs && next build",
+    "dev": "node tools/build-runner.mjs && node tools/build-editor.mjs && next dev",
+    "build": "node tools/build-runner.mjs && node tools/build-editor.mjs && next build && node tools/flatten-export.mjs",
     "start": "node launcher/start.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -21,11 +21,14 @@
     "@fontsource-variable/bricolage-grotesque": "6.0.0",
     "@fontsource/commit-mono": "6.0.0",
     "acorn": "8.19.2",
+    "monaco-editor": "0.58.0",
     "next": "16.5.3",
     "node-sql-parser": "5.4.0",
     "pyodide": "314.0.8",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "sql.js": "1.17.0",
     "zod": "4.6.7"
   },

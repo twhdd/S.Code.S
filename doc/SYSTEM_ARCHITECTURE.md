@@ -82,3 +82,9 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 - Progress does not sync between devices except by export and import.
 - Java, C++ and C# add about 170 MB to the download, uncompressed. Each loads only when one of its lessons opens. The files are fetched at build time, not stored in Git.
 - C++ has no exceptions, and Java has a subset of its standard library.
+
+## Build steps around Next.js
+
+- `tools/build-editor.mjs` bundles Monaco into `public/editor/`. Lesson pages load it on demand; if it fails, they show a plain text box.
+- `tools/flatten-export.mjs` renames page preload files that a Windows build writes into folders, which would otherwise answer 404.
+- `npm audit` reports Monaco's DOMPurify (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j). Both need the `SAFE_FOR_TEMPLATES` option, which Monaco does not set. Recheck when upgrading Monaco; `npm audit fix --force` would downgrade it.

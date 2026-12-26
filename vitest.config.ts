@@ -3,5 +3,5 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  test: { include: ["src/**/*.test.{ts,tsx}", "launcher/**/*.test.mjs"] },
+  test: { include: ["src/**/*.test.{ts,tsx}", "launcher/**/*.test.mjs", "tools/**/*.test.mjs"] },
 });

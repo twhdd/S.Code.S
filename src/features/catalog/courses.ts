@@ -4,12 +4,16 @@ export type CourseOutline = {
   readonly summary: string;
   readonly plannedLessons: number;
   readonly finalProject: string;
+  readonly topic: "Programming" | "Web" | "Data";
+  readonly level: "Beginner" | "Intermediate";
 };
 
 /** Planned courses. Lesson files replace these counts as each course is written. */
 export const COURSES: readonly CourseOutline[] = [
   {
     slug: "python-foundations",
+    topic: "Programming",
+    level: "Beginner",
     title: "Python foundations",
     summary: "Store information, make decisions and repeat work, one small program at a time.",
     plannedLessons: 30,
@@ -17,6 +21,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "javascript-foundations",
+    topic: "Web",
+    level: "Beginner",
     title: "JavaScript foundations",
     summary: "The language of the browser, from first values to pages that respond.",
     plannedLessons: 26,
@@ -24,6 +30,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "html-and-css",
+    topic: "Web",
+    level: "Beginner",
     title: "HTML and CSS",
     summary: "Give a page its structure, then its look, so that anyone can use it.",
     plannedLessons: 24,
@@ -31,6 +39,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "sql-basics",
+    topic: "Data",
+    level: "Beginner",
     title: "SQL basics",
     summary: "Ask precise questions of a database and trust the answers.",
     plannedLessons: 16,
@@ -38,6 +48,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "csharp-foundations",
+    topic: "Programming",
+    level: "Intermediate",
     title: "C# foundations",
     summary: "Model everyday things with types, and let the compiler catch slips early.",
     plannedLessons: 28,
@@ -45,6 +57,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "java-foundations",
+    topic: "Programming",
+    level: "Intermediate",
     title: "Java foundations",
     summary: "Build programs from classes that each do one job well.",
     plannedLessons: 28,
@@ -52,6 +66,8 @@ export const COURSES: readonly CourseOutline[] = [
   },
   {
     slug: "cpp-foundations",
+    topic: "Programming",
+    level: "Intermediate",
     title: "C++ foundations",
     summary: "Learn what your program does with memory, one careful step at a time.",
     plannedLessons: 26,

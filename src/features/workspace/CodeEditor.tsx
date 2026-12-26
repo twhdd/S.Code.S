@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+type EditorModule = typeof import("../editor/monaco");
+
+function loadStyles() {
+  if (document.querySelector("link[data-editor]")) return;
+  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/editor/editor.css" });
+  link.dataset.editor = "";
+  document.head.append(link);
+}
+
+/** Monaco, or a plain text box if it cannot be loaded. */
+export function CodeEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const latest = useRef({ value, onChange });
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    latest.current = { value, onChange };
+  });
+
+  useEffect(() => {
+    let dispose: (() => void) | undefined;
+    let left = false;
+    loadStyles();
+    const address = "/editor/editor.js";
+    import(/* turbopackIgnore: true */ /* webpackIgnore: true */ address)
+      .then(({ createEditor }: EditorModule) => {
+        if (!left) dispose = createEditor(host.current!, latest.current.value, (next) => latest.current.onChange(next));
+      })
+      .catch((error) => {
+        console.warn("The code editor did not start, so a plain text box is shown.", error);
+        if (!left) setFailed(true);
+      });
+    return () => {
+      left = true;
+      dispose?.();
+    };
+  }, []);
+
+  if (failed) {
+    return (
+      <textarea
+        aria-label="Code"
+        className="h-80 w-full rounded-panel border border-line bg-panel p-3 font-mono"
+        spellCheck={false}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    );
+  }
+  return (
+    <>
+      <div ref={host} className="h-72 border border-line" />
+      <p className="mt-1 text-sm text-ink-muted">Tab indents. Press Escape, then Tab, to leave the editor.</p>
+    </>
+  );
+}

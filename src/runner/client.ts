@@ -62,6 +62,7 @@ type RunInput = { language: Language; files: Files; stdin?: string };
 
 export function createRunner(channel: Channel) {
   let lastId = 0;
+  let stops = 0;
   let queue: Promise<unknown> = Promise.resolve();
   let answer: ((message: z.infer<typeof frameMessage>) => void) | null = null;
   let markReady = () => {};
@@ -74,7 +75,7 @@ export function createRunner(channel: Channel) {
     else answer?.(message.data);
   });
 
-  function send(job: Job): Promise<RunResult> {
+  function send(job: Job, stopsBefore: number): Promise<RunResult> {
     const id = ++lastId;
     return new Promise((resolve, reject) => {
       const refuse = (reason: string) => {
@@ -84,6 +85,11 @@ export function createRunner(channel: Channel) {
       };
       const timer = setTimeout(() => refuse("The code runner did not answer."), ANSWER_LIMIT_MS);
       ready.then(() => {
+        // Stop was pressed while this job waited, and the frame never heard of it.
+        if (stops !== stopsBefore) {
+          clearTimeout(timer);
+          return resolve({ status: "stopped", stdout: "", stderr: "", diagnostics: [], truncated: false, durationMs: 0 });
+        }
         answer = (message) => {
           if (message.type === "ready" || message.id !== id) return;
           if (message.type === "unavailable") return refuse(message.message);
@@ -99,7 +105,8 @@ export function createRunner(channel: Channel) {
   }
 
   function enqueue(job: Job) {
-    const next = queue.then(() => send(job));
+    const stopsBefore = stops;
+    const next = queue.then(() => send(job, stopsBefore));
     queue = next.catch(() => {});
     return next;
   }
@@ -108,6 +115,9 @@ export function createRunner(channel: Channel) {
     run: ({ stdin = "", ...input }: RunInput) => enqueue({ ...input, stdin }),
     check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> =>
       runChecks(enqueue, input),
-    stop: () => channel.post({ type: "stop" }),
+    stop: () => {
+      stops++;
+      channel.post({ type: "stop" });
+    },
   };
 }

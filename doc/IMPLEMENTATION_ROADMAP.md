@@ -2,7 +2,7 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1, M2a and M3 are complete. M4 and M2b are next. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+Status: M1, M2a, M3 and M4 are complete. M5 and M2b are next. Code and passes are not saved until M5. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
 | M | Delivers | Exit test |
 |---|---|---|

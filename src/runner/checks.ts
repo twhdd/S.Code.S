@@ -125,7 +125,13 @@ export async function runChecks(
     results.push(
       passed
         ? { id: check.id, passed, message: "Passed" }
-        : { id: check.id, passed, message: check.message, hint: check.hint },
+        : {
+            id: check.id,
+            passed,
+            message: check.message,
+            hint:
+              result.status === "timeout" ? "Your program ran too long. Look for a loop that never ends." : check.hint,
+          },
     );
   }
   return { passed: results.every((result) => result.passed), results, diagnostics };

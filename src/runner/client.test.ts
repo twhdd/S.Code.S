@@ -63,3 +63,15 @@ describe("talking to the runner frame", () => {
     expect(sent).toEqual([{ type: "stop" }]);
   });
 });
+
+describe("stopping early", () => {
+  test("drops a job that was still waiting for the frame", async () => {
+    const { channel, sent } = fakeChannel(({ id }) => ({ type: "result", id, result: RESULT }));
+    const runner = createRunner(channel);
+    const pending = runner.run(input);
+    runner.stop();
+    await expect(pending).resolves.toMatchObject({ status: "stopped" });
+    expect(sent.filter((message) => message.type === "run")).toEqual([]);
+    await expect(runner.run(input)).resolves.toEqual(RESULT);
+  });
+});

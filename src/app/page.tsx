@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { ModulePanel } from "@/components/ModulePanel";
 import { COURSES } from "@/features/catalog/courses";
+import { hasLessons } from "@/features/content/courses";
 import { PadDemo } from "@/features/home/PadDemo";
 
 export default function HomePage() {
@@ -10,8 +12,14 @@ export default function HomePage() {
           <h1 className="text-4xl font-bold sm:text-5xl">Learn to program by making things respond</h1>
           <p className="mt-6 max-w-prose text-lg">
             Write a little code, run it, and see what it does. Every lesson is free, there is no account, and your
-            work stays on this device.
+            code never leaves this device.
           </p>
+          <Link
+            href="/courses/python-foundations/print-a-message/"
+            className="mt-6 inline-flex min-h-11 items-center rounded-panel bg-accent px-4 font-bold text-on-accent"
+          >
+            Start the first lesson
+          </Link>
         </div>
         <PadDemo />
       </div>
@@ -20,11 +28,14 @@ export default function HomePage() {
         <h2 id="courses-title" className="text-3xl font-bold">
           Courses
         </h2>
-        <p className="mt-3 max-w-prose text-ink-muted">Planned courses, starting with Python.</p>
+        <p className="mt-3 max-w-prose text-ink-muted">Python has its first chapter. The others are planned.{" "}
+          <Link href="/courses/" className="text-accent underline">
+            Browse all courses
+          </Link></p>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {COURSES.map((course) => (
             <li key={course.slug}>
-              <ModulePanel course={course} />
+              <ModulePanel course={course} ready={hasLessons(course.slug)} />
             </li>
           ))}
         </ul>

@@ -58,7 +58,7 @@ describe("checking a learner's program", () => {
   });
 
   test("never passes a program that failed, and gives the hint", async () => {
-    const { run } = fakeRun(() => ({ status: "timeout", stdout: "hi" }));
+    const { run } = fakeRun(() => ({ status: "error", stdout: "hi" }));
     const checks: Check[] = [{ id: "a", type: "output", expected: "hi", ...base }];
     const report = await runChecks(run, { language: "python", files: {}, checks });
     expect(report.results).toEqual([{ id: "a", passed: false, message: "Not yet", hint: "Try again" }]);
@@ -93,5 +93,18 @@ describe("checking a learner's program", () => {
     const { run } = fakeRun(() => ({}));
     const checks: Check[] = [{ id: "a", type: "query", rows: [], ordered: true, ...base }];
     await expect(runChecks(run, { language: "python", files: {}, checks })).rejects.toThrow("query");
+  });
+});
+
+describe("a program that runs too long", () => {
+  test("is told so, whatever the check is about", async () => {
+    const slow = async () =>
+      ({ status: "timeout", stdout: "", stderr: "", diagnostics: [], truncated: false, durationMs: 5000 }) as const;
+    const report = await runChecks(async () => ({ ...(await slow()), diagnostics: [] }), {
+      language: "python",
+      files: { "main.py": "" },
+      checks: [{ id: "a", type: "output", expected: "1", message: "Print 1." }],
+    });
+    expect(report.results[0].hint).toMatch(/loop that never ends/);
   });
 });
