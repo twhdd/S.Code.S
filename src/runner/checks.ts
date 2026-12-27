@@ -60,21 +60,24 @@ function tidy(text: string, rule: "exact" | "trim" | "ignore") {
   return text.replace(/[ \t\r]+$/gm, "").replace(/^\n+/, "").trimEnd();
 }
 
-function jobFor(check: Check, language: Language, files: Files): Job {
+/** `pageChecks` are all asked for together, so one page load answers them. */
+function jobFor(check: Check, language: Language, files: Files, pageChecks: Check[]): Job {
   const job: Job = { language, files, stdin: "" };
   if (check.type === "output") return { ...job, stdin: check.stdin ?? "" };
   if (check.type === "call") return { ...job, call: { function: check.function, args: check.args } };
   if (check.type === "source") return { ...job, inspect: true };
   if (check.type === "dom") {
-    const { selector, attribute, style } = check;
-    return { ...job, query: [{ selector, attribute, style }] };
+    const query = pageChecks.flatMap((item) =>
+      item.type === "dom" ? [{ selector: item.selector, attribute: item.attribute, style: item.style }] : [],
+    );
+    return { ...job, query };
   }
   return job;
 }
 
 type Element = { count: number; text: string; attribute: string | null; style: string | null };
 
-function holds(check: Check, result: RunResult): boolean {
+function holds(check: Check, result: RunResult, pageChecks: Check[]): boolean {
   switch (check.type) {
     case "output": {
       const rule = check.whitespace ?? "trim";
@@ -89,7 +92,7 @@ function holds(check: Check, result: RunResult): boolean {
       return sameValue(order(rows), order(check.rows));
     }
     case "dom": {
-      const element = (result.value as Element[] | undefined)?.[0];
+      const element = (result.value as Element[] | undefined)?.[pageChecks.indexOf(check)];
       if (!element) return false;
       if (check.count === undefined ? element.count === 0 : element.count !== check.count) return false;
       if (check.text !== undefined && !element.text.includes(check.text)) return false;
@@ -115,14 +118,15 @@ export async function runChecks(
   const results: CheckReport["results"] = [];
   let diagnostics: Diagnostic[] = [];
 
+  const pageChecks = checks.filter((check) => check.type === "dom");
   for (const check of checks) {
-    const job = jobFor(check, language, files);
+    const job = jobFor(check, language, files, pageChecks);
     const key = JSON.stringify(job);
     const result = runs.get(key) ?? (await run(job));
     if (result.status === "stopped") return { passed: false, stopped: true, results: [], diagnostics };
     runs.set(key, result);
     if (!diagnostics.length) diagnostics = result.diagnostics;
-    const passed = result.status === "ok" && holds(check, result);
+    const passed = result.status === "ok" && holds(check, result, pageChecks);
     results.push(
       passed
         ? { id: check.id, passed, message: "Passed" }

@@ -73,6 +73,17 @@ describe("checking a learner's program", () => {
     expect(report.results).toEqual([{ id: "a", passed: false, message: "Not yet", hint: "Try again" }]);
   });
 
+  test("reads the page once for all the page checks, and gives each its own answer", async () => {
+    const element = { count: 1, text: "", attribute: null, style: null };
+    const { run, jobs } = fakeRun((job) => ({
+      value: job.query!.map(({ selector }) => ({ ...element, count: selector === "i" ? 0 : 1 })),
+    }));
+    const checks = ["b", "i", "u"].map((id) => ({ id, type: "dom", selector: id, ...base }) as Check);
+    const report = await runChecks(run, { language: "web", files: {}, checks });
+    expect(jobs).toHaveLength(1);
+    expect(report.results.map((result) => result.passed)).toEqual([true, false, true]);
+  });
+
   test("runs the program once for checks that need the same run", async () => {
     const { run, jobs } = fakeRun(() => ({ stdout: "hi" }));
     const check = { type: "output", expected: "hi", ...base } as const;
