@@ -61,7 +61,11 @@ const check = (page: Page, language: Language, files: Files, checks: Check[]) =>
 
 const text = { message: "Not yet" };
 
-const programs: Record<"javascript" | "python" | "sql", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
+const cppHello = `#include <iostream>
+#include <string>
+int main() { std::string name; std::cin >> name; std::cout << "hi " << name << "\\n"; }`;
+
+const programs: Record<"javascript" | "python" | "sql" | "cpp", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
   javascript: {
     ok: { "main.js": "console.log('hi ' + input())" },
     loop: { "main.js": "while (true) {}" },
@@ -77,11 +81,17 @@ const programs: Record<"javascript" | "python" | "sql", { ok: Files; loop: Files
     loop: { "query.sql": "with recursive n(i) as (select 1 union all select i from n) select count(*) from n" },
     printed: (result) => result.tables?.[0].rows[0][0],
   },
+  cpp: {
+    ok: { "main.cpp": cppHello },
+    loop: { "main.cpp": "int main() { volatile int x = 1; while (x) {} }" },
+    printed: (result) => result.stdout,
+  },
 };
 
 for (const [language, program] of Object.entries(programs) as [Language, (typeof programs)["sql"]][]) {
   test(`${language}: runs, stops an endless loop, then runs again`, async ({ page }) => {
-    test.setTimeout(120_000);
+    // C++ loads a 100 MB toolchain twice here: at first, and again after the stopped loop.
+    test.setTimeout(language === "cpp" ? 180_000 : 120_000);
     await open(page);
     const first = await run(page, language, program.ok, "Sam");
     expect(first.status, first.stderr).toBe("ok");
@@ -93,6 +103,28 @@ for (const [language, program] of Object.entries(programs) as [Language, (typeof
     expect(program.printed(again)).toBe("hi Sam\n");
   });
 }
+
+test("cpp: reports a compile error on its line", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page);
+  const result = await run(page, "cpp", { "main.cpp": "int main() {\n  int a = 1;\n  int x = ;\n}" });
+  expect(result.status, result.stderr).toBe("compile-error");
+  expect(result.diagnostics[0]).toMatchObject({ file: "main.cpp", line: 3, severity: "error" });
+});
+
+test("cpp: the learner can stop a compile, and the next run works", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page);
+  await run(page, "cpp", { "main.cpp": cppHello }, "Sam");
+  // A new source, so it has to compile. The program ends at once: "stopped" means Stop hit the compile.
+  const status = await page.evaluate(async (source) => {
+    const running = window.runner.run({ language: "cpp", files: { "main.cpp": source } });
+    setTimeout(() => window.runner.stop(), 200);
+    return (await running).status;
+  }, `${cppHello}\n// changed`);
+  expect(status).toBe("stopped");
+  expect((await run(page, "cpp", { "main.cpp": cppHello }, "Sam")).stdout).toBe("hi Sam\n");
+});
 
 test("javascript: timers work in the browser", async ({ page }) => {
   await open(page);

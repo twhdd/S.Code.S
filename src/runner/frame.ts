@@ -23,6 +23,7 @@ const WORKERS: Partial<Record<Language, string>> = {
   javascript: "javascript.worker.js",
   python: "python.worker.js",
   sql: "sql.worker.js",
+  cpp: "cpp.worker.js",
 };
 /** These start afresh for every run, so nothing carries over. */
 const SINGLE_USE: Language[] = ["javascript"];

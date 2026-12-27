@@ -64,8 +64,8 @@ console.log(JSON.stringify(report));
 }
 
 /** Runs a JavaScript program in the runner frame and returns what it printed. */
-function runInFrame(page: Page, code: string) {
-  return page.evaluate(async (source) => {
+function runInFrame(page: Page, code: string, language = "javascript", file = "main.js") {
+  return page.evaluate(async ({ source, language, file }) => {
     const frame = document.createElement("iframe");
     frame.setAttribute("sandbox", "allow-scripts");
     const messages = (wanted: string) =>
@@ -82,12 +82,34 @@ function runInFrame(page: Page, code: string) {
     await ready;
     const answer = messages("result");
     frame.contentWindow!.postMessage(
-      { type: "run", id: 1, job: { language: "javascript", files: { "main.js": source }, stdin: "" } },
+      { type: "run", id: 1, job: { language, files: { [file]: source }, stdin: "" } },
       "*",
     );
     return (await answer).result!;
-  }, code);
+  }, { source: code, language, file });
 }
+
+const cppFiles = `#include <fstream>
+#include <iostream>
+int main() {
+  for (const char* name : {"/etc/passwd", "progress.txt"}) std::cout << (std::ifstream(name) ? "reached " : "blocked ");
+}`;
+
+const cppHostCall = `#include <iostream>
+extern "C" __attribute__((import_module("env"), import_name("fetch"))) void host_fetch();
+int main() { std::cout << "ran"; host_fetch(); }`;
+
+// WASI is the only door a C++ program has: no files are given to it, and no other host function.
+test("cpp: a program cannot open files or call the page", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto(`${bare.url}/`);
+  const files = await runInFrame(page, cppFiles, "cpp", "main.cpp");
+  expect(files, files.stderr).toMatchObject({ status: "ok", stdout: "blocked blocked " });
+
+  await page.reload();
+  const call = await runInFrame(page, cppHostCall, "cpp", "main.cpp");
+  expect(call, call.stderr).toMatchObject({ status: "error", stdout: "" });
+});
 
 test("the probes do get out of an unprotected page", async ({ page }) => {
   await page.goto(`${bare.url}/blank`);
