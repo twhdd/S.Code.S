@@ -83,3 +83,17 @@ A learner's page runs scripts in a document, not a worker.
 
 - **Licence, to settle before release:** the repository has no licence file. A source file we checked has an Apache-2.0 header, but the result contains OpenJDK's compiler, which is normally GPL-2.0 with the Classpath Exception. Confirm the terms with the author, and include the notices and source they require.
 - TeaVM supplies its own subset of the Java library, so every class a lesson uses must be tested.
+
+## C++ in the app (2026-12-27)
+
+Measured on the development machine, served by the launcher on the same computer, one run each.
+The first run includes starting the compiler; a slower connection adds its download on top.
+The program includes `iostream`, `vector` and `string`.
+
+| Browser | First run | Changed program | Same program again |
+|---|---|---|---|
+| Chromium | 2.6 s | 1.0 s | under 0.1 s |
+| Firefox | 3.4 s | 0.9 s | under 0.1 s |
+| WebKit | 2.7 s | 0.8 s | under 0.1 s |
+
+The C++ files add about 124 MB to the build: the compiler, its libraries and the precompiled headers.
