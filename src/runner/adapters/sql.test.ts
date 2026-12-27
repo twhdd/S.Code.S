@@ -55,6 +55,15 @@ describe("running SQL", () => {
     expect(result.constructs).toEqual(expect.arrayContaining(["aggr_func", "where", "orderby"]));
   });
 
+  test.each([
+    "select age as end from pets where age > 1 order by end",
+    "select case when age > 3 then 'old' end as End from pets where age > 1 order by 1",
+  ])("reads a query that names a column end: %s", async (query) => {
+    const result = await run(query, { inspect: true });
+    expect(result.status).toBe("ok");
+    expect(result.constructs).toEqual(expect.arrayContaining(["where", "orderby"]));
+  });
+
   test("lists the clauses the query uses, ignoring text in strings", async () => {
     const result = await run("select 'where' from a left join b on a.id = b.id order by 1", { inspect: true });
     expect(result.constructs).toEqual(expect.arrayContaining(["select", "LEFT JOIN", "orderby"]));
