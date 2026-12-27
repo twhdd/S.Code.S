@@ -38,4 +38,4 @@ Projects and challenges use `lessonProgress` too. Their names are `<course>/proj
 
 ## Export file
 
-JSON with `app`, `schemaVersion`, `exportedAt` and every store. Import validates the whole file with Zod before writing, then either merges (completed wins, newer code wins) or replaces. A failed import changes nothing.
+JSON with `app`, `schemaVersion`, `exportedAt` and every store. Import validates the whole file with Zod before writing, then either merges (completed wins, newer code wins) or replaces. A lesson added by either way has a date in the future brought back to the time of the import. An export also holds text that could not be saved. A failed import changes nothing.

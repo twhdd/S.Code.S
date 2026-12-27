@@ -11,6 +11,7 @@ disagree, the code is right.
 run(input: { language: Language; files: Files; stdin?: string }): Promise<RunResult>
 check(input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport>
 stop(): void
+dispose(): void   // stops listening, for a frame that is being thrown away
 ```
 
 The types are in `src/runner/protocol.ts`, and `Check` and `CheckReport` in `src/runner/checks.ts`.
@@ -66,7 +67,7 @@ getSummary()                                // { xp, level, streak }
 setWeeklyTarget(days)
 setPath(pathSlug)
 resetCourse(course)
-exportAll()                                 // a JSON Blob
+exportAll(unsaved?)                         // a JSON Blob; unsaved: text that never reached the database
 importAll(file, "merge" | "replace")        // { lessons }
 ```
 
