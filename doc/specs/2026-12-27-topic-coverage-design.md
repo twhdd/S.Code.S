@@ -1,6 +1,6 @@
 # Design: filling the topic gaps
 
-Date: 2026-12-27. Status: waiting for the owner's approval.
+Date: 2026-12-27. Status: approved 2026-12-27, extra chapters in the existing courses.
 
 ## Intent
 
