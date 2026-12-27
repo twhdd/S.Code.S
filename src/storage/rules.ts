@@ -11,8 +11,14 @@ export const CHALLENGE_XP = 15;
  * A lesson is recorded as "<course>/<name>", a project or challenge as "<course>/<folder>/<name>".
  * A name cannot hold a "/".
  */
-export const kindOf = (lessonSlug: string) =>
-  ({ projects: "project", challenges: "challenge" })[lessonSlug.split("/")[1]] ?? "lesson";
+const FOLDERS = new Map([
+  ["projects", "project"],
+  ["challenges", "challenge"],
+]);
+export function kindOf(lessonSlug: string) {
+  const parts = lessonSlug.split("/");
+  return (parts.length === 3 && FOLDERS.get(parts[1])) || "lesson";
+}
 export const isLesson = (lessonSlug: string) => kindOf(lessonSlug) === "lesson";
 
 /** Level n begins at 25 * n * (n - 1) XP. */

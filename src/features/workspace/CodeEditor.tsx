@@ -54,7 +54,20 @@ export function CodeEditor({ value, onChange }: { value: string; onChange: (valu
   return (
     <>
       <div ref={host} className="h-72 border border-line" />
-      <p className="mt-1 text-sm text-ink-muted">Tab indents. Press Escape, then Tab, to leave the editor.</p>
+      <p className={HINT_STYLE}>{HINT}</p>
+    </>
+  );
+}
+
+const HINT = "Tab indents. Press Escape, then Tab, to leave the editor.";
+const HINT_STYLE = "mt-1 text-sm text-ink-muted";
+
+/** Holds the editor's room while the code is opened, so nothing below moves when it arrives. */
+export function EditorPlaceholder() {
+  return (
+    <>
+      <p className="h-72">Opening your code…</p>
+      <p className={`${HINT_STYLE} invisible`}>{HINT}</p>
     </>
   );
 }

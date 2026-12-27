@@ -129,6 +129,11 @@ describe("projects", () => {
     expect((await store.getState()).rewards[0].key).toBe(`challenge:${COURSE}/challenges/reverse`);
   });
 
+  test.each(["projects", "challenges", "constructor"])("a lesson may be called %s", async (name) => {
+    const { store } = fresh();
+    expect(await store.recordAttempt(COURSE, name, PASS)).toEqual({ gained: 10, unlocked: ["first-pass"] });
+  });
+
   test("is not a lesson for achievements or the import message", async () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).unlocked).toEqual([]);

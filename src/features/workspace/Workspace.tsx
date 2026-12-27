@@ -8,7 +8,7 @@ import type { Files, RunResult } from "../../runner/protocol";
 import { progress } from "../../storage/app";
 import { ACHIEVEMENTS } from "../../storage/rules";
 import type { RewardSummary } from "../../storage/store";
-import { CodeEditor } from "./CodeEditor";
+import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
 import { Comparison, ReviewForm } from "./ProjectReview";
 import { useSavedCode } from "./useSavedCode";
 import { getRunner, resetRunner, stopRunner } from "./runner";
@@ -213,7 +213,7 @@ export function Workspace({ course, lesson, starter, checks, next, children, xp,
               </Button>
             </div>
             {saved.code === null ? (
-              <p className="h-72">Opening your code…</p>
+              <EditorPlaceholder />
             ) : (
               <CodeEditor key={saved.revision} value={code} onChange={saved.edit} />
             )}

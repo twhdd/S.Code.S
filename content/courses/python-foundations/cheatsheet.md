@@ -11,7 +11,8 @@ age = int(input())      # read a whole number
 ```python
 price = 4
 total = price * 3       # + - * /
-total += 1              # add to what is there
+total += 1              # add to what is there (-= takes away)
+left = 7 % 2            # 1, the remainder
 half = 7 / 2            # 3.5, always a decimal
 whole = int(3.5)        # 3, the decimal part is removed
 ```
@@ -57,7 +58,9 @@ for letter in "cat":
 while count < 3:
     count += 1
 
-break                        # leave a loop early
+for number in range(10):
+    if number == 3:
+        break                # leave a loop early
 ```
 
 ## Functions

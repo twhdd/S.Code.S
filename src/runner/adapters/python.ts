@@ -19,7 +19,9 @@ def _scodes_run(source, inspect, name, args):
         print("".join(traceback.format_exception_only(error)), end="", file=sys.stderr)
         return json.dumps(_scodes_failed("compile-error", error.lineno, f"{type(error).__name__}: {error.msg}"))
     if inspect:
-        found = sorted({type(node).__name__ for node in ast.walk(tree)})
+        nodes = list(ast.walk(tree))
+        calls = {f"Call:{n.func.id}" for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+        found = sorted({type(node).__name__ for node in nodes} | calls)
         return json.dumps({"status": "ok", "diagnostics": [], "constructs": found})
 
     outcome = {"status": "ok", "diagnostics": []}

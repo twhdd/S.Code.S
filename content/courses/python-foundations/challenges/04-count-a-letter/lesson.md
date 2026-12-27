@@ -9,8 +9,8 @@ to count. Start the count at `0` before the loop:
 ```python
 def count_spaces(text):
     spaces = 0
-    for letter in text:
-        if letter == " ":
+    for character in text:
+        if character == " ":
             spaces += 1
     return spaces
 ```

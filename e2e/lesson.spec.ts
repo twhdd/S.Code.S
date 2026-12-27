@@ -105,6 +105,21 @@ test("running again works after the runner failed to load", async ({ page }) => 
   await expect(output).toContainText("123", { timeout: 60_000 });
 });
 
+// A link that moves as the editor arrives makes a click miss.
+test("nothing below the editor moves when it arrives", async ({ page, browser, baseURL }) => {
+  const top = async (on: typeof page) => (await on.getByRole("link", { name: "Next lesson" }).boundingBox())!.y;
+  // Without scripts the page stays as it looks while the code is being opened.
+  const still = await browser.newContext({ javaScriptEnabled: false, viewport: page.viewportSize() });
+  const loading = await still.newPage();
+  await loading.goto(`${baseURL}${LESSON}`);
+  const before = await top(loading);
+  await still.close();
+
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  expect(await top(page)).toBe(before);
+});
+
 test("leaving a lesson without running anything starts no runner", async ({ page }) => {
   await page.goto(LESSON);
   await page.getByRole("link", { name: "Next lesson" }).click();

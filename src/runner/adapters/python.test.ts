@@ -59,6 +59,12 @@ describe("running Python", () => {
     expect(result).toMatchObject({ status: "ok", value: "inf" });
   });
 
+  test("names the functions the source calls", async () => {
+    const result = await run('def chorus():\n    print("La")\n\ndef verse():\n    pass\n\nchorus()', { inspect: true });
+    expect(result.constructs).toContain("Call:chorus");
+    expect(result.constructs).not.toContain("Call:verse");
+  });
+
   test("lists the constructs the source uses", async () => {
     const result = await run('s = "while"\nfor i in s:\n    pass', { inspect: true });
     expect(result.constructs).toContain("For");

@@ -7,12 +7,11 @@ def add_stock(stock, item, amount):
 
 
 def remove_stock(stock, item, amount):
-    if item not in stock:
-        return stock
-    if stock[item] > amount:
-        stock[item] -= amount
-    else:
-        stock[item] = 0
+    if item in stock:
+        if stock[item] > amount:
+            stock[item] -= amount
+        else:
+            stock[item] = 0
     return stock
 
 

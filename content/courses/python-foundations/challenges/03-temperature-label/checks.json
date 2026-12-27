@@ -1,7 +1,7 @@
 [
   { "id": "nine", "type": "call", "function": "temperature_label", "args": [9], "expected": "cold", "message": "temperature_label(9) should return \"cold\". Nine is below 10.", "hint": "Check the lowest band first, with a strict < 10." },
   { "id": "ten", "type": "call", "function": "temperature_label", "args": [10], "expected": "mild", "message": "temperature_label(10) should return \"mild\". Ten starts the mild band.", "hint": "10 is not below 10, so the first question is False for it." },
-  { "id": "twenty-four", "type": "call", "function": "temperature_label", "args": [24], "expected": "mild", "message": "temperature_label(24) should return \"mild\". Twenty-four is still mild.", "hint": "The mild question must be < 25, not <= 24." },
+  { "id": "twenty-four", "type": "call", "function": "temperature_label", "args": [24], "expected": "mild", "message": "temperature_label(24) should return \"mild\". Twenty-four is still mild.", "hint": "The mild band ends just before 25, so ask whether the value is < 25." },
   { "id": "twenty-five", "type": "call", "function": "temperature_label", "args": [25], "expected": "hot", "message": "temperature_label(25) should return \"hot\". Twenty-five starts the hot band.", "hint": "Use < 25 for mild, so 25 falls through to the last return." },
   { "id": "below-zero", "type": "call", "function": "temperature_label", "args": [-5], "expected": "cold", "message": "temperature_label(-5) should return \"cold\".", "hint": "Negative values are below 10 too." }
 ]
