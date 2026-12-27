@@ -108,13 +108,20 @@ async function trimAttempts(tx: Write, lessonSlugs: Set<string>) {
 
 const hasCode = (lesson: LessonRecord) => Object.keys(lesson.files).length > 0;
 
+/**
+ * A date in the future is a wrong clock or an edited file. Stored as it is, it would outrank the
+ * learner's own unsaved text until the next good save.
+ */
+const notAfter = (lesson: LessonRecord, now: string) =>
+  lesson.updatedAt > now ? { ...lesson, updatedAt: now } : lesson;
+
 /** Keeps a pass from either side and the newer code. Merging the same file again changes nothing. */
 async function merge(tx: Write, data: ExportFile, now: string) {
   const lessons = tx.objectStore("lessonProgress");
   for (const incoming of data.lessonProgress) {
     const mine = await lessons.get(incoming.lessonSlug);
     if (!mine) {
-      await lessons.put(incoming);
+      await lessons.put(notAfter(incoming, now));
       continue;
     }
     // A date in the future is a wrong clock or an edited file, and must not win for ever.
@@ -154,10 +161,10 @@ async function merge(tx: Write, data: ExportFile, now: string) {
   await settings.put({ ...data.settings, ...mine }, "settings");
 }
 
-async function replace(tx: Write, data: ExportFile) {
+async function replace(tx: Write, data: ExportFile, now: string) {
   for (const store of STORES) await tx.objectStore(store).clear();
   // `add`, so a file with two rows for one key fails as a whole.
-  for (const row of data.lessonProgress) await tx.objectStore("lessonProgress").add(row);
+  for (const row of data.lessonProgress) await tx.objectStore("lessonProgress").add(notAfter(row, now));
   for (const row of data.attempts) await tx.objectStore("attempts").add(unnumbered(row));
   for (const row of data.rewards) await tx.objectStore("rewards").add(row);
   for (const row of data.achievements) await tx.objectStore("achievements").add(row);
@@ -333,7 +340,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
       if (file.size > MAX_IMPORT_BYTES) throw new ImportError("That file is too large to be an S.Code.S export.");
       const data = parseImport(await file.text());
       await write(async (tx) => {
-        await (mode === "merge" ? merge(tx, data, now().toISOString()) : replace(tx, data));
+        await (mode === "merge" ? merge : replace)(tx, data, now().toISOString());
         await unlock(tx, now().toISOString());
       });
       return { lessons: data.lessonProgress.filter((row) => isLesson(row.lessonSlug)).length };

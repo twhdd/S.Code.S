@@ -313,6 +313,22 @@ describe("export and import", () => {
     expect((await store.getLesson(COURSE, "b"))?.files).toEqual({ "main.py": "mine" });
   });
 
+  test.each(["merge", "replace"] as const)(
+    "a %s import brings a date in the future back to the time of the import",
+    async (mode) => {
+      const data = await backupOf(await used());
+      data.lessonProgress.find((row: { files: object }) => "main.py" in row.files).updatedAt = "9999-01-01T00:00:00.000Z";
+      const imported = new Date(2026, 2, 3, 12);
+      const { store } = fresh(imported);
+      await store.importAll(file(data), mode);
+      // Code typed after this is newer than what came in, so a spare copy of it wins.
+      expect((await store.getLesson(COURSE, "b"))?.updatedAt).toBe(imported.toISOString());
+      const before = await exported(store);
+      await store.importAll(file(data), "merge");
+      expect(await exported(store)).toEqual(before);
+    },
+  );
+
   test("merging does not pile up more than 20 attempts at a lesson", async () => {
     const { store: a } = fresh(new Date(2026, 2, 1));
     const { store: b } = fresh(new Date(2026, 2, 2));
