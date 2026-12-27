@@ -1,0 +1,4 @@
+[
+  {"id": "flex", "type": "dom", "selector": ".shelf", "style": "display", "value": "flex", "message": "Make .shelf a flex container.", "hint": "display: flex; goes on the parent."},
+  {"id": "space", "type": "dom", "selector": ".shelf", "style": "column-gap", "value": "16px", "message": "Give .shelf a gap of 16px."}
+]

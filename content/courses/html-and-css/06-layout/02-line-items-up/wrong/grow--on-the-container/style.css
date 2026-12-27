@@ -1,0 +1,20 @@
+.walk {
+  border: 2px solid navy;
+  padding: 12px;
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.walks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.walks {
+  flex-grow: 1;
+}

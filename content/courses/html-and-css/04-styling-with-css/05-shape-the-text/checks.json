@@ -1,0 +1,7 @@
+[
+  {"id": "family", "type": "dom", "selector": "body", "style": "font-family", "value": "Georgia, serif", "message": "Set the body's font-family to Georgia, serif."},
+  {"id": "size", "type": "dom", "selector": "body", "style": "font-size", "value": "20px", "message": "Set the body's font-size to 20px.", "hint": "Do not forget px."},
+  {"id": "lines", "type": "dom", "selector": "body", "style": "line-height", "value": "30px", "message": "Set the body's line-height to 1.5."},
+  {"id": "centred", "type": "dom", "selector": "h1", "style": "text-align", "value": "center", "message": "Centre the h1 text.", "hint": "text-align: center;"},
+  {"id": "smaller", "type": "dom", "selector": ".small", "style": "font-size", "value": "16px", "message": "Make the small class 16px."}
+]

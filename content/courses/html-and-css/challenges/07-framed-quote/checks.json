@@ -1,0 +1,9 @@
+[
+  {"id": "sizing", "type": "dom", "selector": ".quote", "style": "box-sizing", "value": "border-box", "message": "Add box-sizing: border-box."},
+  {"id": "width", "type": "dom", "selector": ".quote", "style": "max-width", "value": "300px", "message": "Set max-width to 300px."},
+  {"id": "centred", "type": "dom", "selector": ".quote", "style": "margin-left", "value": "354px", "message": "Centre the frame with auto side margins."},
+  {"id": "space", "type": "dom", "selector": ".quote", "style": "padding-top", "value": "24px", "message": "Add 24px of padding."},
+  {"id": "line", "type": "dom", "selector": ".quote", "style": "border-top-width", "value": "4px", "message": "Add a 4px solid maroon border."},
+  {"id": "round", "type": "dom", "selector": ".quote", "style": "border-top-left-radius", "value": "16px", "message": "Round the corners by 16px."},
+  {"id": "text", "type": "dom", "selector": ".quote", "style": "text-align", "value": "center", "message": "Centre the text."}
+]

@@ -1,0 +1,9 @@
+.packet {
+  border: 2px solid darkgreen;
+  padding: 12px;
+}
+
+.packet {
+  display: flex;
+  gap: 16px;
+}

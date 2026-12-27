@@ -1,0 +1,13 @@
+/* Text */
+body {
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.small {
+  font-size: 16px;
+}

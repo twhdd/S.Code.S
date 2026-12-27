@@ -1,0 +1,6 @@
+/* The card */
+.card {
+  padding: 16px 0;
+  border: 2px solid navy;
+  border-radius: 8px;
+}

@@ -1,0 +1,6 @@
+[
+  {"id": "viewport", "type": "dom", "selector": "meta[name=\"viewport\"][content*=\"width=device-width\"]", "count": 1, "message": "Add the viewport meta element to the head."},
+  {"id": "wide", "type": "dom", "selector": ".stalls", "style": "display", "value": "flex", "message": "From 600px up, make .stalls a flex container.", "hint": "Put the .stalls rule inside @media (min-width: 600px) { }."},
+  {"id": "space", "type": "dom", "selector": ".stalls", "style": "column-gap", "value": "16px", "message": "Give .stalls a gap of 16px inside the media query."},
+  {"id": "narrow-stacked", "type": "source", "construct": "display", "message": "Keep display out of the rules that apply to narrow screens.", "forbidden": true, "hint": "Move the whole .stalls rule inside the media query."}
+]

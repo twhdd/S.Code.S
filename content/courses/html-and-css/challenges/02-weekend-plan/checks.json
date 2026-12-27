@@ -1,0 +1,5 @@
+[
+  {"id": "parts", "type": "dom", "selector": "h2", "count": 2, "text": "To buy", "message": "Add two h2 headings, To buy first."},
+  {"id": "shopping", "type": "dom", "selector": "h2 + ul > li", "count": 3, "message": "After To buy, a ul with three items."},
+  {"id": "jobs", "type": "dom", "selector": "h2 + ol > li", "count": 3, "message": "After To do, an ol with three items."}
+]

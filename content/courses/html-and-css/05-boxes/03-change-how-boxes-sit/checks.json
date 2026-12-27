@@ -1,0 +1,6 @@
+[
+  {"id": "bullets", "type": "dom", "selector": "nav ul", "style": "list-style-type", "value": "none", "message": "Take the bullets off the list.", "hint": "list-style-type: none;"},
+  {"id": "row", "type": "dom", "selector": "nav li", "style": "display", "value": "inline-block", "message": "Make the list items inline-block."},
+  {"id": "hidden", "type": "dom", "selector": "nav li.soon", "style": "display", "value": "none", "message": "Hide the item with the class soon.", "hint": "Select the class and set display: none;"},
+  {"id": "others-shown", "type": "dom", "selector": "h1", "style": "display", "value": "block", "message": "Hide only the item that is not ready."}
+]

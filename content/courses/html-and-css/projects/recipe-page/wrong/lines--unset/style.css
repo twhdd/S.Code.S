@@ -1,0 +1,15 @@
+/* Style your recipe */
+body {
+  font-family: Georgia, serif;
+  color: #222222;
+  background-color: ivory;
+}
+
+h1 {
+  color: maroon;
+}
+
+.note {
+  padding: 12px;
+  border: 2px solid maroon;
+}

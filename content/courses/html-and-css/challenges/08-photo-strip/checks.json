@@ -1,0 +1,7 @@
+[
+  {"id": "flex", "type": "dom", "selector": ".strip", "style": "display", "value": "flex", "message": "Make .strip a flex container."},
+  {"id": "wraps", "type": "dom", "selector": ".strip", "style": "flex-wrap", "value": "wrap", "message": "Let it wrap."},
+  {"id": "centred", "type": "dom", "selector": ".strip", "style": "justify-content", "value": "center", "message": "Centre the items along the line."},
+  {"id": "space", "type": "dom", "selector": ".strip", "style": "column-gap", "value": "8px", "message": "Give it a gap of 8px."},
+  {"id": "grow", "type": "dom", "selector": ".shot", "style": "flex-grow", "value": "1", "message": "Let each shot grow."}
+]

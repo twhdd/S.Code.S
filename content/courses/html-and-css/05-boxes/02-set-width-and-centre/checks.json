@@ -1,0 +1,6 @@
+[
+  {"id": "sizing", "type": "dom", "selector": ".card", "style": "box-sizing", "value": "border-box", "message": "Add box-sizing: border-box."},
+  {"id": "limit", "type": "dom", "selector": ".card", "style": "max-width", "value": "400px", "message": "Set max-width to 400px.", "hint": "max-width, not width."},
+  {"id": "gap-above", "type": "dom", "selector": ".card", "style": "margin-top", "value": "24px", "message": "Give the card a top margin of 24px."},
+  {"id": "centred", "type": "dom", "selector": ".card", "style": "margin-left", "value": "304px", "message": "Centre the card with auto side margins.", "hint": "margin: 24px auto;"}
+]

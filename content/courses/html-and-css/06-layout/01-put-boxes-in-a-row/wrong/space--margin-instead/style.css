@@ -1,0 +1,8 @@
+.packet {
+  border: 2px solid darkgreen;
+  padding: 12px;
+}
+
+.shelf {
+  display: flex;
+}

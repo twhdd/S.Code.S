@@ -1,0 +1,15 @@
+.stall {
+  border: 2px solid maroon;
+  padding: 12px;
+}
+
+.stalls {
+  display: flex;
+}
+
+@media (min-width: 600px) {
+  .stalls {
+    display: flex;
+    gap: 16px;
+  }
+}

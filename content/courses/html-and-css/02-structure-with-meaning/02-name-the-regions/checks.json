@@ -1,0 +1,7 @@
+[
+  {"id": "header", "type": "dom", "selector": "header p", "count": 1, "text": "Riverside Choir", "message": "Put the choir name in a header."},
+  {"id": "links", "type": "dom", "selector": "header nav a", "count": 2, "message": "Put both links in a nav, inside the header."},
+  {"id": "main", "type": "dom", "selector": "main", "count": 1, "text": "Mondays at seven.", "message": "Use exactly one main, around the page's own content."},
+  {"id": "title-in-main", "type": "dom", "selector": "main h1", "count": 1, "message": "The h1 belongs inside main."},
+  {"id": "footer", "type": "dom", "selector": "footer p", "count": 1, "text": "12 Mill Lane", "message": "Put the address in a footer."}
+]

@@ -1,0 +1,15 @@
+.shot {
+  border: 2px solid navy;
+  padding: 24px;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shot {
+  flex-grow: 1;
+}

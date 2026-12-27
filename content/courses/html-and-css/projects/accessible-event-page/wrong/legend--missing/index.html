@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Street Arts Weekend</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a href="#main">Skip to content</a>
+
+    <header>
+      <p>Street Arts Weekend</p>
+      <nav>
+        <ul>
+          <li><a href="#programme">Programme</a></li>
+          <li><a href="#signup">Sign up</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main">
+      <h1>Street Arts Weekend</h1>
+      <p>Two days of music and theatre in the old square.</p>
+
+      <section>
+        <h2 id="programme">Programme</h2>
+        <table>
+          <caption>What is on</caption>
+          <tr>
+            <th scope="col">Event</th>
+            <th scope="col">Day</th>
+          </tr>
+          <tr>
+            <th scope="row">Brass band</th>
+            <td>Saturday</td>
+          </tr>
+          <tr>
+            <th scope="row">Puppet show</th>
+            <td>Sunday</td>
+          </tr>
+        </table>
+      </section>
+
+      <section>
+        <h2 id="signup">Sign up</h2>
+        <form>
+          <p>
+            <label for="name">Your name</label>
+            <input type="text" id="name" name="name" required>
+          </p>
+          <p>
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+          </p>
+          <fieldset>
+            <p>Which day?</p>
+            <input type="radio" id="sat" name="day" value="sat">
+            <label for="sat">Saturday</label>
+            <input type="radio" id="sun" name="day" value="sun">
+            <label for="sun">Sunday</label>
+          </fieldset>
+          <button type="submit">Save my place</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>Questions? Write to <a href="mailto:hello@example.org">hello@example.org</a></p>
+    </footer>
+  </body>
+</html>

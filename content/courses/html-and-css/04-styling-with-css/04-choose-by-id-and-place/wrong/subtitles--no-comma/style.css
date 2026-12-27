@@ -1,0 +1,12 @@
+/* Your rules */
+#intro {
+  color: darkgreen;
+}
+
+nav a {
+  color: maroon;
+}
+
+h1 h2, h1 {
+  color: navy;
+}

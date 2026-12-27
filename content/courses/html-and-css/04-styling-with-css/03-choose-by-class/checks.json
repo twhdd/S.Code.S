@@ -1,0 +1,5 @@
+[
+  {"id": "classed", "type": "dom", "selector": "p.notice", "count": 2, "message": "Give the two later paragraphs the class notice.", "hint": "Write class=\"notice\" in the opening tag."},
+  {"id": "coloured", "type": "dom", "selector": ".notice", "style": "color", "value": "rgb(128, 0, 0)", "message": "Make the notice class maroon.", "hint": "The selector starts with a dot: .notice"},
+  {"id": "first-plain", "type": "dom", "selector": "h1 + p", "style": "color", "value": "rgb(0, 0, 0)", "message": "Leave the first paragraph as it was.", "hint": "Select the class, not every p."}
+]

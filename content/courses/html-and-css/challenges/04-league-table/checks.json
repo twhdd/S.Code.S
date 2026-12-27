@@ -1,0 +1,6 @@
+[
+  {"id": "caption", "type": "dom", "selector": "table > caption", "count": 1, "text": "League", "message": "Give the table the caption League."},
+  {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Team", "message": "Team and Points are th with scope=\"col\"."},
+  {"id": "teams", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Owls", "message": "Owls and Foxes are th with scope=\"row\"."},
+  {"id": "points", "type": "dom", "selector": "td", "count": 2, "text": "12", "message": "Put 12 and 9 in td cells."}
+]

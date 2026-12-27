@@ -1,0 +1,4 @@
+[
+  {"id": "hours", "type": "dom", "selector": "li a[href=\"https://example.org/hours\"]", "count": 1, "text": "Opening hours", "message": "Link the words Opening hours to https://example.org/hours.", "hint": "The a element goes inside the li: <li><a href=\"...\">words</a></li>."},
+  {"id": "email", "type": "dom", "selector": "li a[href=\"mailto:desk@example.org\"]", "count": 1, "text": "Write to us", "message": "Link the words Write to us to the email address.", "hint": "An email link starts with mailto:."}
+]

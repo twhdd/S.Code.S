@@ -1,0 +1,5 @@
+[
+  {"id": "email", "type": "dom", "selector": "input#email[type=\"email\"][required]", "count": 1, "message": "The email field needs type=\"email\" and required."},
+  {"id": "pots", "type": "dom", "selector": "input#pots[type=\"number\"][min=\"1\"][required]", "count": 1, "message": "The pots field needs type=\"number\", min=\"1\" and required."},
+  {"id": "news", "type": "dom", "selector": "input#news[type=\"checkbox\"]:not([required])", "count": 1, "message": "Make the news field a checkbox, and leave it optional."}
+]

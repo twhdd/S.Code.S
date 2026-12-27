@@ -1,0 +1,6 @@
+[
+  {"id": "one-main", "type": "dom", "selector": "h1", "count": 1, "text": "Green Corner", "message": "Keep exactly one h1."},
+  {"id": "parts", "type": "dom", "selector": "h2", "count": 2, "text": "Vegetables", "message": "Add two h2 headings, starting with Vegetables."},
+  {"id": "smaller", "type": "dom", "selector": "h2 ~ h3", "count": 1, "text": "Tomatoes", "message": "Add an h3 that says Tomatoes after the Vegetables heading.", "hint": "Tomatoes is one kind of vegetable, so it is one level down."},
+  {"id": "flowers", "type": "dom", "selector": "h3 ~ h2", "count": 1, "text": "Flowers", "message": "Add the h2 for Flowers after the Tomatoes part."}
+]

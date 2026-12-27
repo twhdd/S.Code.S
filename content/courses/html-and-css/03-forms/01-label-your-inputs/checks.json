@@ -1,0 +1,6 @@
+[
+  {"id": "name-label", "type": "dom", "selector": "form label[for=\"name\"]", "count": 1, "text": "Your name", "message": "Add a label with for=\"name\" that says Your name."},
+  {"id": "name-field", "type": "dom", "selector": "form input#name[name=\"name\"]", "count": 1, "message": "Add an input with id=\"name\" and name=\"name\"."},
+  {"id": "town-label", "type": "dom", "selector": "form label[for=\"town\"]", "count": 1, "text": "Your town", "message": "Add a label with for=\"town\" that says Your town."},
+  {"id": "town-field", "type": "dom", "selector": "form input#town[name=\"town\"]", "count": 1, "message": "Add an input with id=\"town\" and name=\"town\"."}
+]

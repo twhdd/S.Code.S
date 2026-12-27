@@ -1,0 +1,8 @@
+[
+  {"id": "top", "type": "dom", "selector": ".card", "style": "padding-top", "value": "16px", "message": "Give the card 16px of padding at the top."},
+  {"id": "side", "type": "dom", "selector": ".card", "style": "padding-left", "value": "16px", "message": "Give the card 16px of padding on the left too.", "hint": "One number sets all four sides."},
+  {"id": "line", "type": "dom", "selector": ".card", "style": "border-top-style", "value": "solid", "message": "Give the card a solid border.", "hint": "border: width style colour;"},
+  {"id": "width", "type": "dom", "selector": ".card", "style": "border-left-width", "value": "2px", "message": "Make the border 2px wide."},
+  {"id": "colour", "type": "dom", "selector": ".card", "style": "border-top-color", "value": "rgb(0, 0, 128)", "message": "Make the border navy."},
+  {"id": "round", "type": "dom", "selector": ".card", "style": "border-top-left-radius", "value": "8px", "message": "Round the corners by 8px.", "hint": "The property is border-radius."}
+]

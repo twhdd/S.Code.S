@@ -1,0 +1,6 @@
+[
+  {"id": "labels", "type": "dom", "selector": "label[for=\"name\"], label[for=\"date\"], label[for=\"people\"]", "count": 3, "message": "Label all three fields with for."},
+  {"id": "name", "type": "dom", "selector": "input#name[required]", "count": 1, "message": "The name is required."},
+  {"id": "date", "type": "dom", "selector": "input#date[type=\"date\"][required]", "count": 1, "message": "The date field is a required date."},
+  {"id": "people", "type": "dom", "selector": "input#people[type=\"number\"][min=\"1\"][max=\"8\"]", "count": 1, "message": "People is a number from 1 to 8."}
+]

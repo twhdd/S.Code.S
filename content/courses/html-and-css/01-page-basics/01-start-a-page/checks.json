@@ -1,0 +1,6 @@
+[
+  {"id": "language", "type": "dom", "selector": "html[lang=\"en\"]", "count": 1, "message": "Give the html element lang=\"en\".", "hint": "Write it inside the opening <html> tag."},
+  {"id": "title", "type": "dom", "selector": "title", "text": "Harbour Bakery", "message": "Put Harbour Bakery between the title tags, in the head."},
+  {"id": "heading", "type": "dom", "selector": "body h1", "count": 1, "text": "Harbour Bakery", "message": "Add one h1 that says Harbour Bakery."},
+  {"id": "paragraph", "type": "dom", "selector": "body p", "count": 1, "text": "bread", "message": "Add one paragraph that mentions bread.", "hint": "Write <p>, your sentence, then </p>."}
+]

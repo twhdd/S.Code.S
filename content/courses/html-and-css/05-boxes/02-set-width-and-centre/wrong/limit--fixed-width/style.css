@@ -1,0 +1,7 @@
+.card {
+  padding: 16px;
+  border: 2px solid navy;
+  box-sizing: border-box;
+  width: 400px;
+  margin: 24px auto;
+}

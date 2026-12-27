@@ -1,0 +1,11 @@
+/* The menu */
+nav ul {
+}
+
+nav li {
+  display: inline-block;
+}
+
+nav .soon {
+  display: none;
+}

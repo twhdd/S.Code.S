@@ -1,0 +1,9 @@
+/* Prices */
+p, .deal {
+  color: white;
+  background-color: darkgreen;
+}
+
+#tip {
+  color: navy;
+}

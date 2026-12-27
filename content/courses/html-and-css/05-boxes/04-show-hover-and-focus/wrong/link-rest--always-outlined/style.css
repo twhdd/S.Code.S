@@ -1,0 +1,8 @@
+/* States */
+a:hover {
+  text-decoration: none;
+}
+
+a, button:focus-visible {
+  outline: 3px solid darkorange;
+}

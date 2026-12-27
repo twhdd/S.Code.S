@@ -14,10 +14,11 @@ Four courses are written. Each has two projects, eight challenges and a cheat sh
 | JavaScript | 45 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
 | C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
 | SQL | 16 | 6 | [SQL course](specs/2026-12-27-sql-course-design.md) |
+| HTML and CSS | 24 | 6 | [HTML and CSS course](specs/2026-12-28-html-css-course-design.md) |
 
 The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
 
-The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. No web course is written yet. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
+The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
 
 M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
@@ -54,7 +55,7 @@ All lessons, examples and projects are written for S.Code.S.
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++ and SQL are written. HTML and CSS, C# and Java are not.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++, SQL, and HTML and CSS are written. C# and Java are not.
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 

@@ -1,0 +1,6 @@
+[
+  {"id": "sections", "type": "dom", "selector": "main > section", "count": 2, "message": "Make two sections inside main."},
+  {"id": "headed", "type": "dom", "selector": "section > h2", "count": 2, "message": "Each section starts with its h2 inside it.", "hint": "The opening section tag goes above the heading."},
+  {"id": "stories", "type": "dom", "selector": "section article", "count": 2, "message": "Put each of the two stories in an article, inside its section."},
+  {"id": "story-headings", "type": "dom", "selector": "article > h3", "count": 2, "message": "Each article holds its own h3."}
+]

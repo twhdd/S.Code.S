@@ -1,0 +1,6 @@
+[
+  {"id": "page-text", "type": "dom", "selector": "body", "style": "color", "value": "rgb(26, 26, 26)", "message": "Set the body's text colour to #1a1a1a."},
+  {"id": "page-back", "type": "dom", "selector": "body", "style": "background-color", "value": "rgb(255, 255, 240)", "message": "Set the body's background colour to ivory.", "hint": "The property is background-color."},
+  {"id": "title-text", "type": "dom", "selector": "h1", "style": "color", "value": "rgb(255, 255, 255)", "message": "Make the h1 text white."},
+  {"id": "title-back", "type": "dom", "selector": "h1", "style": "background-color", "value": "rgb(128, 0, 0)", "message": "Give the h1 a maroon background."}
+]

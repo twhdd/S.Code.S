@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Lunch order</title>
+  </head>
+  <body>
+    <h1>Lunch order</h1>
+    <form>
+      <p>
+        <label for="who">Name</label>
+        <input type="text" id="who" name="who">
+      </p>
+      <fieldset>
+        <legend>Choose a soup</legend>
+        <p>
+          <input type="radio" id="leek" name="soup" value="leek">
+          <label for="leek">Leek</label>
+        </p>
+        <p>
+          <input type="radio" id="squash" name="soup" value="squash">
+          <label for="squash">Squash</label>
+        </p>
+      </fieldset>
+      <p>
+        <label for="note">Anything we should know?</label>
+        <textarea id="note" name="note"></textarea>
+      </p>
+      <button type="submit">Order lunch</button>
+    </form>
+  </body>
+</html>

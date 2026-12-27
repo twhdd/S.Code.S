@@ -1,0 +1,7 @@
+[
+  {"id": "caption", "type": "dom", "selector": "table > caption", "count": 1, "text": "Saturday buses", "message": "Give the table the caption Saturday buses.", "hint": "The caption goes just after <table>."},
+  {"id": "rows", "type": "dom", "selector": "table tr", "count": 3, "message": "The table has three rows: the headers and two stops."},
+  {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Stop", "message": "Mark Stop and Time as th with scope=\"col\"."},
+  {"id": "row-headers", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Market", "message": "Mark Market and Station as th with scope=\"row\"."},
+  {"id": "times", "type": "dom", "selector": "td", "count": 2, "text": "09:00", "message": "Put each time in a td."}
+]

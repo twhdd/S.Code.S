@@ -1,0 +1,4 @@
+[
+  {"id": "pack", "type": "dom", "selector": "ul > li", "count": 3, "text": "Torch", "message": "The packing list is a ul with three li items.", "hint": "Put each thing between <li> and </li>."},
+  {"id": "steps", "type": "dom", "selector": "ol > li", "count": 3, "text": "Clear the ground", "message": "The steps are an ol with three li items.", "hint": "Order matters here, so use ol."}
+]

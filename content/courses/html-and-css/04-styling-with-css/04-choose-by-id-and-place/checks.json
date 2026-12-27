@@ -1,0 +1,8 @@
+[
+  {"id": "intro", "type": "dom", "selector": "main p#intro", "count": 1, "text": "Start", "message": "Give the first paragraph id=\"intro\"."},
+  {"id": "intro-colour", "type": "dom", "selector": "#intro", "style": "color", "value": "rgb(0, 100, 0)", "message": "Make #intro darkgreen."},
+  {"id": "nav-links", "type": "dom", "selector": "nav a", "style": "color", "value": "rgb(128, 0, 0)", "message": "Make the links inside nav maroon.", "hint": "The selector is nav a."},
+  {"id": "other-link", "type": "dom", "selector": "main a", "style": "color", "value": "rgb(0, 0, 238)", "message": "Leave the link in the paragraph as it was.", "hint": "Select nav a, not every a."},
+  {"id": "title", "type": "dom", "selector": "h1", "style": "color", "value": "rgb(0, 0, 128)", "message": "Make the h1 navy."},
+  {"id": "subtitles", "type": "dom", "selector": "h2", "style": "color", "value": "rgb(0, 0, 128)", "message": "Make the h2 headings navy too.", "hint": "List both in one selector: h1, h2"}
+]

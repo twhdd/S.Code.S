@@ -1,0 +1,5 @@
+[
+  {"id": "warning", "type": "dom", "selector": "p strong", "count": 1, "text": "do not run", "message": "Put do not run inside a strong element."},
+  {"id": "stress", "type": "dom", "selector": "p em", "count": 1, "text": "always", "message": "Put the word always inside an em element."},
+  {"id": "new-line", "type": "dom", "selector": "p br", "count": 1, "message": "Add one br inside the last paragraph."}
+]

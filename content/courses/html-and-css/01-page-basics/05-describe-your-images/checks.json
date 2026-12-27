@@ -1,0 +1,4 @@
+[
+  {"id": "sun", "type": "dom", "selector": "img#sun[alt*=\"sun\" i]", "count": 1, "message": "Give the sun picture an alt that mentions the sun.", "hint": "Add alt=\"...\" inside its img tag."},
+  {"id": "wave", "type": "dom", "selector": "img#wave[alt=\"\"]", "count": 1, "message": "Give the wave picture an empty alt: alt=\"\"."}
+]

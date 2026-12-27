@@ -1,0 +1,29 @@
+/* Style your event page */
+body {
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background-color: white;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+nav ul {
+  list-style-type: none;
+  display: flex;
+  gap: 16px;
+}
+
+a, button:focus-visible, input:focus-visible {
+  outline: 3px solid darkorange;
+}
+
+@media (min-width: 600px) {
+  body {
+    font-size: 18px;
+  }
+}

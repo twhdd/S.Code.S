@@ -1,0 +1,8 @@
+[
+  {"id": "deals", "type": "dom", "selector": "p.deal", "count": 2, "text": "Pears", "message": "Give two paragraphs the class deal."},
+  {"id": "deal-text", "type": "dom", "selector": ".deal", "style": "color", "value": "rgb(255, 255, 255)", "message": "Make the deal text white."},
+  {"id": "deal-back", "type": "dom", "selector": ".deal", "style": "background-color", "value": "rgb(0, 100, 0)", "message": "Give the deals a darkgreen background."},
+  {"id": "tip", "type": "dom", "selector": "p#tip", "count": 1, "text": "bag", "message": "Give the last paragraph id=\"tip\"."},
+  {"id": "tip-colour", "type": "dom", "selector": "#tip", "style": "color", "value": "rgb(0, 0, 128)", "message": "Make the tip navy."},
+  {"id": "apples", "type": "dom", "selector": "h1 + p", "style": "color", "value": "rgb(0, 0, 0)", "message": "Leave the apples as they are."}
+]

@@ -1,0 +1,9 @@
+[
+  {"id": "bar", "type": "dom", "selector": ".bar", "style": "display", "value": "flex", "message": "Make .bar a flex container."},
+  {"id": "ends", "type": "dom", "selector": ".bar", "style": "justify-content", "value": "space-between", "message": "Push the name and the menu to opposite ends.", "hint": "justify-content: space-between;"},
+  {"id": "middle", "type": "dom", "selector": ".bar", "style": "align-items", "value": "center", "message": "Centre the items across the bar.", "hint": "align-items: center;"},
+  {"id": "walks", "type": "dom", "selector": ".walks", "style": "display", "value": "flex", "message": "Make .walks a flex container."},
+  {"id": "wraps", "type": "dom", "selector": ".walks", "style": "flex-wrap", "value": "wrap", "message": "Let the walks wrap onto new lines.", "hint": "flex-wrap: wrap;"},
+  {"id": "space", "type": "dom", "selector": ".walks", "style": "column-gap", "value": "12px", "message": "Give .walks a gap of 12px."},
+  {"id": "grow", "type": "dom", "selector": ".walk", "style": "flex-grow", "value": "1", "message": "Let each walk grow to fill the line.", "hint": "flex-grow goes on the items, not the container."}
+]

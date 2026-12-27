@@ -165,6 +165,10 @@ test("a learner who has passed everything written is not treated as new", async 
         "find-missing-values", "sort-rows", "take-the-top", "count-and-add", "group-rows", "filter-groups",
         "join-two-tables", "keep-unmatched-rows", "add-and-change-rows", "create-and-delete",
       ].map((lesson) => ["sql-basics", lesson]),
+      ...[
+        "start-a-page", "headings-in-order", "make-lists", "link-to-places", "describe-your-images", "stress-what-matters", "name-the-regions", "group-with-sections", "build-a-table", "label-your-inputs", "ask-for-the-right-thing", "offer-choices-and-send",
+        "add-a-stylesheet", "colour-with-contrast", "choose-by-class", "choose-by-id-and-place", "shape-the-text", "give-boxes-room", "set-width-and-centre", "change-how-boxes-sit", "show-hover-and-focus", "put-boxes-in-a-row", "line-items-up", "fit-narrow-screens",
+      ].map((lesson) => ["html-and-css", lesson]),
     ].map(([course, lesson]) => ({
       lessonSlug: `${course}/${lesson}`,
       courseSlug: course,
@@ -186,7 +190,7 @@ test("a learner who has passed everything written is not treated as new", async 
     buffer: Buffer.from(JSON.stringify(file)),
   });
   // WebKit takes several seconds to store this many lessons.
-  await expect(page.getByRole("status")).toContainText("Imported 150 lessons", { timeout: 30_000 });
+  await expect(page.getByRole("status")).toContainText("Imported 174 lessons", { timeout: 30_000 });
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

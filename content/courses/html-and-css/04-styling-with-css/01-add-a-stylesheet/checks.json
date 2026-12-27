@@ -1,0 +1,5 @@
+[
+  {"id": "linked", "type": "source", "construct": "link", "message": "Add a link element in the head.", "hint": "<link rel=\"stylesheet\" href=\"style.css\">"},
+  {"id": "right-file", "type": "dom", "selector": "link", "count": 0, "message": "The link's href must be exactly style.css.", "hint": "Check the spelling of the file name."},
+  {"id": "navy", "type": "dom", "selector": "h1", "style": "color", "value": "rgb(0, 0, 128)", "message": "Make the h1 navy.", "hint": "Write h1 { color: navy; } in style.css."}
+]

@@ -1,0 +1,12 @@
+/* The menu */
+nav ul {
+  list-style-type: none;
+}
+
+nav li {
+  display: inline-block;
+}
+
+nav soon {
+  display: none;
+}

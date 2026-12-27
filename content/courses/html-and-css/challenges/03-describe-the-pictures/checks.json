@@ -1,0 +1,5 @@
+[
+  {"id": "ball", "type": "dom", "selector": "img#ball[alt*=\"ball\" i]", "count": 1, "message": "Describe the ball."},
+  {"id": "bench", "type": "dom", "selector": "img#bench[alt*=\"bench\" i]", "count": 1, "message": "Describe the bench."},
+  {"id": "decoration", "type": "dom", "selector": "img#line[alt=\"\"]", "count": 1, "message": "Give the decoration alt=\"\"."}
+]

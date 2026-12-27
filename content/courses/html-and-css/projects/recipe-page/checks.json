@@ -1,0 +1,21 @@
+[
+  {"id": "linked", "type": "source", "construct": "link", "message": "Link the stylesheet in the head.", "hint": "<link rel=\"stylesheet\" href=\"style.css\">"},
+  {"id": "right-file", "type": "dom", "selector": "link", "count": 0, "message": "The link's href must be exactly style.css."},
+  {"id": "main", "type": "dom", "selector": "main > h1", "count": 1, "message": "Put the whole recipe inside main."},
+  {"id": "picture", "type": "dom", "selector": "img#bowl[alt*=\"soup\" i]", "count": 1, "message": "Describe the picture with an alt that mentions soup."},
+  {"id": "warning", "type": "dom", "selector": "p.note strong", "count": 1, "text": "Careful", "message": "Add the note paragraph with Careful marked as strong."},
+  {"id": "ingredients", "type": "dom", "selector": "ul > li:nth-child(4)", "text": "", "message": "List at least four ingredients in a ul."},
+  {"id": "first-ingredient", "type": "dom", "selector": "ul > li", "text": "Tomatoes", "message": "The first ingredient is Tomatoes."},
+  {"id": "method", "type": "dom", "selector": "ol > li:nth-child(3)", "message": "Write at least three steps in an ol."},
+  {"id": "caption", "type": "dom", "selector": "table > caption", "count": 1, "text": "How long it takes", "message": "Give the table the caption How long it takes."},
+  {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Stage", "message": "Stage and Minutes are th with scope=\"col\"."},
+  {"id": "rows", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Preparing", "message": "Preparing and Cooking are th with scope=\"row\"."},
+  {"id": "minutes", "type": "dom", "selector": "td", "count": 2, "text": "10", "message": "Each stage has its minutes in a td: 10, then 25."},
+  {"id": "font", "type": "dom", "selector": "body", "style": "font-family", "value": "Georgia, serif", "message": "Set the body's font-family to Georgia, serif."},
+  {"id": "lines", "type": "dom", "selector": "body", "style": "line-height", "value": "24px", "message": "Set the body's line-height to 1.5."},
+  {"id": "text", "type": "dom", "selector": "body", "style": "color", "value": "rgb(34, 34, 34)", "message": "Set the body's text colour to #222222."},
+  {"id": "back", "type": "dom", "selector": "body", "style": "background-color", "value": "rgb(255, 255, 240)", "message": "Set the body's background to ivory."},
+  {"id": "title", "type": "dom", "selector": "h1", "style": "color", "value": "rgb(128, 0, 0)", "message": "Make the h1 maroon."},
+  {"id": "note-space", "type": "dom", "selector": ".note", "style": "padding-left", "value": "12px", "message": "Give the note 12px of padding."},
+  {"id": "note-line", "type": "dom", "selector": ".note", "style": "border-top-width", "value": "2px", "message": "Give the note a 2px solid maroon border."}
+]

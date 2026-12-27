@@ -1,0 +1,8 @@
+[
+  {"id": "question", "type": "dom", "selector": "fieldset > legend", "count": 1, "text": "Choose a soup", "message": "Put the radios in a fieldset with the legend Choose a soup."},
+  {"id": "radios", "type": "dom", "selector": "fieldset input[type=\"radio\"][name=\"soup\"][value]", "count": 2, "message": "Add two radio buttons that share name=\"soup\" and have a value."},
+  {"id": "radio-labels", "type": "dom", "selector": "label[for=\"leek\"], label[for=\"squash\"]", "count": 2, "message": "Give each radio button its own label."},
+  {"id": "note", "type": "dom", "selector": "textarea#note[name=\"note\"]", "count": 1, "message": "Add a textarea with id=\"note\" and name=\"note\"."},
+  {"id": "note-label", "type": "dom", "selector": "label[for=\"note\"]", "count": 1, "message": "Label the textarea."},
+  {"id": "send", "type": "dom", "selector": "form button[type=\"submit\"]", "count": 1, "text": "Order lunch", "message": "Add a submit button that says Order lunch."}
+]

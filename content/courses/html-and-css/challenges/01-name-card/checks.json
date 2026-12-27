@@ -1,0 +1,5 @@
+[
+  {"id": "name", "type": "dom", "selector": "h1", "count": 1, "text": "Sam Rivera", "message": "Put Sam Rivera in an h1."},
+  {"id": "job", "type": "dom", "selector": "p strong", "count": 1, "text": "gardener", "message": "Mark the word gardener with strong, inside a paragraph."},
+  {"id": "email", "type": "dom", "selector": "a[href=\"mailto:sam@example.org\"]", "count": 1, "text": "Email Sam", "message": "Link Email Sam to the address with mailto:."}
+]
