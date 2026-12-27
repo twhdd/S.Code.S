@@ -47,6 +47,14 @@ describe("running SQL", () => {
     expect(result.truncated).toBe(true);
   });
 
+  test.each(["count", "read", "show", "call"])("reads a query that names a column %s, as SQLite does", async (name) => {
+    const result = await run(`-- it's mine\nselect count(*) as ${name} from pets where name <> '${name}' order by ${name}`, {
+      inspect: true,
+    });
+    expect(result.status).toBe("ok");
+    expect(result.constructs).toEqual(expect.arrayContaining(["aggr_func", "where", "orderby"]));
+  });
+
   test("lists the clauses the query uses, ignoring text in strings", async () => {
     const result = await run("select 'where' from a left join b on a.id = b.id order by 1", { inspect: true });
     expect(result.constructs).toEqual(expect.arrayContaining(["select", "LEFT JOIN", "orderby"]));

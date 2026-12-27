@@ -5,6 +5,8 @@ import type { Adapter, Job, Outcome, Table } from "../protocol";
 const FILE = "query.sql";
 export const ROW_LIMIT = 1000;
 const CLAUSES = ["where", "groupby", "having", "orderby", "distinct"];
+/** Names SQLite accepts but the parser does not. Comments and quoted text are matched so they stay as they are. */
+const AWKWARD = /(--[^\n]*|\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*")|\b(count|read|show|call)\b(?!\s*\()/gi;
 
 function constructsIn(node: unknown, found: Set<string>): Set<string> {
   if (Array.isArray(node)) node.forEach((child) => constructsIn(child, found));
@@ -23,9 +25,18 @@ function failed(status: "error" | "compile-error", message: string, line = 1): O
   return { status, diagnostics: [{ file: FILE, line, severity: "error", message }] };
 }
 
+function parse(source: string) {
+  const astify = (text: string) => new Parser().astify(text, { database: "sqlite" });
+  try {
+    return astify(source);
+  } catch {
+    return astify(source.replace(AWKWARD, (match, kept: string | undefined) => kept ?? `"${match}"`));
+  }
+}
+
 function inspect(source: string): Outcome {
   try {
-    const tree = new Parser().astify(source, { database: "sqlite" });
+    const tree = parse(source);
     return { status: "ok", diagnostics: [], constructs: [...constructsIn(tree, new Set())] };
   } catch (error) {
     const { message, location } = error as Error & { location?: { start: { line: number } } };

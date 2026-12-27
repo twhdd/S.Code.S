@@ -16,6 +16,8 @@ GROUP BY owners.id;
 Grouping by the id keeps two owners with the same name apart. Each id has one name, so it is safe to select
 the name too.
 
+`COUNT(pets.id)` skips `NULL`, so an owner with no pets gets `0`. `COUNT(*)` would count the empty row as 1.
+
 The empty side also lets you find the rows with no match. This shows the owners who have no pet:
 
 ```sql
@@ -24,8 +26,6 @@ FROM owners
 LEFT JOIN pets ON pets.owner_id = owners.id
 WHERE pets.id IS NULL;
 ```
-
-`COUNT(pets.id)` skips `NULL`, so an owner with no pets gets `0`. `COUNT(*)` would count the empty row as 1.
 
 ## Your task
 
