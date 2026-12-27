@@ -1,6 +1,6 @@
 # Runtime evaluation: Java, C++ and C#
 
-Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below is installed in the project yet.
+Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below was installed in the project then. The C++ compiler has been since ([C++ in the app](#c-in-the-app-2026-12-27)); the C# and Java tools have not.
 
 ## Result
 
