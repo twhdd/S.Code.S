@@ -31,8 +31,10 @@ type Props = {
   checks: Check[];
   next: { href: string; label: string };
   children: ReactNode;
+  /** What a first pass pays, when it is not a lesson. */
+  xp?: number;
   /** A project passes only once its review is finished, and then shows the sample solution. */
-  project?: { xp: number; review: string[]; solution: string };
+  project?: { review: string[]; solution: string };
 };
 
 const FILE = "main.py";
@@ -101,7 +103,7 @@ const SAVE_TEXT = {
   unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
 };
 
-export function Workspace({ course, lesson, starter, checks, next, children, project }: Props) {
+export function Workspace({ course, lesson, starter, checks, next, children, xp, project }: Props) {
   const saved = useSavedCode(course, lesson, FILE, starter[FILE] ?? "");
   const code = saved.code ?? "";
   const [input, setInput] = useState("");
@@ -130,7 +132,7 @@ export function Workspace({ course, lesson, starter, checks, next, children, pro
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
     try {
-      const reward = await progress.recordAttempt(course, lesson, report, project?.xp);
+      const reward = await progress.recordAttempt(course, lesson, report, xp);
       if (report.passed) {
         saved.setPassed(true);
         // Asks the browser not to clear progress when space runs short. Not awaited: it may prompt.
@@ -163,7 +165,8 @@ export function Workspace({ course, lesson, starter, checks, next, children, pro
       : null;
   const done = saved.passed || (outcome.kind === "check" && outcome.finished);
   // `done` also covers a finish that could not be saved, which must not be called complete.
-  const passedTitle = !project ? "Lesson passed" : saved.passed ? "Project complete" : "All checks passed";
+  const plainTitle = lesson.startsWith("challenges/") ? "Challenge passed" : "Lesson passed";
+  const passedTitle = !project ? plainTitle : saved.passed ? "Project complete" : "All checks passed";
   const resetCode = () => {
     if (window.confirm("Replace your code with the starter code?")) saved.reset();
   };

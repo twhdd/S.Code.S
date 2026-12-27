@@ -1,6 +1,6 @@
 /** The learning paths, where to carry on, and what the start quiz suggests. Pure, so safe anywhere. */
 import { COURSES } from "../catalog/courses";
-import { isProject } from "../../storage/rules";
+import { isLesson } from "../../storage/rules";
 import type { LessonRecord } from "../../storage/schema";
 
 export type Path = { slug: string; title: string; summary: string; courses: string[] };
@@ -52,7 +52,7 @@ const passedLessons = (lessons: LessonRecord[]) =>
 
 export function pathProgress(path: Path, lessons: LessonRecord[]) {
   const passed = lessons.filter(
-    (lesson) => lesson.status === "completed" && path.courses.includes(lesson.courseSlug) && !isProject(lesson.lessonSlug),
+    (lesson) => lesson.status === "completed" && path.courses.includes(lesson.courseSlug) && isLesson(lesson.lessonSlug),
   );
   const planned = COURSES.filter((course) => path.courses.includes(course.slug));
   return { passed: passed.length, planned: planned.reduce((total, course) => total + course.plannedLessons, 0) };

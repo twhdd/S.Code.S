@@ -1,0 +1,5 @@
+[
+  { "id": "basic", "type": "call", "function": "receipt_line", "args": ["tea", 3], "expected": "tea: 3", "message": "receipt_line(\"tea\", 3) should return \"tea: 3\".", "hint": "Build one f-string from item, a colon and a space, then price." },
+  { "id": "zero", "type": "call", "function": "receipt_line", "args": ["water", 0], "expected": "water: 0", "message": "A price of 0 still appears: receipt_line(\"water\", 0) should return \"water: 0\".", "hint": "Do not test the price before you use it. Zero is a value like any other." },
+  { "id": "two-words", "type": "call", "function": "receipt_line", "args": ["green tea", 12], "expected": "green tea: 12", "message": "An item name with a space should stay whole.", "hint": "Put the item variable into the text as it is." }
+]

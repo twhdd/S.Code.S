@@ -1,0 +1,7 @@
+[
+  { "id": "zero-goal", "type": "call", "function": "steps_to_reach", "args": [0], "expected": 0, "message": "steps_to_reach(0) should return 0, because the total starts at 0 and is not below 0.", "hint": "Check the while question before you add anything." },
+  { "id": "exact-three", "type": "call", "function": "steps_to_reach", "args": [3], "expected": 1, "message": "steps_to_reach(3) should return 1. One step of 3 reaches the goal.", "hint": "The loop must run while total is below goal. A total of 3 is not below 3, so it stops after one step." },
+  { "id": "just-over", "type": "call", "function": "steps_to_reach", "args": [4], "expected": 2, "message": "steps_to_reach(4) should return 2. The total goes 3, then 6.", "hint": "3 is still below 4, so the loop must go round again." },
+  { "id": "exact-nine", "type": "call", "function": "steps_to_reach", "args": [9], "expected": 3, "message": "steps_to_reach(9) should return 3. The total goes 3, 6, 9.", "hint": "Count each time round the loop, including the last one." },
+  { "id": "ten", "type": "call", "function": "steps_to_reach", "args": [10], "expected": 4, "message": "steps_to_reach(10) should return 4. The total goes 3, 6, 9, 12.", "hint": "Keep going until the total is 10 or more." }
+]

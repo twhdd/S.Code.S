@@ -5,8 +5,15 @@ import type { Attempt, LessonRecord } from "./schema";
 export const LESSON_XP = 10;
 export const PROJECT_XP = { checkpoint: 40, final: 80 } as const;
 
-/** A project is recorded as "<course>/projects/<name>". A lesson name cannot hold a "/". */
-export const isProject = (lessonSlug: string) => lessonSlug.split("/")[1] === "projects";
+export const CHALLENGE_XP = 15;
+
+/**
+ * A lesson is recorded as "<course>/<name>", a project or challenge as "<course>/<folder>/<name>".
+ * A name cannot hold a "/".
+ */
+export const kindOf = (lessonSlug: string) =>
+  ({ projects: "project", challenges: "challenge" })[lessonSlug.split("/")[1]] ?? "lesson";
+export const isLesson = (lessonSlug: string) => kindOf(lessonSlug) === "lesson";
 
 /** Level n begins at 25 * n * (n - 1) XP. */
 export const levelStart = (level: number) => 25 * level * (level - 1);
@@ -59,9 +66,9 @@ export function weekOf(date: string) {
 
 export type Progress = { lessons: LessonRecord[]; attempts: Attempt[]; dates: string[] };
 
-/** Lessons only: a project counts toward a day and a streak, not toward these. */
+/** Lessons only: projects and challenges count toward a day and a streak, not toward these. */
 const completed = (progress: Progress) =>
-  progress.lessons.filter((lesson) => lesson.status === "completed" && !isProject(lesson.lessonSlug));
+  progress.lessons.filter((lesson) => lesson.status === "completed" && isLesson(lesson.lessonSlug));
 
 export const ACHIEVEMENTS: { slug: string; title: string; criteria: string; met: (progress: Progress) => boolean }[] = [
   {

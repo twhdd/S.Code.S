@@ -122,6 +122,13 @@ describe("projects", () => {
     expect((await store.getState()).rewards[0].key).toBe(`project:${COURSE}/${PROJECT}`);
   });
 
+  test("a challenge is paid under its own key, and is not a lesson either", async () => {
+    const { store } = fresh();
+    const result = await store.recordAttempt(COURSE, "challenges/reverse", PASS, 15);
+    expect(result).toEqual({ gained: 15, unlocked: [] });
+    expect((await store.getState()).rewards[0].key).toBe(`challenge:${COURSE}/challenges/reverse`);
+  });
+
   test("is not a lesson for achievements or the import message", async () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).unlocked).toEqual([]);

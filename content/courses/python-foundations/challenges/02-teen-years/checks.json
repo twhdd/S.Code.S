@@ -1,0 +1,6 @@
+[
+  { "id": "twelve", "type": "call", "function": "is_teen", "args": [12], "expected": false, "message": "is_teen(12) should return False. Twelve is not a teen age.", "hint": "The lowest teen age is 13, so check age is at least 13." },
+  { "id": "thirteen", "type": "call", "function": "is_teen", "args": [13], "expected": true, "message": "is_teen(13) should return True. The first teen age is 13.", "hint": "Use >= for the lowest value, so 13 itself is included." },
+  { "id": "nineteen", "type": "call", "function": "is_teen", "args": [19], "expected": true, "message": "is_teen(19) should return True. The last teen age is 19.", "hint": "Use <= for the highest value, so 19 itself is included." },
+  { "id": "twenty", "type": "call", "function": "is_teen", "args": [20], "expected": false, "message": "is_teen(20) should return False. Twenty is not a teen age.", "hint": "Both questions must be True, so a value above 19 must fail." }
+]

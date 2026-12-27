@@ -2,7 +2,7 @@
 import { openDB, type DBSchema, type IDBPTransaction } from "idb";
 import type { CheckReport } from "../runner/checks";
 import type { Files } from "../runner/protocol";
-import { ACHIEVEMENTS, isProject, LESSON_XP, levelFor, localDate, streak } from "./rules";
+import { ACHIEVEMENTS, isLesson, kindOf, LESSON_XP, levelFor, localDate, streak } from "./rules";
 import {
   APP_ID,
   exportFile,
@@ -264,7 +264,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         let gained = 0;
         if (report.passed) {
           const today = localDate(time);
-          const key = `${isProject(lessonSlug) ? "project" : "lesson"}:${lessonSlug}`;
+          const key = `${kindOf(lessonSlug)}:${lessonSlug}`;
           if (!(await tx.objectStore("rewards").get(key))) {
             gained = xp;
             await tx.objectStore("rewards").add({ key, amount: gained, createdAt: stamp, localDate: today });
@@ -336,7 +336,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         await (mode === "merge" ? merge(tx, data, now().toISOString()) : replace(tx, data));
         await unlock(tx, now().toISOString());
       });
-      return { lessons: data.lessonProgress.filter((row) => !isProject(row.lessonSlug)).length };
+      return { lessons: data.lessonProgress.filter((row) => isLesson(row.lessonSlug)).length };
     },
   };
 }

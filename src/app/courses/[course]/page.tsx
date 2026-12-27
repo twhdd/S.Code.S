@@ -38,6 +38,7 @@ export default async function CoursePage({ params }: Props) {
           lessons: chapter.lessons.map(({ slug, title, minutes }) => ({ slug, title, minutes })),
         }))}
         projects={course.projects.map(({ slug, title, minutes }) => ({ slug, title, minutes }))}
+        challenges={course.challenges.map(({ slug, title, minutes }) => ({ slug, title, minutes }))}
       />
     </>
   );

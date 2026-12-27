@@ -1,0 +1,5 @@
+[
+  "Each function does one job, and the stock dictionary is the only thing they share.",
+  "remove_stock never leaves a count below zero, even when I ask for more than is there.",
+  "I tried it on a stock list of my own."
+]

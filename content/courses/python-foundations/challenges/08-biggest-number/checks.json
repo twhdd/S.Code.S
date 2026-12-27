@@ -1,0 +1,6 @@
+[
+  { "id": "three-values", "type": "call", "function": "biggest", "args": [[3, 9, 4]], "expected": 9, "message": "biggest([3, 9, 4]) should return 9.", "hint": "Compare every value with the best one so far, not only the last value." },
+  { "id": "one-value", "type": "call", "function": "biggest", "args": [[5]], "expected": 5, "message": "A list with one value has that value as its biggest.", "hint": "Start with the first value, so a one-value list needs no special case." },
+  { "id": "all-negative", "type": "call", "function": "biggest", "args": [[-2, -8, -5]], "expected": -2, "message": "biggest([-2, -8, -5]) should return -2. Every value is below 0.", "hint": "Do not start the best value at 0. Start it at the first value in the list." },
+  { "id": "ties", "type": "call", "function": "biggest", "args": [[7, 2, 7]], "expected": 7, "message": "biggest([7, 2, 7]) should return 7.", "hint": "A value equal to the best one does not change anything, so the result is still correct." }
+]

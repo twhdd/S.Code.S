@@ -14,6 +14,27 @@ async function submit(page: Page) {
   await page.getByRole("button", { name: "Submit" }).click();
 }
 
+test("a challenge pays its own XP and is not counted as a lesson", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto(`${COURSE}challenges/receipt-line/`);
+  await write(page, 'def receipt_line(item, price): return f"{item}: {price}"');
+  await submit(page);
+  const output = page.getByRole("region", { name: "Output" });
+  await expect(output).toContainText("Challenge passed", { timeout: 60_000 });
+  await expect(output).toContainText("+15 XP");
+  await expect(page.getByRole("link", { name: "Next challenge" })).toBeVisible();
+
+  await page.goto(COURSE);
+  await expect(page.getByRole("link", { name: /Build a receipt line/ })).toContainText("Passed");
+  await expect(page.getByText("0 of 30 passed")).toBeVisible();
+});
+
+test("the checkpoint project is listed before the final one", async ({ page }) => {
+  await page.goto(COURSE);
+  const names = page.getByRole("link", { name: /Quiz scorer|Inventory tool/ });
+  await expect(names).toHaveText([/Quiz scorer/, /Inventory tool/]);
+});
+
 test("a project is checked, reviewed, finished once and compared", async ({ page }) => {
   test.setTimeout(120_000);
   const output = page.getByRole("region", { name: "Output" });

@@ -28,12 +28,14 @@ export type Course = {
   language: Language;
   chapters: Chapter[];
   projects: Project[];
+  challenges: Lesson[];
   /** Markdown, when the course has one. */
   cheatsheet?: string;
 };
 
-/** The one folder of a course that is not a chapter. */
+/** The folders of a course that are not chapters. */
 const PROJECTS = "projects";
+const CHALLENGES = "challenges";
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lower-case words joined by hyphens");
 
@@ -153,7 +155,7 @@ export async function loadCourse(directory: string): Promise<Course> {
   const course = await json(path.join(directory, "course.json"), courseFile);
   const chapters = await Promise.all(
     (await folders(directory))
-      .filter((name) => name !== PROJECTS)
+      .filter((name) => name !== PROJECTS && name !== CHALLENGES)
       .map(async (name) => {
         const chapter = path.join(directory, name);
         const { title } = await json(path.join(chapter, "chapter.json"), chapterFile);
@@ -172,9 +174,16 @@ export async function loadCourse(directory: string): Promise<Course> {
       };
     }),
   );
+  // "checkpoint" sorts before "final", which is the order they are met in.
+  projects.sort((a, b) => a.kind.localeCompare(b.kind));
   const cheatsheet = await read(path.join(directory, "cheatsheet.md")).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT") throw error;
     return undefined;
   });
-  return { ...course, chapters, projects, cheatsheet };
+  const challenges = await Promise.all(
+    (await folders(path.join(directory, CHALLENGES))).map((name) =>
+      loadLesson(path.join(directory, CHALLENGES, name), heading),
+    ),
+  );
+  return { ...course, chapters, projects, challenges, cheatsheet };
 }

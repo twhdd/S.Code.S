@@ -4,9 +4,14 @@ import Link from "next/link";
 import { passedIn, useProgress } from "./useProgress";
 
 type Lesson = { slug: string; title: string; minutes: number };
-type Props = { course: string; chapters: { title: string; lessons: Lesson[] }[]; projects: Lesson[] };
+type Props = {
+  course: string;
+  chapters: { title: string; lessons: Lesson[] }[];
+  projects: Lesson[];
+  challenges: Lesson[];
+};
 
-export function LessonList({ course, chapters, projects }: Props) {
+export function LessonList({ course, chapters, projects, challenges }: Props) {
   const { state } = useProgress();
   const passed = passedIn(state, course);
   const total = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);
@@ -50,6 +55,7 @@ export function LessonList({ course, chapters, projects }: Props) {
       </p>
       {chapters.map((chapter) => section(chapter.title, chapter.lessons, ""))}
       {projects.length > 0 && section("Projects", projects, "projects/")}
+      {challenges.length > 0 && section("Challenges", challenges, "challenges/")}
     </>
   );
 }

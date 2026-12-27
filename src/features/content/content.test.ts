@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -65,6 +65,16 @@ describe("projects", () => {
     expect(await problems()).toEqual(['shout: the solution fails "out".']);
   });
 
+  test("the checkpoint comes before the final one, whatever their names", async () => {
+    await putProject("final");
+    await put("projects/shout/lesson.md", "---\nslug: alpha\ntitle: A\nminutes: 9\nkind: final\n---\nA.\n");
+    for (const name of ["lesson.md", "review.json", "checks.json", "starter/main.py", "solution/main.py"]) {
+      const from = await readFile(path.join(course, "projects/shout", name), "utf8");
+      await put(`projects/zulu/${name}`, from.replace("alpha", "zulu").replace("kind: final", "kind: checkpoint"));
+    }
+    expect((await loadCourse(course)).projects.map((project) => project.slug)).toEqual(["zulu", "alpha"]);
+  });
+
   test("a course without any has none", async () => {
     expect((await loadCourse(course)).projects).toEqual([]);
   });
@@ -76,6 +86,21 @@ describe("projects", () => {
     await putProject(kind, review);
     await expect(loadCourse(course)).rejects.toThrow(expected);
   });
+});
+
+test("challenges are read apart from the chapters, and validated like lessons", async () => {
+  expect((await loadCourse(course)).challenges).toEqual([]);
+  const at = "challenges/shout";
+  await put(`${at}/lesson.md`, "---\nslug: shout\ntitle: Shout\nminutes: 10\n---\nShout.\n");
+  await put(`${at}/checks.json`, files[`${LESSON}/checks.json`]);
+  await put(`${at}/starter/main.py`, "nothing");
+  await put(`${at}/solution/main.py`, "no");
+  await put(`${at}/wrong/out--quiet/main.py`, "shh");
+
+  const loaded = await loadCourse(course);
+  expect(loaded.chapters).toHaveLength(1);
+  expect(loaded.challenges.map((challenge) => challenge.slug)).toEqual(["shout"]);
+  expect(await problems()).toEqual(['shout: the solution fails "out".']);
 });
 
 test("a course may have a cheat sheet", async () => {

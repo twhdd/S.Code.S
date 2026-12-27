@@ -40,7 +40,8 @@ export default async function ProjectPage(props: Props) {
       starter={project.starter}
       checks={project.checks}
       next={{ href: `/courses/${courseSlug}/`, label: "Back to the course" }}
-      project={{ xp: PROJECT_XP[project.kind], review: project.review, solution: project.solution["main.py"] }}
+      xp={PROJECT_XP[project.kind]}
+      project={{ review: project.review, solution: project.solution["main.py"] }}
     >
       <p className="text-sm">
         <Link href={`/courses/${courseSlug}/`} className="inline-flex min-h-11 items-center text-accent underline">

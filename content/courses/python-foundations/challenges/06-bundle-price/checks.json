@@ -1,0 +1,6 @@
+[
+  { "id": "default-each", "type": "call", "function": "bundle_price", "args": [2], "expected": 6, "message": "bundle_price(2) should return 6, because each defaults to 3.", "hint": "Give each the default value 3 in the def line." },
+  { "id": "custom-each", "type": "call", "function": "bundle_price", "args": [2, 5], "expected": 10, "message": "bundle_price(2, 5) should return 10. A value you pass must replace the default.", "hint": "Multiply by the parameter, not by the number 3." },
+  { "id": "none", "type": "call", "function": "bundle_price", "args": [0], "expected": 0, "message": "bundle_price(0) should return 0.", "hint": "Zero items cost nothing, whatever each is." },
+  { "id": "single", "type": "call", "function": "bundle_price", "args": [1], "expected": 3, "message": "bundle_price(1) should return 3.", "hint": "One item at the default price is 3." }
+]

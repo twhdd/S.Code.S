@@ -2,7 +2,7 @@
 
 import { COURSES } from "../catalog/courses";
 import { progress } from "../../storage/app";
-import { ACHIEVEMENTS, LESSON_XP, levelFor, levelStart, localDate, PROJECT_XP, streak, weekOf } from "../../storage/rules";
+import { ACHIEVEMENTS, CHALLENGE_XP, LESSON_XP, levelFor, levelStart, localDate, PROJECT_XP, streak, weekOf } from "../../storage/rules";
 import { DataSettings } from "./DataSettings";
 import { useProgress } from "./useProgress";
 
@@ -115,6 +115,7 @@ export function ProgressView() {
         </h2>
         <ul className="mt-3 list-disc space-y-1 pl-6">
           <li>Passing a lesson for the first time earns {LESSON_XP} XP. Passing it again earns none.</li>
+          <li>Passing a challenge for the first time earns {CHALLENGE_XP} XP. It is not counted as a lesson.</li>
           <li>
             Finishing a project earns {PROJECT_XP.checkpoint} XP, or {PROJECT_XP.final} for a final project. It is not
             counted as a lesson.

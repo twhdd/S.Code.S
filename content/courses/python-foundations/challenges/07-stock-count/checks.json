@@ -1,0 +1,6 @@
+[
+  { "id": "listed", "type": "call", "function": "stock_count", "args": [{"apple": 4, "pear": 0}, "apple"], "expected": 4, "message": "stock_count({\"apple\": 4, \"pear\": 0}, \"apple\") should return 4.", "hint": "Return the count stored under the item name." },
+  { "id": "zero", "type": "call", "function": "stock_count", "args": [{"apple": 4, "pear": 0}, "pear"], "expected": 0, "message": "An item listed with 0 left should return 0.", "hint": "A count of 0 is still a count that is in the dictionary." },
+  { "id": "missing", "type": "call", "function": "stock_count", "args": [{"apple": 4}, "fig"], "expected": 0, "message": "stock_count({\"apple\": 4}, \"fig\") should return 0, because fig is not listed.", "hint": "Check with in before you read the key." },
+  { "id": "empty", "type": "call", "function": "stock_count", "args": [{}, "fig"], "expected": 0, "message": "An empty dictionary has no items, so the count is 0.", "hint": "The same check must work when the dictionary has no keys at all." }
+]

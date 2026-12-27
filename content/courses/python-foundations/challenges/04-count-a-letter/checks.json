@@ -1,0 +1,6 @@
+[
+  { "id": "three", "type": "call", "function": "count_letter", "args": ["banana", "a"], "expected": 3, "message": "count_letter(\"banana\", \"a\") should return 3.", "hint": "Add 1 each time a letter equals the one you are looking for." },
+  { "id": "empty", "type": "call", "function": "count_letter", "args": ["", "a"], "expected": 0, "message": "An empty word has no letters, so count_letter(\"\", \"a\") should return 0.", "hint": "Start the count at 0. It should only go up when a letter matches." },
+  { "id": "capital", "type": "call", "function": "count_letter", "args": ["Anna", "a"], "expected": 1, "message": "\"A\" is not \"a\", so count_letter(\"Anna\", \"a\") should return 1.", "hint": "Compare the two letters with == and do not change their case." },
+  { "id": "missing", "type": "call", "function": "count_letter", "args": ["banana", "z"], "expected": 0, "message": "A letter that is not in the word should give 0.", "hint": "Return the count after the loop, not inside it." }
+]
