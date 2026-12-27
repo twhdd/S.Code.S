@@ -35,3 +35,10 @@ Every lesson requires its loop with a source check.
 Choices not yet confirmed by the owner. Six lessons in `03-functions/`, in the order of the Python
 functions chapter. The JavaScript adapter now reports `Call:name`, as the Python one does, so a
 lesson can require a call. Lessons 1 and 2 require the `function` keyword; later ones accept arrows.
+
+## Chapters 2 and 5: decisions and collections
+
+Choices not yet confirmed by the owner. The remaining 8 of the 26 planned lessons: 3 in
+`02-decisions/` and 5 in `05-collections/`. Loops and functions moved to `03-` and `04-`, so the
+folder paths in the sections above are the old ones. Progress is saved by lesson slug, so the move
+keeps it. Still to write: two projects, eight challenges, a cheat sheet.

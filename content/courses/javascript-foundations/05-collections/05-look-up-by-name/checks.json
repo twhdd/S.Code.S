@@ -1,0 +1,37 @@
+[
+  {
+    "id": "known",
+    "type": "call",
+    "function": "restock",
+    "args": [
+      {
+        "apple": 2
+      },
+      "apple",
+      3
+    ],
+    "expected": {
+      "apple": 5
+    },
+    "message": "Restocking 2 apples with 3 should return { apple: 5 }.",
+    "hint": "Add amount to stock[item], then return stock."
+  },
+  {
+    "id": "new-item",
+    "type": "call",
+    "function": "restock",
+    "args": [
+      {
+        "apple": 2
+      },
+      "fig",
+      4
+    ],
+    "expected": {
+      "apple": 2,
+      "fig": 4
+    },
+    "message": "A new item starts at amount.",
+    "hint": "Use if (item in stock) to tell the two cases apart."
+  }
+]

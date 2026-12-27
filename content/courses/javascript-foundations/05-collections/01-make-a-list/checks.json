@@ -1,0 +1,55 @@
+[
+  {
+    "id": "letters",
+    "type": "call",
+    "function": "ends",
+    "args": [
+      [
+        "a",
+        "b",
+        "c"
+      ]
+    ],
+    "expected": [
+      "a",
+      "c"
+    ],
+    "message": "ends([\"a\", \"b\", \"c\"]) should return [\"a\", \"c\"].",
+    "hint": "Return [first, last] in square brackets."
+  },
+  {
+    "id": "longer",
+    "type": "call",
+    "function": "ends",
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "expected": [
+      1,
+      4
+    ],
+    "message": "ends([1, 2, 3, 4]) should return [1, 4].",
+    "hint": "The last value is items[items.length - 1]."
+  },
+  {
+    "id": "single",
+    "type": "call",
+    "function": "ends",
+    "args": [
+      [
+        7
+      ]
+    ],
+    "expected": [
+      7,
+      7
+    ],
+    "message": "ends([7]) should return [7, 7].",
+    "hint": "With one value, it is both first and last."
+  }
+]

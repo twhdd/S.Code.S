@@ -1,0 +1,49 @@
+[
+  {
+    "id": "mixed",
+    "type": "call",
+    "function": "passing",
+    "args": [
+      [
+        80,
+        20,
+        65
+      ]
+    ],
+    "expected": [
+      80,
+      65
+    ],
+    "message": "passing([80, 20, 65]) should return [80, 65].",
+    "hint": "Push a score only when it passes."
+  },
+  {
+    "id": "edge",
+    "type": "call",
+    "function": "passing",
+    "args": [
+      [
+        50,
+        49
+      ]
+    ],
+    "expected": [
+      50
+    ],
+    "message": "passing([50, 49]) should return [50].",
+    "hint": "Use >= so 50 passes."
+  },
+  {
+    "id": "none",
+    "type": "call",
+    "function": "passing",
+    "args": [
+      [
+        10
+      ]
+    ],
+    "expected": [],
+    "message": "passing([10]) should return [].",
+    "hint": "Return the new array even when it is empty."
+  }
+]

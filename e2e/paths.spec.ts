@@ -123,7 +123,9 @@ test("a learner who has passed everything written is not treated as new", async 
       ...["log-a-message", "name-a-value", "do-arithmetic", "join-text", "read-input", "decide-with-if",
         "repeat-with-for", "count-in-a-loop", "keep-a-total", "loop-over-text", "repeat-while", "stop-with-break",
         "define-a-function", "pass-in-values", "return-a-value", "several-parameters", "decide-inside-a-function",
-        "count-the-vowels"].map(
+        "count-the-vowels",
+        "compare-values", "choose-with-else-if", "combine-conditions", "make-a-list", "grow-a-list",
+        "loop-over-a-list", "pick-from-a-list", "look-up-by-name"].map(
         (lesson) => ["javascript-foundations", lesson],
       ),
     ].map(([course, lesson]) => ({
@@ -146,7 +148,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 48 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 56 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

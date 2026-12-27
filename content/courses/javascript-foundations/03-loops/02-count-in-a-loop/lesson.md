@@ -14,7 +14,7 @@ for (let floor = 4; floor <= 6; floor += 1) {
 This prints `Floor 4`, `Floor 5` and `Floor 6`. `<=` means "is less than or equal to", so the last
 number is included.
 
-`input()` always gives back text. `Number()` turns text such as `"6"` into the number `6`:
+As before, `Number()` turns the text from `input()` into a number:
 
 ```javascript
 const top = Number(input());

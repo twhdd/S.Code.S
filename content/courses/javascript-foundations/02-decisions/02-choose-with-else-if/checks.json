@@ -1,0 +1,50 @@
+[
+  {
+    "id": "hot",
+    "type": "output",
+    "stdin": "31",
+    "expected": "Hot",
+    "message": "31 is Hot.",
+    "hint": "Ask about 25 or more first."
+  },
+  {
+    "id": "mild",
+    "type": "output",
+    "stdin": "18",
+    "expected": "Mild",
+    "message": "18 is Mild.",
+    "hint": "Use else if for 10 or more."
+  },
+  {
+    "id": "cold",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Cold",
+    "message": "3 is Cold.",
+    "hint": "The last else catches the rest."
+  },
+  {
+    "id": "hot-edge",
+    "type": "output",
+    "stdin": "25",
+    "expected": "Hot",
+    "message": "25 counts as Hot.",
+    "hint": "Use >= so 25 is included."
+  },
+  {
+    "id": "mild-edge",
+    "type": "output",
+    "stdin": "10",
+    "expected": "Mild",
+    "message": "10 counts as Mild.",
+    "hint": "Use >= so 10 is included."
+  },
+  {
+    "id": "between",
+    "type": "output",
+    "stdin": "24.5",
+    "expected": "Mild",
+    "message": "24.5 is below 25, so it is Mild.",
+    "hint": "Compare with 25 and 10 using >=."
+  }
+]

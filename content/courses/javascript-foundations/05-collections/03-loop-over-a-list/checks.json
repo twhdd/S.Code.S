@@ -1,0 +1,57 @@
+[
+  {
+    "id": "three",
+    "type": "call",
+    "function": "average",
+    "args": [
+      [
+        2,
+        4,
+        6
+      ]
+    ],
+    "expected": 4,
+    "message": "average([2, 4, 6]) should return 4.",
+    "hint": "Add the scores up, then divide by scores.length."
+  },
+  {
+    "id": "half",
+    "type": "call",
+    "function": "average",
+    "args": [
+      [
+        1,
+        2
+      ]
+    ],
+    "expected": 1.5,
+    "message": "average([1, 2]) should return 1.5.",
+    "hint": "Keep the decimal part."
+  },
+  {
+    "id": "empty",
+    "type": "call",
+    "function": "average",
+    "args": [
+      []
+    ],
+    "expected": 0,
+    "message": "average([]) should return 0.",
+    "hint": "Check for scores.length === 0 first."
+  },
+  {
+    "id": "uneven",
+    "type": "call",
+    "function": "average",
+    "args": [
+      [
+        1,
+        1,
+        10
+      ]
+    ],
+    "expected": 4,
+    "message": "average([1, 1, 10]) should return 4.",
+    "hint": "Add up every score, not only the first and last."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "teen",
+    "type": "output",
+    "stdin": "14",
+    "expected": "true",
+    "message": "With 14, print true.",
+    "hint": "Compare the age with 13 and print the answer."
+  },
+  {
+    "id": "young",
+    "type": "output",
+    "stdin": "9",
+    "expected": "false",
+    "message": "With 9, print false.",
+    "hint": "The answer should change with the age."
+  },
+  {
+    "id": "edge",
+    "type": "output",
+    "stdin": "13",
+    "expected": "true",
+    "message": "13 is at least 13.",
+    "hint": "Use >=, which includes 13 itself."
+  }
+]

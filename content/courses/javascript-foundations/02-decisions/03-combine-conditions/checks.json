@@ -1,0 +1,42 @@
+[
+  {
+    "id": "child",
+    "type": "output",
+    "stdin": "10",
+    "expected": "Half price",
+    "message": "A 10 year old pays half price.",
+    "hint": "Ask whether the age is under 16."
+  },
+  {
+    "id": "older",
+    "type": "output",
+    "stdin": "70",
+    "expected": "Half price",
+    "message": "A 70 year old pays half price.",
+    "hint": "Join a second question with ||."
+  },
+  {
+    "id": "adult",
+    "type": "output",
+    "stdin": "30",
+    "expected": "Full price",
+    "message": "A 30 year old pays full price.",
+    "hint": "Join two whole questions with ||, such as age < 16 || age >= 65."
+  },
+  {
+    "id": "sixteen",
+    "type": "output",
+    "stdin": "16",
+    "expected": "Full price",
+    "message": "16 is not under 16.",
+    "hint": "Use < for under 16."
+  },
+  {
+    "id": "sixty-five",
+    "type": "output",
+    "stdin": "65",
+    "expected": "Half price",
+    "message": "65 counts as 65 or over.",
+    "hint": "Use >= so 65 is included."
+  }
+]

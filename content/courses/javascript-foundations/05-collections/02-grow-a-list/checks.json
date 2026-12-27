@@ -1,0 +1,33 @@
+[
+  {
+    "id": "bread",
+    "type": "call",
+    "function": "addItem",
+    "args": [
+      [
+        "milk"
+      ],
+      "bread"
+    ],
+    "expected": [
+      "milk",
+      "bread"
+    ],
+    "message": "addItem([\"milk\"], \"bread\") should return [\"milk\", \"bread\"].",
+    "hint": "Push the item, then return basket on the next line."
+  },
+  {
+    "id": "empty",
+    "type": "call",
+    "function": "addItem",
+    "args": [
+      [],
+      "tea"
+    ],
+    "expected": [
+      "tea"
+    ],
+    "message": "addItem([], \"tea\") should return [\"tea\"].",
+    "hint": "It should work for an empty basket too."
+  }
+]

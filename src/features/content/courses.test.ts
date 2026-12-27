@@ -30,5 +30,5 @@ describe("shipped courses", () => {
     const course = await loadCourse(path.join(ROOT, name));
     expect(course.chapters.flatMap((chapter) => chapter.lessons).length).toBeGreaterThan(0);
     expect(await validateCourse(course, run)).toEqual([]);
-  });
+  }, 60_000);
 });
