@@ -37,7 +37,9 @@ least one question. Write three functions:
 - `count_correct(answers, key)` returns how many answers match the key at the same position. Answers
   match only when the text is exactly the same, so `"Paris"` does not match `"paris"`.
 - `percent(correct, total)` returns the whole percentage, rounded down with `int()`. `percent(2, 3)`
-  returns `66`.
+  returns `66`,
+  and `percent(29, 100)` returns `29`. Multiply by 100 before you divide: `29 / 100 * 100` gives a
+  number just under 29, which `int()` would cut to 28.
 - `result_line(answers, key)` returns the correct count, a slash, the total, and then `Passed` when
   the percentage is 50 or more, or `Failed` when it is lower. `result_line(["a", "b", "c", "d"],
   ["a", "b", "c", "x"])` returns `"3/4 Passed"`. Build it from the other two functions.
