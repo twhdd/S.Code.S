@@ -94,6 +94,13 @@ describe("checking a learner's program", () => {
     const checks: Check[] = [{ id: "a", type: "query", rows: [], ordered: true, ...base }];
     await expect(runChecks(run, { language: "python", files: {}, checks })).rejects.toThrow("query");
   });
+
+  // C++ has no way to call one function by name, so only what a program prints can be checked.
+  test("refuses a function call check for C++", async () => {
+    await expect(passes({ type: "call", function: "f", args: [], expected: 1 }, {}, "cpp")).rejects.toThrow(
+      'cpp does not support the "call" check.',
+    );
+  });
 });
 
 describe("a program that runs too long", () => {

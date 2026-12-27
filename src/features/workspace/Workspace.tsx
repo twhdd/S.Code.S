@@ -94,6 +94,12 @@ function Output({ outcome, passedTitle, busyText }: { outcome: Outcome; passedTi
   );
 }
 
+/** What the result panel says while a language that is slow to start is working. */
+const BUSY_TEXT: Partial<Record<Language, string>> = {
+  python: "Working. Python takes a moment to start the first time.",
+  cpp: "Compiling. C++ takes a moment to start the first time.",
+};
+
 const SAVE_TEXT = {
   untouched: "",
   saving: "Saving…",
@@ -246,7 +252,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
               <Output
                 outcome={outcome}
                 passedTitle={passedTitle}
-                busyText={language === "python" ? "Working. Python takes a moment to start the first time." : "Working."}
+                busyText={BUSY_TEXT[language] ?? "Working."}
               />
               {toReview &&
                 (toReview.code === code ? (

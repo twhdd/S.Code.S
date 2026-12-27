@@ -36,7 +36,7 @@ const SUPPORTED: Record<Language, CheckType[]> = {
   sql: ["query", "source"],
   web: ["dom", "source"],
   java: ["output", "call"],
-  cpp: ["output", "call"],
+  cpp: ["output"],
   csharp: ["output", "call"],
 };
 
