@@ -21,7 +21,6 @@ const HARNESS = `(() => {
     if (href.startsWith("javascript:")) return;
     event.preventDefault();
     if (href.startsWith("#")) (document.getElementById(href.slice(1)) ?? document.documentElement).scrollIntoView();
-    else up({ type: "out", stream: "stderr", text: "Links to other pages do not open in this preview.\\n" });
   });
   let started = 0;
   window.__guard = () => {
