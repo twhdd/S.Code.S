@@ -1,0 +1,50 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "2 3\n..#\n#..\nRRDR",
+    "expected": "Position: 1 2\nBumps: 1\nEscaped",
+    "message": "The example maze gives a different result.",
+    "hint": "A wall counts as a bump and the walker stays."
+  },
+  {
+    "id": "down",
+    "type": "output",
+    "stdin": "3 4\n..#.\n.##.\n....\nDDRRR",
+    "expected": "Position: 2 3\nBumps: 0\nEscaped",
+    "message": "Down then right leads out of this maze.",
+    "hint": "Rows count down the maze and columns across it."
+  },
+  {
+    "id": "outside",
+    "type": "output",
+    "stdin": "3 4\n..#.\n.##.\n....\nULD",
+    "expected": "Position: 1 0\nBumps: 2\nStill inside",
+    "message": "Moves off the maze are bumps.",
+    "hint": "Check the row and column before reading the grid."
+  },
+  {
+    "id": "after",
+    "type": "output",
+    "stdin": "3 4\n..#.\n.##.\n....\nDDRRRUL",
+    "expected": "Position: 2 3\nBumps: 0\nEscaped",
+    "message": "Moves after the exit are ignored.",
+    "hint": "Leave the loop once the walker is on the exit."
+  },
+  {
+    "id": "inside",
+    "type": "output",
+    "stdin": "3 4\n..#.\n.##.\n....\nRD",
+    "expected": "Position: 0 1\nBumps: 1\nStill inside",
+    "message": "This walk ends inside the maze.",
+    "hint": "Print Still inside when the walker is not on the exit."
+  },
+  {
+    "id": "tiny",
+    "type": "output",
+    "stdin": "1 1\n.\nR",
+    "expected": "Position: 0 0\nBumps: 0\nEscaped",
+    "message": "A walker that starts on the exit has already escaped.",
+    "hint": "Check for the exit before each move."
+  }
+]

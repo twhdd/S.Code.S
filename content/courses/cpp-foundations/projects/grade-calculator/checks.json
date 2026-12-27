@@ -1,0 +1,58 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "3 72 88 95",
+    "expected": "Average: 85\nHighest: 95\nGrade: B",
+    "message": "The three lines for 72, 88 and 95 are not right.",
+    "hint": "Divide the total by the count, as int values."
+  },
+  {
+    "id": "top",
+    "type": "output",
+    "stdin": "2 90 90",
+    "expected": "Average: 90\nHighest: 90\nGrade: A",
+    "message": "An average of exactly 90 is an A.",
+    "hint": "Use >= for every boundary."
+  },
+  {
+    "id": "eighty",
+    "type": "output",
+    "stdin": "1 80",
+    "expected": "Average: 80\nHighest: 80\nGrade: B",
+    "message": "An average of exactly 80 is a B.",
+    "hint": "Use >= for every boundary."
+  },
+  {
+    "id": "seventy",
+    "type": "output",
+    "stdin": "1 70",
+    "expected": "Average: 70\nHighest: 70\nGrade: C",
+    "message": "An average of exactly 70 is a C.",
+    "hint": "Use >= for every boundary."
+  },
+  {
+    "id": "sixty",
+    "type": "output",
+    "stdin": "1 60",
+    "expected": "Average: 60\nHighest: 60\nGrade: D",
+    "message": "An average of exactly 60 is a D.",
+    "hint": "Use >= for every boundary."
+  },
+  {
+    "id": "below",
+    "type": "output",
+    "stdin": "2 60 59",
+    "expected": "Average: 59\nHighest: 60\nGrade: F",
+    "message": "60 and 59 average 59.5, which rounds down to 59, an F.",
+    "hint": "Whole-number division rounds down for you."
+  },
+  {
+    "id": "last",
+    "type": "output",
+    "stdin": "3 10 20 99",
+    "expected": "Average: 43\nHighest: 99\nGrade: F",
+    "message": "Every score counts, including the last one.",
+    "hint": "Read exactly as many scores as the count says."
+  }
+]

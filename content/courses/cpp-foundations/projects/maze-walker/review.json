@@ -1,0 +1,5 @@
+[
+  "Moving, checking the grid and printing are separate enough to read on their own.",
+  "No move makes the program read outside the maze.",
+  "I drew a maze of my own and walked it."
+]
