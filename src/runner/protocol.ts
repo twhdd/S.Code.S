@@ -2,7 +2,7 @@
 export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp";
 /** The file a lesson's learner writes. */
 export const mainFile = (language: Language) =>
-  ({ javascript: "main.js", sql: "query.sql" })[language as "javascript" | "sql"] ?? "main.py";
+  ({ javascript: "main.js", sql: "query.sql", cpp: "main.cpp" })[language as "javascript" | "sql" | "cpp"] ?? "main.py";
 
 export type Files = Record<string, string>;
 
@@ -50,7 +50,11 @@ export type RunResult = Omit<Outcome, "status"> & {
   durationMs: number;
 };
 
-export type Adapter = { execute(job: Job, write: Write): Promise<Outcome> };
+/** compiles: the adapter builds the program first, so the app can offer a compile stage. */
+export type Adapter = {
+  compiles?: boolean;
+  execute(job: Job, write: Write, started?: () => void): Promise<Outcome>;
+};
 
 export type WorkerMessage =
   | { type: "ready" }

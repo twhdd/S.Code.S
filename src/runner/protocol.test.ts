@@ -5,4 +5,5 @@ test("each language's learner file is the one its runner reads", () => {
   expect(mainFile("python")).toBe("main.py");
   expect(mainFile("javascript")).toBe("main.js");
   expect(mainFile("sql")).toBe("query.sql");
+  expect(mainFile("cpp")).toBe("main.cpp");
 });
