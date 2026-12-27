@@ -18,7 +18,7 @@ export function PathStartLink({ path, outline, lessons }: { path: Path; outline:
     );
   }
   const next = pathStart(path, outline, lessons);
-  if (!next) return <p className="text-sm">You have passed every lesson written so far.</p>;
+  if (!next) return <p className="text-sm">You have passed every lesson written for this path so far.</p>;
   return (
     <Link href={next.href} className={BUTTON}>
       {pathProgress(path, lessons).passed > 0 ? "Continue" : "Start"}: {next.title}

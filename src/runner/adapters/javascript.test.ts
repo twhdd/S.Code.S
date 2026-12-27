@@ -75,6 +75,13 @@ describe("running JavaScript", () => {
     expect(result.stderr).toContain("add");
   });
 
+  test("tells a template that has values put in from one that is only backticks", async () => {
+    const plain = await run("console.log(`for 3 days`)", { inspect: true });
+    const filled = await run("const d = 3;\nconsole.log(`for ${d} days`)", { inspect: true });
+    expect(plain.constructs).not.toContain("TemplateInterpolation");
+    expect(filled.constructs).toContain("TemplateInterpolation");
+  });
+
   test("lists the constructs the source uses, ignoring text in strings", async () => {
     const result = await run('const s = "for"; while (false) {}', { inspect: true });
     expect(result.constructs).toContain("WhileStatement");

@@ -9,8 +9,8 @@
   {
     "id": "template",
     "type": "source",
-    "construct": "TemplateLiteral",
-    "message": "The sentence is not written between backticks.",
-    "hint": "Start and end the sentence with a backtick, not a quotation mark."
+    "construct": "TemplateInterpolation",
+    "message": "The values are not put into the sentence.",
+    "hint": "Write the sentence between backticks and put each name in ${ }, instead of typing its value."
   }
 ]

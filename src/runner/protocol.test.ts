@@ -1,0 +1,8 @@
+import { expect, test } from "vitest";
+import { mainFile } from "./protocol";
+
+test("each language's learner file is the one its runner reads", () => {
+  expect(mainFile("python")).toBe("main.py");
+  expect(mainFile("javascript")).toBe("main.js");
+  expect(mainFile("sql")).toBe("query.sql");
+});

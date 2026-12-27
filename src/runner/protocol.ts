@@ -1,7 +1,8 @@
 /** The messages and results passed between the app, the runner frame and its workers. */
 export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp";
 /** The file a lesson's learner writes. */
-export const mainFile = (language: Language) => (language === "javascript" ? "main.js" : "main.py");
+export const mainFile = (language: Language) =>
+  ({ javascript: "main.js", sql: "query.sql" })[language as "javascript" | "sql"] ?? "main.py";
 
 export type Files = Record<string, string>;
 

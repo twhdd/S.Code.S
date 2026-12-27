@@ -7,11 +7,11 @@ An `if` lets the program choose between two sets of instructions. The condition 
 brackets. The instructions to run go in curly brackets, `{ }`:
 
 ```javascript
-const day = input();
-if (day === "Saturday") {
-  console.log("Lie in!");
+const sky = input();
+if (sky === "grey") {
+  console.log("Take an umbrella.");
 } else {
-  console.log("Off to school.");
+  console.log("Leave it at home.");
 }
 ```
 
