@@ -1,0 +1,33 @@
+[
+  {
+    "id": "three-by-four",
+    "type": "call",
+    "function": "area_of",
+    "args": [
+      3,
+      4
+    ],
+    "expected": 12,
+    "message": "A 3 by 4 rectangle has area 12.",
+    "hint": "Multiply self.width by self.height."
+  },
+  {
+    "id": "square",
+    "type": "call",
+    "function": "area_of",
+    "args": [
+      5,
+      5
+    ],
+    "expected": 25,
+    "message": "A 5 by 5 rectangle has area 25.",
+    "hint": "Return the value; printing it is not enough."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDef",
+    "message": "Do the work in the Rectangle class.",
+    "hint": "Keep the class and add a method."
+  }
+]

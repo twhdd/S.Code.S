@@ -53,9 +53,9 @@ test("a returning learner resumes, and sees progress on the catalogue and paths"
   await page.goto("/");
   await expect(resume(page).getByRole("link", { name: "Resume: Give a value a name" })).toBeVisible();
   await page.goto("/courses/");
-  await expect(page.getByText("1 of 30 passed")).toBeVisible();
+  await expect(page.getByText("1 of 35 passed")).toBeVisible();
   await page.goto("/paths/");
-  await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 46 lessons passed");
+  await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 51 lessons passed");
 });
 
 test("home and paths still lead to lessons when storage is blocked", async ({ page }) => {
@@ -112,6 +112,11 @@ test("a learner who has passed everything written is not treated as new", async 
     "pick-from-a-list",
     "look-up-by-name",
     "loop-over-a-dictionary",
+    "define-a-class",
+    "set-up-an-object",
+    "add-a-method",
+    "change-an-object",
+    "list-of-objects",
   ];
   const file = {
     app: "S.Code.S",
@@ -124,7 +129,8 @@ test("a learner who has passed everything written is not treated as new", async 
         "define-a-function", "pass-in-values", "return-a-value", "several-parameters", "decide-inside-a-function",
         "count-the-vowels",
         "compare-values", "choose-with-else-if", "combine-conditions", "make-a-list", "grow-a-list",
-        "loop-over-a-list", "pick-from-a-list", "look-up-by-name"].map(
+        "loop-over-a-list", "pick-from-a-list", "look-up-by-name",
+        "make-an-object", "give-an-object-a-method", "make-a-class", "change-an-object", "array-of-objects"].map(
         (lesson) => ["javascript-foundations", lesson],
       ),
       ...[
@@ -133,6 +139,7 @@ test("a learner who has passed everything written is not treated as new", async 
         "add-up-in-a-loop", "walk-through-text", "repeat-while", "stop-with-break", "define-a-function",
         "pass-in-values", "return-a-value", "several-parameters", "count-the-vowels", "make-a-vector",
         "grow-a-vector", "look-up-by-name", "copy-or-reference", "follow-a-pointer", "hand-over-ownership",
+        "define-a-class", "use-a-constructor", "add-a-method", "keep-data-private", "vector-of-objects",
       ].map((lesson) => ["cpp-foundations", lesson]),
     ].map(([course, lesson]) => ({
       lessonSlug: `${course}/${lesson}`,
@@ -154,7 +161,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 82 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 97 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

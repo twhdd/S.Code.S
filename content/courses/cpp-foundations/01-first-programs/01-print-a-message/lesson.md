@@ -19,6 +19,11 @@ int main() {
 `#include <iostream>` brings in the part of the standard library that has `std::cout`. The `\n` inside
 the quotation marks starts a new line. Neither the quotation marks nor `\n` are printed as characters.
 
+Text after `//` is a **comment**, and the compiler skips it. Longer comments go between `/*` and `*/`.
+
+Inside quotation marks, a backslash starts an **escape sequence**: `\n` ends the line, `\t` is a tab and
+`\\` prints one backslash.
+
 ## Your task
 
 Print these two lines, in this order:

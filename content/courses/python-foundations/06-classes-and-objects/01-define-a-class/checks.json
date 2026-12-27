@@ -1,0 +1,23 @@
+[
+  {
+    "id": "says-ready",
+    "type": "output",
+    "expected": "ready",
+    "message": "Print ready once.",
+    "hint": "Call status() on your robot."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDef",
+    "message": "Define a class.",
+    "hint": "Start with class Robot:"
+  },
+  {
+    "id": "makes-robot",
+    "type": "source",
+    "construct": "Call:Robot",
+    "message": "Create a Robot object.",
+    "hint": "Write helper = Robot()"
+  }
+]

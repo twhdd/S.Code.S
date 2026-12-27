@@ -1,0 +1,23 @@
+[
+  {
+    "id": "describes",
+    "type": "output",
+    "expected": "Emma: 300 pages",
+    "message": "Print Emma: 300 pages.",
+    "hint": "Build the text from this.title and this.pages."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDeclaration",
+    "message": "Define a class.",
+    "hint": "Start with class Book {"
+  },
+  {
+    "id": "uses-new",
+    "type": "source",
+    "construct": "NewExpression",
+    "message": "Make the book with new.",
+    "hint": "Write new Book(\"Emma\", 300)."
+  }
+]

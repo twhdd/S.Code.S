@@ -30,7 +30,7 @@ export default async function HomePage() {
         <h2 id="courses-title" className="text-3xl font-bold">
           Courses
         </h2>
-        <p className="mt-3 max-w-prose text-ink-muted">Python, JavaScript and C++ have five chapters each. The others are planned.{" "}
+        <p className="mt-3 max-w-prose text-ink-muted">Python, JavaScript and C++ have lessons. The others are planned.{" "}
           <Link href="/courses/" className="text-accent underline">
             Browse all courses
           </Link></p>

@@ -14,6 +14,8 @@ std::cout << 17 % 5 << "\n";
 
 This prints `3` and then `2`, because 5 fits into 17 three times with 2 left.
 
+C++ has no sign for powers. `std::pow(2, 3)` from `#include <cmath>` gives `8`.
+
 ## Your task
 
 There are `31` eggs, packed `6` to a box. Keep the two numbers in variables `eggs` and `box`, and

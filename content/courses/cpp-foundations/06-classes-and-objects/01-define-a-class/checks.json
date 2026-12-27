@@ -1,0 +1,9 @@
+[
+  {
+    "id": "says-ready",
+    "type": "output",
+    "expected": "ready",
+    "message": "Print ready once.",
+    "hint": "Call helper.status() in main."
+  }
+]

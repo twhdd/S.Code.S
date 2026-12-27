@@ -14,6 +14,13 @@ print("The kettle is on")
 
 The quotation marks tell Python where the text starts and stops. They are not printed.
 
+A line starting with `#` is a **comment**. Python skips it; it is there for people reading the code.
+
+```python
+# Greet whoever runs this.
+print("Hello")
+```
+
 ## Your task
 
 Print these two lines, in this order:

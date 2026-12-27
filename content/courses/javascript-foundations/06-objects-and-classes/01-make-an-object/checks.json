@@ -1,0 +1,16 @@
+[
+  {
+    "id": "shows-car",
+    "type": "output",
+    "expected": "Fiat\n1998",
+    "message": "Print the make, then the year.",
+    "hint": "Log car.make, then car.year."
+  },
+  {
+    "id": "uses-object",
+    "type": "source",
+    "construct": "ObjectExpression",
+    "message": "Keep both values in one object.",
+    "hint": "Write const car = { make: ..., year: ... };"
+  }
+]

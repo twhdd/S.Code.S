@@ -18,6 +18,8 @@ eggs_in_a_box = 6
 print(boxes * eggs_in_a_box)
 ```
 
+`**` raises a number to a power: `2 ** 3` is `8`, the same as `2 * 2 * 2`.
+
 ## Your task
 
 Four people each buy a ticket costing 12. The starter code holds them in `price` and `people`. Print the total price,

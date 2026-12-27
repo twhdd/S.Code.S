@@ -1,0 +1,18 @@
+[
+  {
+    "id": "first-book",
+    "type": "output",
+    "stdin": "Emma 300\n",
+    "expected": "Emma: 300 pages",
+    "message": "Print the title, a colon, the pages and the word pages.",
+    "hint": "Send title << \": \" << pages << \" pages\" to std::cout."
+  },
+  {
+    "id": "second-book",
+    "type": "output",
+    "stdin": "Dune 500\n",
+    "expected": "Dune: 500 pages",
+    "message": "Use the values from the input.",
+    "hint": "Pass what you read to the constructor."
+  }
+]

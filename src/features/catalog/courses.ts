@@ -16,7 +16,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Beginner",
     title: "Python foundations",
     summary: "Store information, make decisions and repeat work, one small program at a time.",
-    plannedLessons: 30,
+    plannedLessons: 35,
     finalProject: "Inventory tool",
   },
   {
@@ -25,7 +25,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Beginner",
     title: "JavaScript foundations",
     summary: "The language of the browser, from first values to pages that respond.",
-    plannedLessons: 26,
+    plannedLessons: 31,
     finalProject: "Bill splitter",
   },
   {
@@ -70,7 +70,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Intermediate",
     title: "C++ foundations",
     summary: "Learn what your program does with memory, one careful step at a time.",
-    plannedLessons: 26,
+    plannedLessons: 31,
     finalProject: "Maze walker",
   },
 ];

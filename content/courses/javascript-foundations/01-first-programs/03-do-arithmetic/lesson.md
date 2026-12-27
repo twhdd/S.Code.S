@@ -23,6 +23,9 @@ This prints `18`. Division can give a decimal part: `7 / 2` prints `3.5`.
 `*` and `/` are worked out before `+` and `-`, as in school maths, so `2 + 3 * 4` gives `14`.
 Brackets change the order: `(2 + 3) * 4` gives `20`.
 
+Two more signs: `**` raises to a power, so `2 ** 3` is `8`. `%` gives the remainder after dividing, so
+`7 % 3` is `1`.
+
 ## Your task
 
 Three boxes each hold 8 cookies, and 2 loose cookies are left over. The starter code holds these

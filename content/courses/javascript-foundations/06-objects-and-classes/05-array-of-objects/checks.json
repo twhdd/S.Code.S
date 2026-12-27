@@ -1,0 +1,46 @@
+[
+  {
+    "id": "older-second",
+    "type": "call",
+    "function": "oldest",
+    "args": [
+      [
+        {
+          "name": "Bo",
+          "age": 3
+        },
+        {
+          "name": "Mim",
+          "age": 7
+        }
+      ]
+    ],
+    "expected": "Mim",
+    "message": "Mim, aged 7, is the oldest here.",
+    "hint": "Compare pet.age with the best found so far."
+  },
+  {
+    "id": "older-first",
+    "type": "call",
+    "function": "oldest",
+    "args": [
+      [
+        {
+          "name": "Kit",
+          "age": 9
+        },
+        {
+          "name": "Ada",
+          "age": 2
+        },
+        {
+          "name": "Rex",
+          "age": 4
+        }
+      ]
+    ],
+    "expected": "Kit",
+    "message": "Kit, aged 9, is the oldest here.",
+    "hint": "Keep the oldest, not the last."
+  }
+]

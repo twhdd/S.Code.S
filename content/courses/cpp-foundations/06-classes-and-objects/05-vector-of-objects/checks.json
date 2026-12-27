@@ -1,0 +1,18 @@
+[
+  {
+    "id": "older-second",
+    "type": "output",
+    "stdin": "Bo 3 Mim 7\n",
+    "expected": "Mim",
+    "message": "Mim, aged 7, is the oldest here.",
+    "hint": "Compare pet.age with the best found so far."
+  },
+  {
+    "id": "older-first",
+    "type": "output",
+    "stdin": "Kit 9 Ada 2 Rex 4\n",
+    "expected": "Kit",
+    "message": "Kit, aged 9, is the oldest here.",
+    "hint": "Keep the oldest, not the last."
+  }
+]

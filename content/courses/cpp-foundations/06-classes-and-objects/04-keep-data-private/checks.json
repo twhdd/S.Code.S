@@ -1,0 +1,18 @@
+[
+  {
+    "id": "adds-up",
+    "type": "output",
+    "stdin": "5 10\n",
+    "expected": "15",
+    "message": "Depositing 5 and 10 gives 15.",
+    "hint": "Add each amount to the balance."
+  },
+  {
+    "id": "ignores-negative",
+    "type": "output",
+    "stdin": "3 -20 5\n",
+    "expected": "8",
+    "message": "A negative amount must change nothing.",
+    "hint": "Add only when amount > 0."
+  }
+]

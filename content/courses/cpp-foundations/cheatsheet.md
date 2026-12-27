@@ -110,3 +110,24 @@ int* chosen = &apples;                    // the address of apples
 std::unique_ptr<int> owner = std::make_unique<int>(7);   // needs <memory>
 std::unique_ptr<int> next = std::move(owner);            // owner is now empty
 ```
+
+## Classes
+
+```cpp
+// a comment
+std::cout << "a\tb \\ c\n";   // tab, one backslash, end of line
+double eight = std::pow(2, 3); // #include <cmath>
+int* none = nullptr;
+
+class Book {
+public:
+    Book(std::string title) : title(title) {}   // constructor
+
+    std::string name() const {                  // method
+        return title;
+    }
+
+private:
+    std::string title;
+};
+```

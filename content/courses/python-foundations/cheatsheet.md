@@ -93,3 +93,19 @@ ages["Cy"] = 7               # add or change
 for name, age in ages.items():
     print(name, age)
 ```
+
+## Classes
+
+```python
+# a comment
+squared = 5 ** 2        # 25
+
+class Book:
+    def __init__(self, title):
+        self.title = title          # an attribute
+
+    def shout(self):                # a method
+        return self.title.upper()
+
+print(Book("Emma").shout())
+```

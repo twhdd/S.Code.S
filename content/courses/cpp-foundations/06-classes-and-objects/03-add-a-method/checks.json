@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three-by-four",
+    "type": "output",
+    "stdin": "3 4\n",
+    "expected": "12",
+    "message": "A 3 by 4 rectangle has area 12.",
+    "hint": "Return width * height."
+  },
+  {
+    "id": "square",
+    "type": "output",
+    "stdin": "5 5\n",
+    "expected": "25",
+    "message": "A 5 by 5 rectangle has area 25.",
+    "hint": "Use both numbers from the input."
+  }
+]

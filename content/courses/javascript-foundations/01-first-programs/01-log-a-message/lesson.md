@@ -14,6 +14,14 @@ console.log("The kettle is on");
 
 The quotation marks tell JavaScript where the text starts and stops. They are not printed.
 
+Text after `//` is a **comment**. JavaScript skips it; it is there for people reading the code. Longer
+comments go between `/*` and `*/`.
+
+```js
+// Greet whoever runs this.
+console.log("Hello");
+```
+
 ## Your task
 
 Print these two lines, in this order:

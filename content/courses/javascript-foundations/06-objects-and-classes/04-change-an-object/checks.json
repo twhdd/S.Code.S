@@ -1,0 +1,34 @@
+[
+  {
+    "id": "two-deposits",
+    "type": "call",
+    "function": "balanceAfter",
+    "args": [
+      [
+        5,
+        10
+      ]
+    ],
+    "expected": 15,
+    "message": "Depositing 5 and 10 gives 15.",
+    "hint": "Add to this.balance inside deposit."
+  },
+  {
+    "id": "no-deposits",
+    "type": "call",
+    "function": "balanceAfter",
+    "args": [
+      []
+    ],
+    "expected": 0,
+    "message": "With no deposits the balance is 0.",
+    "hint": "Start balance at 0 and return it."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDeclaration",
+    "message": "Keep the balance in the Account class.",
+    "hint": "Add a deposit method to the class."
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "speaks",
+    "type": "output",
+    "expected": "Pip says woof",
+    "message": "Print Pip says woof.",
+    "hint": "Log dog.speak()."
+  },
+  {
+    "id": "uses-object",
+    "type": "source",
+    "construct": "ObjectExpression",
+    "message": "Put the method in an object.",
+    "hint": "Start with const dog = {"
+  },
+  {
+    "id": "uses-this",
+    "type": "source",
+    "construct": "ThisExpression",
+    "message": "Read the name through this.",
+    "hint": "Use this.name inside speak."
+  }
+]

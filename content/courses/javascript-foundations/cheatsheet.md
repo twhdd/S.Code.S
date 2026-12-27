@@ -96,3 +96,23 @@ ages.Ana;                       // the same, with a dot
 ages["Cy"] = 7;                 // add or change
 "Ben" in ages;                  // true
 ```
+
+## Objects and classes
+
+```js
+// a comment
+const squared = 5 ** 2;   // 25
+const left = 7 % 3;       // 1, the remainder
+
+class Book {
+  constructor(title) {
+    this.title = title;   // a property
+  }
+
+  shout() {               // a method
+    return this.title.toUpperCase();
+  }
+}
+
+console.log(new Book("Emma").shout());
+```

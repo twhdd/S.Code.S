@@ -1,0 +1,16 @@
+[
+  {
+    "id": "shows-book",
+    "type": "output",
+    "expected": "Emma\n300",
+    "message": "Print the title, then the number of pages.",
+    "hint": "Print novel.title and novel.pages."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDef",
+    "message": "Store the values in a class.",
+    "hint": "Start with class Book:"
+  }
+]

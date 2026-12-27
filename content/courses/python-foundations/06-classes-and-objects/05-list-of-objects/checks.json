@@ -1,0 +1,60 @@
+[
+  {
+    "id": "older-second",
+    "type": "call",
+    "function": "oldest",
+    "args": [
+      [
+        [
+          "Bo",
+          3
+        ],
+        [
+          "Mim",
+          7
+        ]
+      ]
+    ],
+    "expected": "Mim",
+    "message": "Mim, aged 7, is the oldest here.",
+    "hint": "Compare pet.age with the best found so far."
+  },
+  {
+    "id": "older-first",
+    "type": "call",
+    "function": "oldest",
+    "args": [
+      [
+        [
+          "Kit",
+          9
+        ],
+        [
+          "Ada",
+          2
+        ],
+        [
+          "Rex",
+          4
+        ]
+      ]
+    ],
+    "expected": "Kit",
+    "message": "Kit, aged 9, is the oldest here.",
+    "hint": "Keep the oldest, not the last."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDef",
+    "message": "Make each pet an object of a Pet class.",
+    "hint": "Define class Pet with __init__."
+  },
+  {
+    "id": "uses-loop",
+    "type": "source",
+    "construct": "For",
+    "message": "Go through the pets with a for loop.",
+    "hint": "Write for pet in pets:"
+  }
+]
