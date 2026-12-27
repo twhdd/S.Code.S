@@ -36,3 +36,13 @@ test("every phone tab has the lesson's name as its one main heading", async ({ p
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
 });
+
+test("every page links to the licence notices", async ({ page }) => {
+  const link = page.getByRole("contentinfo").getByRole("link", { name: "Licence notices" });
+  for (const address of ["/", "/progress/", LESSON]) {
+    await page.goto(address);
+    await expect(link).toBeVisible();
+  }
+  await link.click();
+  await expect(page.locator("body")).toContainText("Licences for the parts that compile and run C++");
+});
