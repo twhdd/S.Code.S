@@ -65,7 +65,9 @@ function constructsOf(job: Job): string[] {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(job.files["style.css"] ?? "");
   for (const rule of sheet.cssRules) {
-    if (rule instanceof CSSStyleRule) for (const property of rule.style) found.add(property);
+    if (!(rule instanceof CSSStyleRule)) continue;
+    // With its value too, for states no check can trigger: "outline: none" is not a visible outline.
+    for (const property of rule.style) found.add(property).add(`${property}: ${rule.style.getPropertyValue(property)}`);
   }
   return [...found];
 }

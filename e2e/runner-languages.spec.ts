@@ -253,6 +253,14 @@ test("web: runs the page's scripts and styles where the page links them", async 
   expect(report.passed, JSON.stringify(report)).toBe(true);
 });
 
+test("web: a source check can name the value a property is given", async ({ page }) => {
+  await open(page);
+  const files = (outline: string) => ({ "index.html": "<a>x</a>", "style.css": `a:focus-visible { outline: ${outline}; }` });
+  const checks: Check[] = [{ id: "a", type: "source", construct: "outline-style: solid", message: "Not yet" }];
+  expect((await check(page, "web", files("3px solid darkorange"), checks)).passed).toBe(true);
+  expect((await check(page, "web", files("none"), checks)).passed).toBe(false);
+});
+
 test("web: a link to part of the page stays on the page", async ({ page }) => {
   await open(page);
   const html = '<a href="#end">Go to the end</a><div style="height:3000px"></div><h2 id="end">The end</h2><div style="height:3000px"></div>';
