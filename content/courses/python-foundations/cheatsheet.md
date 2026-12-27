@@ -132,3 +132,28 @@ items.pop()                      # last item
 items[:3], items[-2:]            # first three, last two
 "  Hi ".strip().lower()          # "hi"
 ```
+
+## Functional style
+
+```python
+sorted(names, key=lambda n: len(n))
+list(map(len, words))
+list(filter(lambda n: n % 2 == 0, numbers))
+[w.upper() for w in words if len(w) > 3]
+```
+
+## Files and testing
+
+```python
+with open("notes.txt", "w") as file:    # "w" empties it first
+    file.write("hi\n")
+with open("notes.txt") as file:
+    for line in file:
+        print(line, end="")
+
+assert len(numbers) > 0, "need a number"
+
+class TestAdd(unittest.TestCase):
+    def test_two(self):
+        self.assertEqual(add(1, 1), 2)
+```

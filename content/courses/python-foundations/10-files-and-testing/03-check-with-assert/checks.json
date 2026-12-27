@@ -1,0 +1,37 @@
+[
+  {
+    "id": "three",
+    "type": "call",
+    "function": "average",
+    "args": [
+      [
+        2,
+        4,
+        9
+      ]
+    ],
+    "expected": 5,
+    "message": "The average of 2, 4 and 9 is 5.",
+    "hint": "sum(numbers) / len(numbers)"
+  },
+  {
+    "id": "one",
+    "type": "call",
+    "function": "average",
+    "args": [
+      [
+        7
+      ]
+    ],
+    "expected": 7,
+    "message": "One number is its own average.",
+    "hint": "The condition is len(numbers) > 0."
+  },
+  {
+    "id": "uses-assert",
+    "type": "source",
+    "construct": "Assert",
+    "message": "Guard the function with assert.",
+    "hint": "assert len(numbers) > 0, \"...\""
+  }
+]

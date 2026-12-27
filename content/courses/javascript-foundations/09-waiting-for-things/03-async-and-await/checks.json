@@ -1,0 +1,16 @@
+[
+  {
+    "id": "in-order",
+    "type": "output",
+    "expected": "30\n12\n42",
+    "message": "Print 30, 12, then 42.",
+    "hint": "Await each one before the next."
+  },
+  {
+    "id": "uses-await",
+    "type": "source",
+    "construct": "AwaitExpression",
+    "message": "Use await.",
+    "hint": "const first = await later(30, 60);"
+  }
+]

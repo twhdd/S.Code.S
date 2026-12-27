@@ -1,0 +1,41 @@
+[
+  {
+    "id": "trees",
+    "type": "call",
+    "function": "long_shouts",
+    "args": [
+      [
+        "oak",
+        "maple",
+        "pine"
+      ]
+    ],
+    "expected": [
+      "MAPLE",
+      "PINE"
+    ],
+    "message": "Keep maple and pine, in capitals.",
+    "hint": "len(word) > 3"
+  },
+  {
+    "id": "short-only",
+    "type": "call",
+    "function": "long_shouts",
+    "args": [
+      [
+        "a",
+        "bee"
+      ]
+    ],
+    "expected": [],
+    "message": "Three letters is not more than three.",
+    "hint": "Use > rather than >=."
+  },
+  {
+    "id": "uses-comprehension",
+    "type": "source",
+    "construct": "ListComp",
+    "message": "Build the list with a comprehension.",
+    "hint": "[word.upper() for word in words if ...]"
+  }
+]

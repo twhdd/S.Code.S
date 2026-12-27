@@ -53,9 +53,9 @@ test("a returning learner resumes, and sees progress on the catalogue and paths"
   await page.goto("/");
   await expect(resume(page).getByRole("link", { name: "Resume: Give a value a name" })).toBeVisible();
   await page.goto("/courses/");
-  await expect(page.getByText("1 of 44 passed")).toBeVisible();
+  await expect(page.getByText("1 of 51 passed")).toBeVisible();
   await page.goto("/paths/");
-  await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 60 lessons passed");
+  await expect(page.getByRole("region", { name: "Work with data" })).toContainText("1 of 67 lessons passed");
 });
 
 test("home and paths still lead to lessons when storage is blocked", async ({ page }) => {
@@ -126,6 +126,13 @@ test("a learner who has passed everything written is not treated as new", async 
     "remove-from-a-list",
     "slice-a-list",
     "change-text",
+    "use-a-lambda",
+    "map-and-filter",
+    "use-a-comprehension",
+    "write-a-file",
+    "read-a-file",
+    "check-with-assert",
+    "write-a-unit-test",
   ];
   const file = {
     app: "S.Code.S",
@@ -140,7 +147,8 @@ test("a learner who has passed everything written is not treated as new", async 
         "compare-values", "choose-with-else-if", "combine-conditions", "make-a-list", "grow-a-list",
         "loop-over-a-list", "pick-from-a-list", "look-up-by-name",
         "make-an-object", "give-an-object-a-method", "make-a-class", "change-an-object", "array-of-objects",
-        "remove-items", "sort-an-array", "slice-an-array", "change-text", "use-random-numbers", "choose-with-switch"].map(
+        "remove-items", "sort-an-array", "slice-an-array", "change-text", "use-random-numbers", "choose-with-switch",
+        "use-arrow-functions", "map-and-filter", "unpack-and-spread", "wait-with-a-timer", "use-a-promise", "async-and-await"].map(
         (lesson) => ["javascript-foundations", lesson],
       ),
       ...[
@@ -172,7 +180,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 117 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 130 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

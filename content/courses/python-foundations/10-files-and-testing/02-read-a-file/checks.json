@@ -1,0 +1,16 @@
+[
+  {
+    "id": "totals",
+    "type": "output",
+    "expected": "39\n3",
+    "message": "Print the total, then the count.",
+    "hint": "Add int(line) to a total and 1 to a count."
+  },
+  {
+    "id": "uses-loop",
+    "type": "source",
+    "construct": "For",
+    "message": "Read the lines with a for loop.",
+    "hint": "for line in file:"
+  }
+]

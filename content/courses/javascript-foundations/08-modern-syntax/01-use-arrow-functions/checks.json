@@ -1,0 +1,31 @@
+[
+  {
+    "id": "doubles",
+    "type": "call",
+    "function": "double",
+    "args": [
+      6
+    ],
+    "expected": 12,
+    "message": "double(6) is 12.",
+    "hint": "const double = (n) => n * 2;"
+  },
+  {
+    "id": "greets",
+    "type": "call",
+    "function": "greet",
+    "args": [
+      "Sam"
+    ],
+    "expected": "Hi, Sam!",
+    "message": "Return Hi, a comma, the name and !.",
+    "hint": "Use a template string."
+  },
+  {
+    "id": "uses-arrow",
+    "type": "source",
+    "construct": "ArrowFunctionExpression",
+    "message": "Write them as arrow functions.",
+    "hint": "const double = (n) => ..."
+  }
+]

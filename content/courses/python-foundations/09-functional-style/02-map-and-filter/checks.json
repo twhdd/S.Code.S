@@ -1,0 +1,49 @@
+[
+  {
+    "id": "mixed",
+    "type": "call",
+    "function": "even_squares",
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "expected": [
+      4,
+      16
+    ],
+    "message": "Only 2 and 4 are even.",
+    "hint": "Filter first, then map."
+  },
+  {
+    "id": "none-even",
+    "type": "call",
+    "function": "even_squares",
+    "args": [
+      [
+        5,
+        7
+      ]
+    ],
+    "expected": [],
+    "message": "With no even numbers the list is empty.",
+    "hint": "Wrap the result in list()."
+  },
+  {
+    "id": "uses-filter",
+    "type": "source",
+    "construct": "Call:filter",
+    "message": "Pick with filter.",
+    "hint": "filter(lambda n: n % 2 == 0, numbers)"
+  },
+  {
+    "id": "uses-map",
+    "type": "source",
+    "construct": "Call:map",
+    "message": "Change with map.",
+    "hint": "map(lambda n: n * n, evens)"
+  }
+]

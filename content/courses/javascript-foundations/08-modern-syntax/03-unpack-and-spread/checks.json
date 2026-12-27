@@ -1,0 +1,59 @@
+[
+  {
+    "id": "two-arrays",
+    "type": "call",
+    "function": "leaderAndRest",
+    "args": [
+      [
+        "Ana"
+      ],
+      [
+        "Bo",
+        "Cy"
+      ]
+    ],
+    "expected": {
+      "leader": "Ana",
+      "rest": [
+        "Bo",
+        "Cy"
+      ]
+    },
+    "message": "Ana leads; Bo and Cy follow.",
+    "hint": "const [leader, ...rest] = [...first, ...second];"
+  },
+  {
+    "id": "empty-first",
+    "type": "call",
+    "function": "leaderAndRest",
+    "args": [
+      [],
+      [
+        "Dee",
+        "Eli"
+      ]
+    ],
+    "expected": {
+      "leader": "Dee",
+      "rest": [
+        "Eli"
+      ]
+    },
+    "message": "The leader comes from the joined array.",
+    "hint": "Join before unpacking."
+  },
+  {
+    "id": "uses-spread",
+    "type": "source",
+    "construct": "SpreadElement",
+    "message": "Join the arrays with ...",
+    "hint": "[...first, ...second]"
+  },
+  {
+    "id": "uses-unpacking",
+    "type": "source",
+    "construct": "ArrayPattern",
+    "message": "Unpack into leader and rest.",
+    "hint": "const [leader, ...rest] = ..."
+  }
+]

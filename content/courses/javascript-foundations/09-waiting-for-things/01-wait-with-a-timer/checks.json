@@ -1,0 +1,16 @@
+[
+  {
+    "id": "order",
+    "type": "output",
+    "expected": "start\nend\nlater",
+    "message": "start, end, then later.",
+    "hint": "The timer's function runs after the other lines."
+  },
+  {
+    "id": "uses-timer",
+    "type": "source",
+    "construct": "Call:setTimeout",
+    "message": "Print later from a timer.",
+    "hint": "setTimeout(() => { ... }, 50);"
+  }
+]

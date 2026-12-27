@@ -1,0 +1,16 @@
+[
+  {
+    "id": "order",
+    "type": "output",
+    "expected": "boiling\nfetch a cup\ntea is ready",
+    "message": "boiling, fetch a cup, then tea is ready.",
+    "hint": "Only the line inside then waits."
+  },
+  {
+    "id": "uses-promise",
+    "type": "source",
+    "construct": "NewExpression",
+    "message": "Make a promise in wait.",
+    "hint": "return new Promise((done) => setTimeout(done, ms));"
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "two-pass",
+    "type": "output",
+    "expected": "True\n2",
+    "message": "Two tests must run and pass.",
+    "hint": "Name both methods test_something."
+  },
+  {
+    "id": "uses-class",
+    "type": "source",
+    "construct": "ClassDef",
+    "message": "Put the tests in a class.",
+    "hint": "class TestAdd(unittest.TestCase):"
+  }
+]

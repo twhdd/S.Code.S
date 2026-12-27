@@ -1,0 +1,25 @@
+[
+  {
+    "id": "two-lines",
+    "type": "output",
+    "stdin": "buy oats\ncall Sam\n",
+    "expected": "buy oats\ncall Sam",
+    "message": "Print both lines from the file.",
+    "hint": "Write each line with \\n at the end."
+  },
+  {
+    "id": "other-lines",
+    "type": "output",
+    "stdin": "red\nblue\n",
+    "expected": "red\nblue",
+    "message": "Use the input.",
+    "hint": "Write first and second to the file."
+  },
+  {
+    "id": "uses-with",
+    "type": "source",
+    "construct": "With",
+    "message": "Open the file with with.",
+    "hint": "with open(\"notes.txt\", \"w\") as file:"
+  }
+]

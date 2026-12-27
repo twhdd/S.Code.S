@@ -1,0 +1,45 @@
+[
+  {
+    "id": "three",
+    "type": "call",
+    "function": "by_length",
+    "args": [
+      [
+        "Mira",
+        "Bo",
+        "Dan"
+      ]
+    ],
+    "expected": [
+      "Bo",
+      "Dan",
+      "Mira"
+    ],
+    "message": "Shortest first.",
+    "hint": "key=lambda name: len(name)"
+  },
+  {
+    "id": "not-alphabetical",
+    "type": "call",
+    "function": "by_length",
+    "args": [
+      [
+        "aaaa",
+        "zz"
+      ]
+    ],
+    "expected": [
+      "zz",
+      "aaaa"
+    ],
+    "message": "Order by length, not by letters.",
+    "hint": "The key decides the order."
+  },
+  {
+    "id": "uses-lambda",
+    "type": "source",
+    "construct": "Lambda",
+    "message": "Give sorted a lambda.",
+    "hint": "sorted(names, key=lambda name: ...)"
+  }
+]

@@ -134,3 +134,16 @@ switch (day) {
     console.log("another day");
 }
 ```
+
+## Modern syntax
+
+```js
+const double = (n) => n * 2;
+numbers.filter((n) => n % 2 === 0).map((n) => n * n);
+const [head, ...tail] = [...first, ...second];
+
+setTimeout(() => console.log("later"), 100);
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+wait(100).then(() => console.log("done"));
+await wait(100);
+```
