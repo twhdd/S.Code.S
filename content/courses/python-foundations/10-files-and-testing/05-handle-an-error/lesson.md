@@ -11,12 +11,12 @@ def half(text):
     try:
         return int(text) / 2
     except ValueError:
-        return None
+        return "not a number"
 
 print(half("8"), half("eight"))
 ```
 
-This prints `4.0 None`. Name the error you expect, so that other mistakes still show up.
+This prints `4.0 not a number`. Name the error you expect, so that other mistakes still show up.
 
 ## Your task
 

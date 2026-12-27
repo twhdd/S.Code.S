@@ -95,7 +95,7 @@ ages["Ana"];                    // look up by name
 ages.Ana;                       // the same, with a dot
 ages["Cy"] = 7;                 // add or change
 "Ben" in ages;                  // true
-pet.age === undefined;          // true when pet has no age
+ages["Zoe"] === undefined;       // true, there is no such name
 ```
 
 ## Objects and classes
@@ -147,5 +147,6 @@ setTimeout(() => console.log("later"), 100);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 wait(100).then(() => console.log("done"));
 await wait(100);
+
 var old = 1;            // older code: belongs to the whole function
 ```

@@ -158,6 +158,7 @@ assert len(numbers) > 0, "need a number"
 class TestAdd(unittest.TestCase):
     def test_two(self):
         self.assertEqual(add(1, 1), 2)
+
 try:
     number = int(text)
 except ValueError:      # runs only if int() failed
