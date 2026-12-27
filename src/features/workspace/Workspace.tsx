@@ -7,10 +7,11 @@ import type { Check, CheckReport } from "../../runner/checks";
 import { mainFile, type Files, type Language } from "../../runner/protocol";
 import { progress } from "../../storage/app";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
-import { Output, type NamedTable, type Outcome } from "./Output";
+import { Output, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
 import { useSavedCode } from "./useSavedCode";
 import { getRunner, resetRunner, stopRunner } from "./runner";
+import { readSetupTables } from "./setupTables";
 
 const TABS = ["Lesson", "Code", "Result"] as const;
 type Tab = (typeof TABS)[number];
@@ -34,10 +35,6 @@ const BUSY_TEXT: Partial<Record<Language, string>> = {
   python: "Working. Python takes a moment to start the first time.",
   cpp: "Compiling. C++ takes a moment to start the first time.",
 };
-
-/** Lists the tables that a lesson's setup.sql creates. */
-const LIST_TABLES = "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name;";
-const quoteName = (name: string) => `"${name.replace(/"/g, '""')}"`;
 
 const SAVE_TEXT = {
   untouched: "",
@@ -75,20 +72,10 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const files = { ...starter, [FILE]: code };
   const run = () =>
     start(async () => ({ kind: "run", result: await getRunner().run({ language, files, stdin: input }) }));
-  /** Runs a query over the lesson's setup, not over the learner's code. */
-  const runSql = (sql: string) => getRunner().run({ language, files: { ...starter, [FILE]: sql }, stdin: "" });
-  /** Reads each table in turn, so the learner sees the data that setup.sql creates. */
-  async function showTables(): Promise<Outcome> {
-    const listed = await runSql(LIST_TABLES);
-    if (listed.status !== "ok") return { kind: "run", result: listed };
-    const tables: NamedTable[] = [];
-    for (const [name] of listed.tables?.[0]?.rows ?? []) {
-      const result = await runSql(`select * from ${quoteName(String(name))};`);
-      if (result.status !== "ok") return { kind: "run", result };
-      tables.push({ name: String(name), table: result.tables?.[0] ?? { columns: [], rows: [] } });
-    }
-    return { kind: "tables", tables };
-  }
+  const showTables = () =>
+    start(() =>
+      readSetupTables((query) => getRunner().run({ language, files: { ...starter, [FILE]: query }, stdin: "" })),
+    );
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
     try {
@@ -194,7 +181,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
               Run
             </Button>
             {showsSetupTables && (
-              <Button variant="quiet" onClick={() => start(showTables)} disabled={busy || saved.code === null}>
+              <Button variant="quiet" onClick={showTables} disabled={busy || saved.code === null}>
                 Show tables
               </Button>
             )}

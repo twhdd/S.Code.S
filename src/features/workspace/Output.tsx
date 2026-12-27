@@ -10,7 +10,7 @@ export type Outcome =
   | { kind: "busy" }
   | { kind: "run"; result: RunResult }
   /** The tables a lesson starts with, for SQL. */
-  | { kind: "tables"; tables: NamedTable[] }
+  | { kind: "tables"; tables: NamedTable[]; truncated?: boolean }
   /** `code` is what was checked. `finished` and `unrecorded` belong to projects. */
   | { kind: "check"; report: CheckReport; reward?: RewardSummary; code?: string; finished?: boolean; unrecorded?: boolean }
   | { kind: "unavailable"; message: string };
@@ -18,6 +18,8 @@ export type Outcome =
 const IDLE_TEXT: Partial<Record<Language, string>> = {
   sql: "Run your query to see the rows it returns.",
 };
+
+const CUT_TEXT = "Only the start of the output is shown.";
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -96,7 +98,12 @@ export function Output({ outcome, language, passedTitle, busyText }: Props) {
     return <p role="alert">{outcome.message} Your code is kept. Try again.</p>;
   }
   if (outcome.kind === "tables") {
-    return <Tables tables={outcome.tables} caption={(index) => outcome.tables[index].name} />;
+    return (
+      <>
+        <Tables tables={outcome.tables} caption={(index) => outcome.tables[index].name} />
+        {outcome.truncated && <p>{CUT_TEXT}</p>}
+      </>
+    );
   }
   if (outcome.kind === "check") {
     const { passed, results, diagnostics, stopped } = outcome.report;
@@ -153,7 +160,7 @@ export function Output({ outcome, language, passedTitle, busyText }: Props) {
           {isSql ? "The query ran but returned no table to show." : "The program printed nothing."}
         </p>
       )}
-      {truncated && <p>Only the start of the output is shown.</p>}
+      {truncated && <p>{CUT_TEXT}</p>}
     </>
   );
 }

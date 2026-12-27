@@ -104,6 +104,12 @@ describe("SQL results", () => {
     expect(cellsOf(html)).toEqual(["Rex"]);
   });
 
+  test("say when a starting table's rows were cut", () => {
+    const tables = [{ name: "big", table: { columns: ["n"], rows: [[1]] } }];
+    expect(render({ kind: "tables", tables, truncated: true })).toContain("Only the start of the output is shown.");
+    expect(render({ kind: "tables", tables, truncated: false })).not.toContain("Only the start");
+  });
+
   test("say so when a lesson starts with no tables", () => {
     const html = render({ kind: "tables", tables: [] });
     expect(html).toContain("no tables");
