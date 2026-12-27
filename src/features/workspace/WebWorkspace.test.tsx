@@ -9,7 +9,7 @@ const STARTER = { "script.js": "", "style.css": "", "index.html": "<h1></h1>" };
 
 const render = (language: Language, starter: Record<string, string>) =>
   renderToStaticMarkup(
-    <Workspace course="c" language={language} lesson="l" starter={starter} checks={[]} next={{ href: "/", label: "Next" }}>
+    <Workspace course="c" language={language} lesson="l" starter={starter} checks={[]} title="A lesson" next={{ href: "/", label: "Next" }}>
       <p>Lesson text</p>
     </Workspace>,
   );

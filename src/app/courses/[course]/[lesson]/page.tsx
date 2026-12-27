@@ -47,6 +47,7 @@ export default async function LessonPage(props: Props) {
       lesson={lesson.slug}
       starter={lesson.starter}
       checks={lesson.checks}
+      title={lesson.title}
       next={next}
     >
       <p className="text-sm">

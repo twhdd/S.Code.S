@@ -44,6 +44,7 @@ export default async function ChallengePage(props: Props) {
       lesson={`challenges/${challenge.slug}`}
       starter={challenge.starter}
       checks={challenge.checks}
+      title={challenge.title}
       next={next}
       xp={CHALLENGE_XP}
     >

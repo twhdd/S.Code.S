@@ -11,6 +11,7 @@ function render(language: Language, starter: Files) {
       lesson="01-first-query"
       starter={starter}
       checks={[]}
+      title="A lesson"
       next={{ href: "/", label: "Next" }}
     >
       <p>Lesson text</p>

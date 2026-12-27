@@ -24,6 +24,8 @@ type Props = {
   lesson: string;
   starter: Files;
   checks: Check[];
+  /** The page's main heading, repeated for the phone views that hide the lesson. */
+  title: string;
   next: { href: string; label: string };
   children: ReactNode;
   /** What a first pass pays, when it is not a lesson. */
@@ -49,7 +51,7 @@ const SAVE_TEXT = {
   unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
 };
 
-export function Workspace({ course, language, lesson, starter, checks, next, children, xp, project }: Props) {
+export function Workspace({ course, language, lesson, starter, checks, title, next, children, xp, project }: Props) {
   const web = language === "web";
   const own = useMemo(() => editableFiles(language, starter), [language, starter]);
   const names = Object.keys(own);
@@ -171,6 +173,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
           </Button>
         ))}
       </div>
+      {tab !== "Lesson" && <h1 className="sr-only md:hidden">{title}</h1>}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div {...panel("Lesson")}>{children}</div>
         <div className="flex min-w-0 flex-col gap-4">

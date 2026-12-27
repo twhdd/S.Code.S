@@ -24,3 +24,15 @@ test("arrow keys, Home and End move between the phone's lesson parts", async ({ 
   // One tab stop for the row.
   await expect(page.getByRole("tablist", { name: "Lesson parts" }).locator('[tabindex="0"]')).toHaveCount(1);
 });
+
+test("every phone tab has the lesson's name as its one main heading", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toHaveCount(1);
+  for (const name of ["Lesson", "Code", "Result"]) {
+    await page.getByRole("tab", { name }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Make Python say something");
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+});

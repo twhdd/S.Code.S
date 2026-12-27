@@ -40,6 +40,7 @@ export default async function ProjectPage(props: Props) {
       lesson={`projects/${project.slug}`}
       starter={project.starter}
       checks={project.checks}
+      title={project.title}
       next={{ href: `/courses/${courseSlug}/`, label: "Back to the course" }}
       xp={PROJECT_XP[project.kind]}
       project={{ review: project.review, solution: project.solution }}
