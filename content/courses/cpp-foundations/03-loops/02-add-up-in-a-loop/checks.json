@@ -1,0 +1,26 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3 5 10 2",
+    "expected": "Total: 17",
+    "message": "The three amounts add up to 17.",
+    "hint": "Read the count first, then read that many numbers."
+  },
+  {
+    "id": "lines",
+    "type": "output",
+    "stdin": "4\n1\n1\n1\n20",
+    "expected": "Total: 23",
+    "message": "The total of all four amounts is 23.",
+    "hint": "Do not add the count itself."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "0",
+    "expected": "Total: 0",
+    "message": "With no amounts, the total is 0.",
+    "hint": "Start the total at 0."
+  }
+]

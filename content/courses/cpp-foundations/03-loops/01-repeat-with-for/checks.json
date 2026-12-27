@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Lap 1\nLap 2\nLap 3",
+    "message": "There should be one line for each of the 3 laps.",
+    "hint": "Count from 1 up to and including the number read."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "5",
+    "expected": "Lap 1\nLap 2\nLap 3\nLap 4\nLap 5",
+    "message": "The number of lines should follow the input.",
+    "hint": "Stop at the number you read."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "middle",
+    "type": "output",
+    "stdin": "red green stop blue",
+    "expected": "Words: 2",
+    "message": "Only the two words before stop count.",
+    "hint": "Leave the loop when the word is \"stop\"."
+  },
+  {
+    "id": "first",
+    "type": "output",
+    "stdin": "stop now",
+    "expected": "Words: 0",
+    "message": "Nothing comes before stop here.",
+    "hint": "Check for stop before you count."
+  },
+  {
+    "id": "never",
+    "type": "output",
+    "stdin": "one two three",
+    "expected": "Words: 3",
+    "message": "Without stop, every word counts.",
+    "hint": "End the loop when there are no more words."
+  }
+]

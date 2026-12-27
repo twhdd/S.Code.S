@@ -1,0 +1,26 @@
+[
+  {
+    "id": "twenty",
+    "type": "output",
+    "stdin": "20",
+    "expected": "4",
+    "message": "Halving 20 takes 4 steps.",
+    "hint": "Count one step on every turn."
+  },
+  {
+    "id": "sixty-four",
+    "type": "output",
+    "stdin": "64",
+    "expected": "6",
+    "message": "Halving 64 takes 6 steps.",
+    "hint": "Keep going until the number is 1."
+  },
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1",
+    "expected": "0",
+    "message": "1 needs no halving at all.",
+    "hint": "Check the number before the first halving."
+  }
+]

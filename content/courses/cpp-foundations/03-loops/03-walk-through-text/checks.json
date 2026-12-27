@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cat",
+    "type": "output",
+    "stdin": "cat",
+    "expected": "c.a.t.",
+    "message": "Each letter of cat needs a full stop after it.",
+    "hint": "Print the letter, then \".\", with no new line inside the loop."
+  },
+  {
+    "id": "longer",
+    "type": "output",
+    "stdin": "planet",
+    "expected": "p.l.a.n.e.t.",
+    "message": "Every letter of a longer word needs a full stop.",
+    "hint": "Use a loop, so any length works."
+  }
+]
