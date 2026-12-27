@@ -6,7 +6,7 @@ import { type Adapter, type Diagnostic, type Job, mainFile, type Outcome, type S
 const MAIN = mainFile("cpp");
 const LIBRARY = "/usr/lib/wasm32-wasip1";
 const BUILTINS = "/usr/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a";
-const DIAGNOSTIC = /^main\.cpp:(\d+):(\d+): (error|warning): (.*)$/gm;
+const DIAGNOSTIC = /^main\.cpp:(\d+):(\d+): (?:fatal )?(error|warning):(.*)$/gm;
 /** The most memory a learner program may grow to. Without it wasm32 allows 4 GB, which a browser tab cannot hold. */
 const MAX_MEMORY_BYTES = 256 * 1024 * 1024;
 

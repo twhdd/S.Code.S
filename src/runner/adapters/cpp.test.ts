@@ -42,6 +42,13 @@ describe("running C++", () => {
     expect(result.diagnostics[0]).toMatchObject({ file: "main.cpp", line: 3, severity: "error" });
   }, TEST_LIMIT_MS);
 
+  // clang calls a missing header a "fatal error", not an "error".
+  test("reports a mistyped include on its line", async () => {
+    const result = await run("#include <iostream>\n\n#include <iostrem>\nint main() {}");
+    expect(result.status).toBe("compile-error");
+    expect(result.diagnostics[0]).toMatchObject({ line: 3, severity: "error" });
+  }, TEST_LIMIT_MS);
+
   test("reports a link error", async () => {
     const result = await run("int f(); int main() { return f(); }");
     expect(result.status).toBe("compile-error");
