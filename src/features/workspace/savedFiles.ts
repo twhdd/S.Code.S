@@ -1,7 +1,8 @@
 /** Which files a learner edits, and how they are read back and written. */
 import { type Files, type Language, mainFile } from "../../runner/protocol";
-import type { Store } from "../../storage/store";
-import { dropDraft, newerDraft, writeDraft } from "./drafts";
+import { MAX_FILE_LENGTH } from "../../storage/schema";
+import type { Store, UnsavedLesson } from "../../storage/store";
+import { draftKeys, dropDraft, newerDraft, readDraft, writeDraft } from "./drafts";
 import { failedSaves, unsavedCode } from "./unsaved";
 
 /** Tabs come in this order; any other file follows. */
@@ -52,4 +53,24 @@ export async function writeFiles(store: Pick<Store, "saveFiles">, course: string
     if (unsavedCode.get(key) === code) unsavedCode.delete(key);
     failedSaves.delete(key);
   }
+}
+
+/** Text newer than what is stored, so an export can include it when saving has failed. */
+export function unsavedLessons(stored: { lessonSlug: string; files: Files; updatedAt: string }[]) {
+  const lessons = new Map<string, UnsavedLesson>();
+  for (const key of new Set([...unsavedCode.keys(), ...draftKeys()])) {
+    const parts = key.split("/");
+    const file = parts.pop()!;
+    const lessonSlug = parts.join("/");
+    const mine = stored.find((row) => row.lessonSlug === lessonSlug);
+    const text = unsavedCode.get(key) ?? newerDraft(key, mine?.files[file], mine?.updatedAt);
+    // Too large a text would stop the whole export from being imported.
+    if (text === undefined || text === mine?.files[file] || text.length > MAX_FILE_LENGTH) continue;
+    const lesson = lessons.get(lessonSlug) ?? { courseSlug: parts[0], lessonSlug, files: {} };
+    lesson.files = { ...lesson.files, [file]: text };
+    const draft = readDraft(key);
+    if (draft?.code === text && draft.at > (lesson.at ?? "")) lesson.at = draft.at;
+    lessons.set(lessonSlug, lesson);
+  }
+  return [...lessons.values()];
 }

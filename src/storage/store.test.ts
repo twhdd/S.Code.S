@@ -329,6 +329,24 @@ describe("export and import", () => {
     },
   );
 
+  test("an export includes text that could not be saved, and leaves what is stored alone", async () => {
+    const store = await used();
+    const mine = (await store.getState()).lessons;
+    const blob = await store.exportAll([
+      { courseSlug: COURSE, lessonSlug: `${COURSE}/b`, files: { "main.py": "unsaved" } },
+      { courseSlug: COURSE, lessonSlug: `${COURSE}/new`, files: { "main.py": "new" }, at: "2026-03-05T00:00:00.000Z" },
+    ]);
+    const { store: other } = fresh(new Date(2026, 2, 9));
+    await other.importAll(blob, "replace");
+    expect((await other.getLesson(COURSE, "b"))?.files).toEqual({ "main.py": "unsaved" });
+    expect(await other.getLesson(COURSE, "new")).toMatchObject({
+      status: "started",
+      files: { "main.py": "new" },
+      updatedAt: "2026-03-05T00:00:00.000Z",
+    });
+    expect((await store.getState()).lessons).toEqual(mine);
+  });
+
   test("merging does not pile up more than 20 attempts at a lesson", async () => {
     const { store: a } = fresh(new Date(2026, 2, 1));
     const { store: b } = fresh(new Date(2026, 2, 2));

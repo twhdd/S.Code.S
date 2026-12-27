@@ -23,6 +23,18 @@ export function readDraft(key: string): Draft | undefined {
   }
 }
 
+/** The keys of every spare copy. */
+export function draftKeys() {
+  try {
+    return Object.keys(localStorage)
+      .filter((name) => name.startsWith(PREFIX))
+      .map((name) => name.slice(PREFIX.length));
+  } catch (error) {
+    console.warn("Spare copies of code could not be read.", error);
+    return [];
+  }
+}
+
 /** The kept code, when it is newer than what is stored. */
 export function newerDraft(key: string, stored: string | undefined, updatedAt = "") {
   const draft = readDraft(key);

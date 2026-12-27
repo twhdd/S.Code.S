@@ -287,3 +287,27 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 }
+
+test("an export made while saving fails still holds what was typed", async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if ((window as { full?: boolean }).full) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+  });
+  await page.goto(LESSON);
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { full: true }));
+  await write(page, "typed = 1");
+  await expect(page.getByText("not being saved")).toBeVisible();
+  // A link, not a page load, so the text stays in this page. It asks first.
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("link", { name: "Progress" }).click();
+  const downloaded = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export progress" }).click();
+  const file = await (await downloaded).createReadStream();
+  let text = "";
+  for await (const chunk of file) text += chunk;
+  expect(text).toContain("typed = 1");
+});

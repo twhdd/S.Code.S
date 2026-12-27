@@ -41,6 +41,9 @@ export class ImportError extends Error {
   }
 }
 
+/** A lesson's text that is only in the page or its spare copy, to go into an export. */
+export type UnsavedLesson = { lessonSlug: string; courseSlug: string; files: Files; at?: string };
+
 export type RewardSummary = { gained: number; unlocked: string[] };
 
 function open(database: string) {
@@ -315,14 +318,26 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         }
       }),
 
-    async exportAll() {
+    async exportAll(unsaved: UnsavedLesson[] = []) {
       const exportedAt = now().toISOString();
       const { lessons, settings, ...rest } = await getState();
+      const rows = new Map(lessons.map((row) => [row.lessonSlug, row]));
+      for (const { lessonSlug, courseSlug, files, at } of unsaved) {
+        const mine = rows.get(lessonSlug);
+        rows.set(lessonSlug, {
+          status: "started",
+          ...mine,
+          lessonSlug,
+          courseSlug,
+          files: { ...mine?.files, ...files },
+          updatedAt: at ?? mine?.updatedAt ?? exportedAt,
+        });
+      }
       const data: ExportFile = {
         app: APP_ID,
         schemaVersion: SCHEMA_VERSION,
         exportedAt,
-        lessonProgress: lessons,
+        lessonProgress: [...rows.values()],
         ...rest,
         settings: { ...settings, lastExportAt: exportedAt },
       };

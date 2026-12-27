@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { progress } from "../../storage/app";
 import { localDate } from "../../storage/rules";
+import { unsavedLessons } from "../workspace/savedFiles";
 import { forgetUnsaved } from "../workspace/unsaved";
 
 type Props = {
@@ -38,7 +39,8 @@ export function DataSettings({ lastExportAt, courses, onChange }: Props) {
 
   const download = () =>
     act(async () => {
-      const url = URL.createObjectURL(await progress.exportAll());
+      const { lessons } = await progress.getState();
+      const url = URL.createObjectURL(await progress.exportAll(unsavedLessons(lessons)));
       const link = Object.assign(document.createElement("a"), {
         href: url,
         download: `scodes-progress-${localDate(new Date())}.json`,

@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createStore } from "../../storage/store";
 import { readDraft, writeDraft } from "./drafts";
-import { editableFiles, fileKey, restoreFiles, writeFiles } from "./savedFiles";
+import { editableFiles, fileKey, restoreFiles, unsavedLessons, writeFiles } from "./savedFiles";
 import { unsavedCode } from "./unsaved";
 
 /** Items are own properties, as in a browser, so `Object.keys` lists them. */
@@ -121,5 +121,32 @@ describe("backups of several files", () => {
       expect((await to.getLesson("web", "a"))?.files).toEqual(FILES);
       expect((await to.getLesson("python", "b"))?.files).toEqual({ "main.py": "print(1)" });
     }
+  });
+});
+
+describe("code that never reached the database", () => {
+  const stored = [{ lessonSlug: "python/a", files: { "main.py": "old" }, updatedAt: "2000-01-01T00:00:00.000Z" }];
+
+  test("is listed by lesson, with the time it was kept", () => {
+    writeDraft("python/a/main.py", "typed");
+    unsavedCode.set("python/projects/p/main.py", "this page only");
+    const lessons = unsavedLessons(stored);
+    expect(lessons).toEqual([
+      { courseSlug: "python", lessonSlug: "python/projects/p", files: { "main.py": "this page only" } },
+      {
+        courseSlug: "python",
+        lessonSlug: "python/a",
+        files: { "main.py": "typed" },
+        at: readDraft("python/a/main.py")!.at,
+      },
+    ]);
+  });
+
+  test("leaves out an old spare copy, saved text, and text too large to import again", () => {
+    localStorage.setItem("scodes-draft:python/a/main.py", JSON.stringify({ code: "stale", at: "1999-01-01T00:00:00.000Z" }));
+    unsavedCode.set("python/b/main.py", "x".repeat(200_001));
+    expect(unsavedLessons(stored)).toEqual([]);
+    unsavedCode.set("python/a/main.py", "old");
+    expect(unsavedLessons(stored)).toEqual([]);
   });
 });
