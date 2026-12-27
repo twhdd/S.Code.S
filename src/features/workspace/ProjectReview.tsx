@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import type { Files } from "../../runner/protocol";
 
 /** Shown once every check passes. The project is finished when each line has been ticked. */
 export function ReviewForm({ items, onFinish }: { items: string[]; onFinish: () => Promise<void> }) {
@@ -37,13 +38,17 @@ export function ReviewForm({ items, onFinish }: { items: string[]; onFinish: () 
   );
 }
 
-export function Comparison({ code, solution }: { code: string; solution: string }) {
+export function Comparison({ code, solution }: { code: Files; solution: Files }) {
+  const files = Object.keys(code);
+  const panes = files.flatMap((file) =>
+    [
+      { title: "Your code", text: code[file] },
+      { title: "Sample solution", text: solution[file] ?? "" },
+    ].map((pane) => (files.length > 1 ? { ...pane, title: `${pane.title}: ${file}` } : pane)),
+  );
   return (
     <section aria-label="Compare with a sample solution" className="mt-4 grid gap-4 lg:grid-cols-2">
-      {[
-        { title: "Your code", text: code },
-        { title: "Sample solution", text: solution },
-      ].map(({ title, text }) => (
+      {panes.map(({ title, text }) => (
         <div key={title} className="min-w-0">
           <h2 className="mb-2 font-bold">{title}</h2>
           <pre

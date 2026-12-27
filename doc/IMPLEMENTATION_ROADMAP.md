@@ -17,7 +17,7 @@ Four courses are written. Each has two projects, eight challenges and a cheat sh
 
 The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
 
-The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons first need a page preview and file tabs in the workspace. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
+The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. No web course is written yet. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
 
 M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
 import { mainFile, type Files, type Language } from "../../runner/protocol";
@@ -9,9 +9,11 @@ import { progress } from "../../storage/app";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
 import { Output, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
-import { useSavedCode } from "./useSavedCode";
-import { getRunner, resetRunner, stopRunner } from "./runner";
+import { editableFiles, sameFiles } from "./savedFiles";
+import { FileTabs, filePanel } from "./FileTabs";
+import { getPreview, getRunner, removePreview, resetRunner, stopRunner } from "./runner";
 import { readSetupTables } from "./setupTables";
+import { useSavedCode } from "./useSavedCode";
 
 const TABS = ["Lesson", "Code", "Result"] as const;
 type Tab = (typeof TABS)[number];
@@ -27,7 +29,7 @@ type Props = {
   /** What a first pass pays, when it is not a lesson. */
   xp?: number;
   /** A project passes only once its review is finished, and then shows the sample solution. */
-  project?: { review: string[]; solution: string };
+  project?: { review: string[]; solution: Files };
 };
 
 /** What the result panel says while a language that is slow to start is working. */
@@ -35,6 +37,9 @@ const BUSY_TEXT: Partial<Record<Language, string>> = {
   python: "Working. Python takes a moment to start the first time.",
   cpp: "Compiling. C++ takes a moment to start the first time.",
 };
+
+/** What the editor calls each kind of file in a web lesson. */
+const EDITOR_LANGUAGE: Record<string, string> = { html: "html", css: "css", js: "javascript" };
 
 const SAVE_TEXT = {
   untouched: "",
@@ -45,9 +50,14 @@ const SAVE_TEXT = {
 };
 
 export function Workspace({ course, language, lesson, starter, checks, next, children, xp, project }: Props) {
-  const FILE = mainFile(language);
-  const saved = useSavedCode(course, lesson, FILE, starter[FILE] ?? "");
-  const code = saved.code ?? "";
+  const web = language === "web";
+  const own = useMemo(() => editableFiles(language, starter), [language, starter]);
+  const names = Object.keys(own);
+  const [file, setFile] = useState(names[0]);
+  const saved = useSavedCode(course, lesson, own);
+  const code = saved.code ?? own;
+  const previewHost = useRef<HTMLDivElement>(null);
+  const [previewed, setPreviewed] = useState(false);
   const [input, setInput] = useState("");
   const [tab, setTab] = useState<Tab>("Lesson");
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
@@ -55,7 +65,13 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const showsSetupTables = language === "sql" && starter["setup.sql"] !== undefined;
 
   // Leaving the lesson ends anything still running.
-  useEffect(() => () => void stopRunner(), []);
+  useEffect(
+    () => () => {
+      stopRunner();
+      removePreview();
+    },
+    [],
+  );
 
   async function start(work: () => Promise<Outcome>) {
     setTab("Result");
@@ -69,12 +85,19 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
     }
   }
 
-  const files = { ...starter, [FILE]: code };
+  const files = { ...starter, ...code };
+  const show = () => {
+    setPreviewed(true);
+    return getPreview(previewHost.current!).run({ language, files });
+  };
   const run = () =>
-    start(async () => ({ kind: "run", result: await getRunner().run({ language, files, stdin: input }) }));
+    start(async () => ({
+      kind: "run",
+      result: web ? await show() : await getRunner().run({ language, files, stdin: input }),
+    }));
   const showTables = () =>
     start(() =>
-      readSetupTables((query) => getRunner().run({ language, files: { ...starter, [FILE]: query }, stdin: "" })),
+      readSetupTables((query) => getRunner().run({ language, files: { ...starter, [mainFile(language)]: query }, stdin: "" })),
     );
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
@@ -95,6 +118,8 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const submit = () =>
     start(async () => {
       void saved.flush();
+      // The page on show is brought up to date with what is being checked. It does not decide anything.
+      if (web) show().catch((error) => console.warn("The preview could not be shown.", error));
       const report = await getRunner().check({ language, files, checks });
       if (report.stopped) return { kind: "check", report };
       // A project is not passed until its review is finished, so there is nothing to record yet.
@@ -115,7 +140,8 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const plainTitle = lesson.startsWith("challenges/") ? "Challenge passed" : "Lesson passed";
   const passedTitle = !project ? plainTitle : saved.passed ? "Project complete" : "All checks passed";
   const resetCode = () => {
-    if (window.confirm("Replace your code with the starter code?")) saved.reset();
+    const question = names.length > 1 ? "all your files with the starter files" : "your code with the starter code";
+    if (window.confirm(`Replace ${question}?`)) saved.reset();
   };
 
   /** Below 960 px one panel shows at a time. They stay mounted, so nothing is lost. */
@@ -159,12 +185,24 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
                 Reset code
               </Button>
             </div>
+            {web && <FileTabs files={names} selected={file} onSelect={setFile} />}
             {saved.code === null ? (
               <EditorPlaceholder />
             ) : (
-              <CodeEditor key={saved.revision} value={code} onChange={saved.edit} language={language} />
+              // Every file keeps its own editor, so switching tabs keeps its undo history.
+              names.map((name) => (
+                <div key={name} {...(web && filePanel(name, file))}>
+                  <CodeEditor
+                    key={saved.revision}
+                    value={code[name]}
+                    onChange={(text) => saved.edit({ [name]: text })}
+                    language={web ? (EDITOR_LANGUAGE[name.split(".").pop()!] ?? "plaintext") : language}
+                    label={web ? `${name} code` : "Code"}
+                  />
+                </div>
+              ))
             )}
-            {language !== "sql" && (
+            {language !== "sql" && !web && (
               <label className="mt-3 block text-sm font-bold">
                 Program input
                 <textarea
@@ -196,6 +234,13 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
             </Link>
           </div>
           <div {...panel("Result")}>
+            {web && (
+              <section aria-label="Page preview" className="mb-4">
+                <h2 className="mb-1 text-sm font-bold">Your page</h2>
+                {!previewed && <p className="text-sm text-ink-muted">Press Run to see your page.</p>}
+                <div ref={previewHost} />
+              </section>
+            )}
             <section aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
               <Output
                 outcome={outcome}
@@ -204,13 +249,13 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
                 busyText={BUSY_TEXT[language] ?? "Working."}
               />
               {toReview &&
-                (toReview.code === code ? (
+                (sameFiles(code, toReview.code ?? null) ? (
                   <ReviewForm items={project!.review} onFinish={() => finish(toReview.report)} />
                 ) : (
                   <p className="mt-4">Your code has changed since these checks ran. Submit again to finish.</p>
                 ))}
             </section>
-            {project && done && saved.code !== null && <Comparison code={code} solution={project.solution} />}
+            {project && done && saved.code !== null && <Comparison code={code} solution={{ ...starter, ...project.solution }} />}
           </div>
         </div>
       </div>

@@ -5,6 +5,17 @@ import type { Course, Lesson } from "./load";
 
 type Run = (job: Job) => Promise<RunResult>;
 
+/** The learner has a tab for each starter file and no way to add one. */
+function pageProblems({ starter, solution, wrong }: Lesson): string[] {
+  const answers = [{ name: "solution", files: solution }, ...wrong.map((w) => ({ name: `wrong/${w.name}`, files: w.files }))];
+  const extra = answers.flatMap(({ name, files }) =>
+    Object.keys(files)
+      .filter((file) => !(file in starter))
+      .map((file) => `${name}/${file} is not in the starter.`),
+  );
+  return "index.html" in starter ? extra : ["the starter has no index.html.", ...extra];
+}
+
 async function lessonProblems(lesson: Lesson, language: Course["language"], run: Run): Promise<string[]> {
   // The app runs every answer with the starter's other files, such as a SQL lesson's setup data.
   const withStarter = (files: Files): Files => ({ ...lesson.starter, ...files });
@@ -12,6 +23,7 @@ async function lessonProblems(lesson: Lesson, language: Course["language"], run:
   const failed = async (files: Files) => (await check(files)).results.filter((r) => !r.passed).map((r) => r.id);
   const statusOf = async (files: Files) => (await run({ language, files: withStarter(files), stdin: "" })).status;
   const problems: string[] = [];
+  if (language === "web") problems.push(...pageProblems(lesson));
 
   const solution = await failed(lesson.solution);
   problems.push(...solution.map((id) => `the solution fails "${id}".`));
@@ -25,10 +37,10 @@ async function lessonProblems(lesson: Lesson, language: Course["language"], run:
       continue;
     }
     // Such an answer fails every check, so it says nothing about the one it names.
-    // SQL has no compile step, so a broken query reports "error" when it runs; that counts too.
+    // SQL and web pages have no compile step, so a broken one reports "error" when it runs; that counts too.
     const status = await statusOf(files);
     if (status === "compile-error") problems.push(`wrong/${name} has a syntax error.`);
-    else if (language === "sql" && status === "error") problems.push(`wrong/${name} does not run.`);
+    else if ((language === "sql" || language === "web") && status === "error") problems.push(`wrong/${name} does not run.`);
     else if (!(await failed(files)).includes(id)) problems.push(`wrong/${name} is not caught by "${id}".`);
   }
   return problems;

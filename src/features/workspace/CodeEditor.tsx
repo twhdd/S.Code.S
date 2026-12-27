@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import type { Language } from "../../runner/protocol";
 
 type EditorModule = typeof import("../editor/monaco");
 
@@ -14,9 +13,10 @@ function loadStyles() {
 }
 
 /** Monaco, or a plain text box if it cannot be loaded. */
-type Props = { value: string; onChange: (value: string) => void; language: Language };
+/** `language` is the editor's name for it, and `label` what a screen reader calls the box. */
+type Props = { value: string; onChange: (value: string) => void; language: string; label?: string };
 
-export function CodeEditor({ value, onChange, language }: Props) {
+export function CodeEditor({ value, onChange, language, label = "Code" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef({ value, onChange });
   const [failed, setFailed] = useState(false);
@@ -33,7 +33,7 @@ export function CodeEditor({ value, onChange, language }: Props) {
     import(/* turbopackIgnore: true */ /* webpackIgnore: true */ address)
       .then(({ createEditor }: EditorModule) => {
         const changed = (next: string) => latest.current.onChange(next);
-        if (!left) dispose = createEditor(host.current!, latest.current.value, changed, language);
+        if (!left) dispose = createEditor(host.current!, latest.current.value, changed, language, label);
       })
       .catch((error) => {
         console.warn("The code editor did not start, so a plain text box is shown.", error);
@@ -43,12 +43,12 @@ export function CodeEditor({ value, onChange, language }: Props) {
       left = true;
       dispose?.();
     };
-  }, [language]);
+  }, [language, label]);
 
   if (failed) {
     return (
       <textarea
-        aria-label="Code"
+        aria-label={label}
         className="h-80 w-full rounded-panel border border-line bg-panel p-3 font-mono"
         spellCheck={false}
         value={value}

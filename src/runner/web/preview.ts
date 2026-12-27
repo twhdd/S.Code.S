@@ -12,6 +12,13 @@ const HARNESS = `(() => {
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
     console[name] = (...values) => up({ type: "out", stream, text: values.map(show).join(" ") + "\\n" });
   }
+  // A link to a part of this page would be taken as leaving it, which the runner blocks.
+  addEventListener("click", (event) => {
+    const link = event.target.closest?.('a[href^="#"]');
+    if (!link || event.defaultPrevented) return;
+    event.preventDefault();
+    (document.getElementById(link.getAttribute("href").slice(1)) ?? document.documentElement).scrollIntoView();
+  });
   let started = 0;
   window.__guard = () => {
     if (!started) { started = performance.now(); setTimeout(() => (started = 0)); }
@@ -122,7 +129,7 @@ export function runPreview(job: Job, write: Write, done: (outcome: Outcome) => v
   const frame = document.createElement("iframe");
   frame.setAttribute("sandbox", "allow-scripts");
   frame.title = "Your page";
-  frame.style.cssText = "border:0;width:100%;height:100vh;background:#fff";
+  frame.style.cssText = "display:block;border:0;width:100%;height:100vh;background:#fff";
   let finished = false;
 
   const finish = (outcome: Outcome) => {

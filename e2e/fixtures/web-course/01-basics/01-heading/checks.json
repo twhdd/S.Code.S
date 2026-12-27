@@ -1,0 +1,5 @@
+[
+  { "id": "green", "type": "dom", "selector": "h1", "text": "Fruit", "style": "color", "value": "rgb(0, 128, 0)", "message": "Make the heading green." },
+  { "id": "items", "type": "dom", "selector": "li", "count": 2, "message": "Add two list items." },
+  { "id": "colour", "type": "source", "construct": "color", "message": "Set a color." }
+]

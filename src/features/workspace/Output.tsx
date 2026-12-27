@@ -1,5 +1,5 @@
 import type { CheckReport } from "../../runner/checks";
-import type { Language, RunResult, Table } from "../../runner/protocol";
+import type { Diagnostic, Files, Language, RunResult, Table } from "../../runner/protocol";
 import { ACHIEVEMENTS } from "../../storage/rules";
 import type { RewardSummary } from "../../storage/store";
 
@@ -12,11 +12,12 @@ export type Outcome =
   /** The tables a lesson starts with, for SQL. */
   | { kind: "tables"; tables: NamedTable[]; truncated?: boolean }
   /** `code` is what was checked. `finished` and `unrecorded` belong to projects. */
-  | { kind: "check"; report: CheckReport; reward?: RewardSummary; code?: string; finished?: boolean; unrecorded?: boolean }
+  | { kind: "check"; report: CheckReport; reward?: RewardSummary; code?: Files; finished?: boolean; unrecorded?: boolean }
   | { kind: "unavailable"; message: string };
 
 const IDLE_TEXT: Partial<Record<Language, string>> = {
   sql: "Run your query to see the rows it returns.",
+  web: "Press Run to see your page. What it logs appears here.",
 };
 
 const CUT_TEXT = "Only the start of the output is shown.";
@@ -82,6 +83,10 @@ function Tables({ tables, caption }: { tables: NamedTable[]; caption: (index: nu
   );
 }
 
+/** A web page has several files, so a line number alone does not say where. */
+const where = (item: Diagnostic, language: Language) =>
+  language === "web" ? `${item.file}, line ${item.line}` : `Line ${item.line}`;
+
 type Props = {
   outcome: Outcome;
   language: Language;
@@ -119,8 +124,8 @@ export function Output({ outcome, language, passedTitle, busyText }: Props) {
           <p key={slug}>Achievement unlocked: {ACHIEVEMENTS.find((item) => item.slug === slug)?.title}</p>
         ))}
         {diagnostics.map((item) => (
-          <p key={`${item.line}:${item.message}`} className="font-mono text-sm">
-            Line {item.line}: {item.message}
+          <p key={`${item.file}:${item.line}:${item.message}`} className="font-mono text-sm">
+            {where(item, language)}: {item.message}
           </p>
         ))}
         <ul className="mt-2 space-y-2">
@@ -149,13 +154,13 @@ export function Output({ outcome, language, passedTitle, busyText }: Props) {
       {/* A SQL error is already in stderr, so its line number would only repeat it. */}
       {!isSql &&
         diagnostics.map((item) => (
-          <p key={`${item.line}:${item.message}`} className="font-mono text-sm text-fail">
-            Line {item.line}: {item.message}
+          <p key={`${item.file}:${item.line}:${item.message}`} className="font-mono text-sm text-fail">
+            {where(item, language)}: {item.message}
           </p>
         ))}
       {status === "stopped" && <p>Stopped.</p>}
       {status === "timeout" && <p>Stopped after running too long. Look for a loop that never ends.</p>}
-      {status === "ok" && !stdout && !stderr && !tables.length && (
+      {status === "ok" && !stdout && !stderr && !tables.length && language !== "web" && (
         <p className="text-ink-muted">
           {isSql ? "The query ran but returned no table to show." : "The program printed nothing."}
         </p>

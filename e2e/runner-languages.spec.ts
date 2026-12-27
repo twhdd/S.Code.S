@@ -253,6 +253,15 @@ test("web: runs the page's scripts and styles where the page links them", async 
   expect(report.passed, JSON.stringify(report)).toBe(true);
 });
 
+test("web: a link to part of the page stays on the page", async ({ page }) => {
+  await open(page);
+  const html = '<a href="#end">Go to the end</a><div style="height:3000px"></div><h2 id="end">The end</h2><div style="height:3000px"></div>';
+  await run(page, "web", { "index.html": html });
+  const shown = page.frameLocator("iframe").frameLocator("iframe");
+  await shown.getByRole("link").click();
+  await expect(shown.getByRole("heading")).toBeInViewport();
+});
+
 test("web: an endless loop is stopped and the next run works", async ({ page }) => {
   await open(page);
   const looping = await run(page, "web", { "index.html": "<p>a</p>", "script.js": "while (true) {}" });

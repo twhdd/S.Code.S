@@ -6,6 +6,10 @@ import { describe, expect, test } from "vitest";
 const source = readFileSync(path.join(process.cwd(), "src/features/editor/monaco.ts"), "utf8");
 
 describe("the editor", () => {
+  test.each(["html", "css"])("registers %s highlighting for web lessons", (language) => {
+    expect(source).toContain(`import "monaco-editor/languages/definitions/${language}/register.js";`);
+  });
+
   test("registers SQL highlighting, as it does for the other languages", () => {
     expect(source).toContain('import "monaco-editor/languages/definitions/sql/register.js";');
   });
