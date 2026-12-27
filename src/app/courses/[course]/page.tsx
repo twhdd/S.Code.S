@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { COURSES } from "@/features/catalog/courses";
 import { getCourse, writtenCourses } from "@/features/content/courses";
 import { LessonList } from "@/features/progress/LessonList";
@@ -24,6 +25,11 @@ export default async function CoursePage({ params }: Props) {
       <p className="mt-3 text-ink-muted">
         {lessons.length} lessons so far, about <span>{minutes} minutes</span>. Start anywhere.
       </p>
+      {course.cheatsheet && (
+        <Link href={`/courses/${slug}/cheatsheet/`} className="inline-flex min-h-11 items-center text-accent underline">
+          Cheat sheet
+        </Link>
+      )}
       <LessonList
         course={slug}
         chapters={course.chapters.map((chapter) => ({

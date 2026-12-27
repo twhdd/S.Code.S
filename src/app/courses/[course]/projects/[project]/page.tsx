@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { CheatSheetLink } from "@/features/content/CheatSheetLink";
 import { getCourse, writtenCourses } from "@/features/content/courses";
+import { LessonText } from "@/features/content/LessonText";
 import { Workspace } from "@/features/workspace/Workspace";
 import { PROJECT_XP } from "../../../../../storage/rules";
 
@@ -47,10 +47,11 @@ export default async function ProjectPage(props: Props) {
           {course.title}
         </Link>{" "}
         <span className="text-ink-muted">· Project</span>
+        {course.cheatsheet && <CheatSheetLink course={courseSlug} />}
       </p>
       <h1 className="text-3xl font-bold">{project.title}</h1>
       <div className="lesson-text mt-4">
-        <Markdown remarkPlugins={[remarkGfm]}>{project.instructions}</Markdown>
+        <LessonText>{project.instructions}</LessonText>
       </div>
     </Workspace>
   );

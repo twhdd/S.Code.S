@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Markdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { CheatSheetLink } from "@/features/content/CheatSheetLink";
 import { getCourse, writtenCourses } from "@/features/content/courses";
+import { LessonText } from "@/features/content/LessonText";
 import { Workspace } from "@/features/workspace/Workspace";
 
 export const dynamicParams = false;
@@ -55,10 +55,11 @@ export default async function LessonPage(props: Props) {
         <span className="text-ink-muted">
           · Lesson {index + 1} of {lessons.length}
         </span>
+        {course.cheatsheet && <CheatSheetLink course={courseSlug} />}
       </p>
       <h1 className="text-3xl font-bold">{lesson.title}</h1>
       <div className="lesson-text mt-4">
-        <Markdown remarkPlugins={[remarkGfm]}>{lesson.instructions}</Markdown>
+        <LessonText>{lesson.instructions}</LessonText>
       </div>
     </Workspace>
   );

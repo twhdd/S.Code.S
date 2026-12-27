@@ -78,6 +78,12 @@ describe("projects", () => {
   });
 });
 
+test("a course may have a cheat sheet", async () => {
+  expect((await loadCourse(course)).cheatsheet).toBeUndefined();
+  await put("cheatsheet.md", "## Printing\r\nUse print().\r\n");
+  expect((await loadCourse(course)).cheatsheet).toBe("## Printing\nUse print().\n");
+});
+
 describe("loading a course", () => {
   test("reads chapters and lessons in folder order", async () => {
     await put("01-basics/02-again/lesson.md", "---\r\nslug: again\r\ntitle: Again\r\nminutes: 3\r\n---\r\nAgain.\r\n");

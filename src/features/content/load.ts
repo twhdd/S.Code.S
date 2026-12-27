@@ -23,7 +23,14 @@ export type Lesson = {
 export type Chapter = { title: string; lessons: Lesson[] };
 /** A lesson with more to it: what it is worth, and what the learner confirms once it passes. */
 export type Project = Lesson & { kind: "checkpoint" | "final"; review: string[] };
-export type Course = { title: string; language: Language; chapters: Chapter[]; projects: Project[] };
+export type Course = {
+  title: string;
+  language: Language;
+  chapters: Chapter[];
+  projects: Project[];
+  /** Markdown, when the course has one. */
+  cheatsheet?: string;
+};
 
 /** The one folder of a course that is not a chapter. */
 const PROJECTS = "projects";
@@ -165,5 +172,9 @@ export async function loadCourse(directory: string): Promise<Course> {
       };
     }),
   );
-  return { ...course, chapters, projects };
+  const cheatsheet = await read(path.join(directory, "cheatsheet.md")).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== "ENOENT") throw error;
+    return undefined;
+  });
+  return { ...course, chapters, projects, cheatsheet };
 }
