@@ -1,0 +1,6 @@
+[
+  { "id": "two-prices", "type": "output", "stdin": "3\n4\n0", "expected": "Total: 7", "message": "For 3, 4 and 0, print Total: 7.", "hint": "Turn each price into a number with Number() before you add it." },
+  { "id": "many", "type": "output", "stdin": "1\n2\n3\n4\n5\n0", "expected": "Total: 15", "message": "The program should read until it meets 0.", "hint": "Read inside the loop, and break when the price is 0." },
+  { "id": "nothing", "type": "output", "stdin": "0", "expected": "Total: 0", "message": "If the first price is 0, the total is 0.", "hint": "Start the total at 0 before the loop." },
+  { "id": "uses-break", "type": "source", "construct": "BreakStatement", "message": "The program does not leave its loop with break.", "hint": "Inside the loop, write if (price === 0) { break; }" }
+]

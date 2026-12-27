@@ -1,0 +1,4 @@
+[
+  { "id": "hops", "type": "output", "expected": "Hop\nHop\nHop\nSplash", "message": "Print Hop three times, then Splash once.", "hint": "Count from 0 while the counter is less than 3, and print Splash after the closing curly bracket." },
+  { "id": "uses-for", "type": "source", "construct": "ForStatement", "message": "The program has no for loop.", "hint": "Start with for (let turn = 0; turn < 3; turn += 1) {" }
+]

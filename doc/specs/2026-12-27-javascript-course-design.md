@@ -21,4 +21,11 @@ arithmetic, template literals, input and `if`.
 
 ## Left out
 
-Loops, functions and later chapters; projects, challenges and a cheat sheet for JavaScript.
+Functions and later chapters (loops came next, below); projects, challenges and a cheat sheet for JavaScript.
+
+## Chapter 2: loops
+
+Choices not yet confirmed by the owner. Six lessons in `02-loops/`: `for`, using the counter,
+running total, `for...of`, `while`, and `while (true)` with `break`. It follows the order of the
+Python loops chapter. `Number()` and `<`, `<=`, `>`, `+=` are taught here, where first needed.
+Every lesson requires its loop with a source check.

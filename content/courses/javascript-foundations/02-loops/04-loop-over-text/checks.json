@@ -1,0 +1,5 @@
+[
+  { "id": "cheese", "type": "output", "stdin": "cheese", "expected": "3", "message": "cheese has 3 of the letter e.", "hint": "Add 1 to a count each time the letter equals \"e\"." },
+  { "id": "none", "type": "output", "stdin": "kiwi", "expected": "0", "message": "kiwi has no e, so print 0.", "hint": "Start the count at 0 and print it after the loop." },
+  { "id": "uses-for-of", "type": "source", "construct": "ForOfStatement", "message": "The program has no for...of loop.", "hint": "Write for (const letter of word) {" }
+]

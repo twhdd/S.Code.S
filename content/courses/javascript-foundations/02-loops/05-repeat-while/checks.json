@@ -1,0 +1,5 @@
+[
+  { "id": "from-three", "type": "output", "stdin": "3", "expected": "3\n2\n1\nGo!", "message": "With 3, count 3, 2, 1 and then Go!", "hint": "Print the number, then take 1 away, while it is more than 0." },
+  { "id": "from-one", "type": "output", "stdin": "1", "expected": "1\nGo!", "message": "With 1, print 1 and then Go!", "hint": "Start from the number you read." },
+  { "id": "uses-while", "type": "source", "construct": "WhileStatement", "message": "The program has no while loop.", "hint": "Start the loop with while (number > 0) {" }
+]

@@ -1,0 +1,5 @@
+[
+  { "id": "to-four", "type": "output", "stdin": "4", "expected": "Step 1\nStep 2\nStep 3\nStep 4", "message": "With 4, print Step 1 to Step 4, one on each line.", "hint": "Start the counter at 1 and use <= so the last step is included." },
+  { "id": "to-two", "type": "output", "stdin": "2", "expected": "Step 1\nStep 2", "message": "The steps should stop at the number read.", "hint": "Compare the counter with the number you read." },
+  { "id": "uses-for", "type": "source", "construct": "ForStatement", "message": "The program has no for loop.", "hint": "Write for (let step = 1; step <= steps; step += 1) {" }
+]

@@ -1,0 +1,5 @@
+[
+  { "id": "four-days", "type": "output", "stdin": "4", "expected": "10", "message": "With 4, print only 10.", "hint": "Print the total once, after the loop." },
+  { "id": "hundred-days", "type": "output", "stdin": "100", "expected": "5050", "message": "With 100, the total is 5050.", "hint": "Start the total at 0 and add each day's coins to it." },
+  { "id": "uses-for", "type": "source", "construct": "ForStatement", "message": "The program has no for loop.", "hint": "Count the days with for (let day = 1; day <= days; day += 1) {" }
+]
