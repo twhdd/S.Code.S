@@ -38,6 +38,10 @@ S.Code.S is a free app for learning to program by writing and running real code.
 - No analytics and no third-party requests at run time.
 - Runs in current Chrome, Edge, Firefox and Safari.
 
+Every feature handles these states: first use, loading, empty, error, storage unavailable or full, and reduced motion.
+
+Achievements are data-defined, triggered by lessons completed, course completed, streak length, project passed, and a lesson passed after several failed attempts. The last rewards persistence, which matters more to beginners than speed.
+
 ## Dropped by decision
 
 Certificates, AI assistant, open-ended project editor, custom addresses, mentoring, live sessions, career help, classrooms and community features. Accounts, public profiles and portfolios went with them, since nothing remaining needs a server.

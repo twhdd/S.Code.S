@@ -87,8 +87,8 @@ A is my call, not yet confirmed by the owner. It does the job with the least cha
 
 ## Changes from earlier documents
 
-`USER_FLOW_DIAGRAMS.md` puts the checkpoint project between early and later chapters. This one goes
-after the last chapter, because it needs lists, which that chapter teaches.
+The early plan put the checkpoint project between early and later chapters. This one goes after the
+last chapter, because it needs lists, which that chapter teaches.
 
 `DATABASE_SCHEMA.md` says a `selfReview` field is added for projects. It is not: finishing needs every
 box ticked, so "completed" already says it. That document is updated with the build.
