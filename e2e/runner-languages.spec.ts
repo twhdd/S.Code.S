@@ -270,6 +270,16 @@ test("web: a link to part of the page stays on the page", async ({ page }) => {
   await expect(shown.getByRole("heading")).toBeInViewport();
 });
 
+test("web: a link to another page leaves the learner's page on show", async ({ page }) => {
+  await open(page);
+  await run(page, "web", { "index.html": '<h1>Here</h1><a href="https://example.com/">Away</a>' });
+  const shown = page.frameLocator("iframe").frameLocator("iframe");
+  await shown.getByRole("link").click();
+  // Long enough for a navigation to have replaced the page.
+  await page.waitForTimeout(500);
+  await expect(shown.getByRole("heading", { name: "Here" })).toBeVisible();
+});
+
 test("web: an endless loop is stopped and the next run works", async ({ page }) => {
   await open(page);
   const looping = await run(page, "web", { "index.html": "<p>a</p>", "script.js": "while (true) {}" });

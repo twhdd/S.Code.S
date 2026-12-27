@@ -12,12 +12,16 @@ const HARNESS = `(() => {
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
     console[name] = (...values) => up({ type: "out", stream, text: values.map(show).join(" ") + "\\n" });
   }
-  // A link to a part of this page would be taken as leaving it, which the runner blocks.
+  // The runner blocks leaving the page, and a blocked link would replace it with an error icon.
+  // So a link to a part of the page only scrolls there, and any other link does nothing.
   addEventListener("click", (event) => {
-    const link = event.target.closest?.('a[href^="#"]');
+    const link = event.target.closest?.("a[href]");
     if (!link || event.defaultPrevented) return;
+    const href = link.getAttribute("href");
+    if (href.startsWith("javascript:")) return;
     event.preventDefault();
-    (document.getElementById(link.getAttribute("href").slice(1)) ?? document.documentElement).scrollIntoView();
+    if (href.startsWith("#")) (document.getElementById(href.slice(1)) ?? document.documentElement).scrollIntoView();
+    else up({ type: "out", stream: "stderr", text: "Links to other pages do not open in this preview.\\n" });
   });
   let started = 0;
   window.__guard = () => {
