@@ -7,6 +7,8 @@ const MAIN = mainFile("cpp");
 const LIBRARY = "/usr/lib/wasm32-wasip1";
 const BUILTINS = "/usr/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a";
 const DIAGNOSTIC = /^main\.cpp:(\d+):(\d+): (error|warning): (.*)$/gm;
+/** The most memory a learner program may grow to. Without it wasm32 allows 4 GB, which a browser tab cannot hold. */
+const MAX_MEMORY_BYTES = 256 * 1024 * 1024;
 
 /** The shape the WASI shim needs from a program: its memory and its entry point. */
 type StartableInstance = { exports: { memory: WebAssembly.Memory; _start: () => unknown } };
@@ -31,7 +33,12 @@ function createLog() {
   const sink = (bytes: Uint8Array | null) => {
     if (bytes) text += decoder.decode(bytes, { stream: true });
   };
-  return { options: { stdout: sink, stderr: sink }, text: () => text };
+  // decode() with no input flushes a partial character left at the end, as a replacement character.
+  const read = () => {
+    text += decoder.decode();
+    return text;
+  };
+  return { options: { stdout: sink, stderr: sink }, text: read };
 }
 
 function parseDiagnostics(text: string): Diagnostic[] {
@@ -56,7 +63,7 @@ async function build(runLLVM: Command, headers: StandardHeaders, source: string)
     );
     const linked = await runLLVM(
       ["wasm-ld", "-m", "wasm32", `-L${LIBRARY}`, `${LIBRARY}/crt1-command.o`, "main.o",
-        "-lc++", "-lc++abi", "-lc", BUILTINS, "-o", "a.wasm"],
+        "-lc++", "-lc++abi", "-lc", BUILTINS, `--max-memory=${MAX_MEMORY_BYTES}`, "-o", "a.wasm"],
       { "main.o": fileBytes(objects, "main.o") },
       log.options,
     );
@@ -76,14 +83,20 @@ async function runProgram(module: WebAssembly.Module, stdin: string, write: Writ
   const decoders = { stdout: new TextDecoder(), stderr: new TextDecoder() };
   const toConsole = (stream: Stream) =>
     new ConsoleStdout((bytes) => write(stream, decoders[stream].decode(bytes, { stream: true })));
+  // Writes out a character the program left half-written, before any message about how it ended.
+  const flush = () => {
+    for (const stream of ["stdout", "stderr"] as const) {
+      const rest = decoders[stream].decode();
+      if (rest) write(stream, rest);
+    }
+  };
   const wasi = new WASI([], [], [new OpenFile(new File(encode(stdin))), toConsole("stdout"), toConsole("stderr")]);
+  let code: number;
   try {
     const instance = await WebAssembly.instantiate(module, { wasi_snapshot_preview1: wasi.wasiImport });
-    const code = wasi.start(instance as StartableInstance);
-    if (code === 0) return { status: "ok", diagnostics: [] };
-    write("stderr", `The program ended with code ${code}.\n`);
-    return { status: "error", diagnostics: [] };
+    code = wasi.start(instance as StartableInstance);
   } catch (error) {
+    flush();
     // A trap, or a stack overflow that the engine reports as a RangeError.
     if (error instanceof RangeError || error instanceof WebAssembly.RuntimeError) {
       write("stderr", `The program crashed: ${error.message}\n`);
@@ -91,6 +104,10 @@ async function runProgram(module: WebAssembly.Module, stdin: string, write: Writ
     }
     throw error;
   }
+  flush();
+  if (code === 0) return { status: "ok", diagnostics: [] };
+  write("stderr", `The program ended with code ${code}.\n`);
+  return { status: "error", diagnostics: [] };
 }
 
 /** Compiles C++ in the browser and runs it. Keeps the last build, so several inputs compile once. */

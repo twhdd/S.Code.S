@@ -60,6 +60,30 @@ describe("running C++", () => {
     expect(await run(hello, "Sam")).toMatchObject({ status: "ok", stdout: "hi Sam\n" });
   }, TEST_LIMIT_MS);
 
+  // 512 MB in total, above the 256 MB limit. malloc is not used: past the limit it returns null,
+  // and a loop that ignores null never ends.
+  test("says when a program allocates past the memory limit, and the next run works", async () => {
+    const crash = await run(
+      "#include <iostream>\nint main() { for (int i = 0; i < 8; ++i) { char* p = new char[1 << 26]; p[0] = 1; } std::cout << \"done\\n\"; }",
+    );
+    expect(crash.status).toBe("error");
+    expect(crash.stderr).toContain("crashed");
+    expect(await run(hello, "Sam")).toMatchObject({ status: "ok", stdout: "hi Sam\n" });
+  }, TEST_LIMIT_MS);
+
+  test("returns null from malloc once the memory limit is reached", async () => {
+    const result = await run(
+      "#include <cstdlib>\n#include <iostream>\n" +
+        "int main() { for (int i = 0; i < 100; ++i) { if (!std::malloc(1 << 26)) { std::cout << \"null\\n\"; return 0; } } }",
+    );
+    expect(result).toMatchObject({ status: "ok", stdout: "null\n" });
+  }, TEST_LIMIT_MS);
+
+  test("writes a trailing partial character as a replacement character", async () => {
+    const result = await run("#include <iostream>\nint main() { std::cout.put('\\xE2'); }");
+    expect(result.stdout).toBe("\uFFFD");
+  }, TEST_LIMIT_MS);
+
   test("says when main returns a failure code", async () => {
     const result = await run("int main() { return 3; }");
     expect(result.status).toBe("error");
