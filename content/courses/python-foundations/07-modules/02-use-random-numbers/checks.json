@@ -1,0 +1,25 @@
+[
+  {
+    "id": "seven",
+    "type": "output",
+    "stdin": "7\n",
+    "expected": "7\nTrue",
+    "message": "Print the number, then True.",
+    "hint": "When both ends are equal, randint has one possible answer."
+  },
+  {
+    "id": "two",
+    "type": "output",
+    "stdin": "2\n",
+    "expected": "2\nTrue",
+    "message": "Use the number from the input for both ends.",
+    "hint": "Write random.randint(low, low)."
+  },
+  {
+    "id": "uses-import",
+    "type": "source",
+    "construct": "Import",
+    "message": "Import the random module.",
+    "hint": "Start with import random"
+  }
+]

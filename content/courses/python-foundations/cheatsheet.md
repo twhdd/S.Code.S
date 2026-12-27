@@ -109,3 +109,26 @@ class Book:
 
 print(Book("Emma").shout())
 ```
+
+## Modules
+
+```python
+import math
+from datetime import date
+
+math.sqrt(16)                    # 4.0
+import random
+random.randint(1, 6)             # 1 to 6
+```
+
+## Tuples, sets and slices
+
+```python
+x, y = (3, 8)                    # unpack
+unique = set([1, 1, 2])          # {1, 2}
+items.sort()                     # changes the list
+items.remove("a")                # first match
+items.pop()                      # last item
+items[:3], items[-2:]            # first three, last two
+"  Hi ".strip().lower()          # "hi"
+```

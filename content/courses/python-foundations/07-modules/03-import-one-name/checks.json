@@ -1,0 +1,25 @@
+[
+  {
+    "id": "new-year",
+    "type": "output",
+    "stdin": "2026\n1\n1\n",
+    "expected": "2026\nThursday",
+    "message": "Print the year, then the weekday.",
+    "hint": "Use chosen.year and chosen.strftime(\"%A\")."
+  },
+  {
+    "id": "july",
+    "type": "output",
+    "stdin": "2025\n7\n4\n",
+    "expected": "2025\nFriday",
+    "message": "Use all three input values.",
+    "hint": "date takes year, month, day in that order."
+  },
+  {
+    "id": "uses-from-import",
+    "type": "source",
+    "construct": "ImportFrom",
+    "message": "Import date on its own.",
+    "hint": "Start with from datetime import date"
+  }
+]

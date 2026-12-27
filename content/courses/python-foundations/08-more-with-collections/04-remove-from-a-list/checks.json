@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fruit",
+    "type": "call",
+    "function": "tidy",
+    "args": [
+      [
+        "fig",
+        "nut",
+        "pea",
+        "yam"
+      ],
+      "nut"
+    ],
+    "expected": [
+      "fig",
+      "pea"
+    ],
+    "message": "Drop nut, then the last item.",
+    "hint": "Use remove, then pop."
+  },
+  {
+    "id": "numbers",
+    "type": "call",
+    "function": "tidy",
+    "args": [
+      [
+        4,
+        9,
+        4,
+        1
+      ],
+      4
+    ],
+    "expected": [
+      9,
+      4
+    ],
+    "message": "remove takes out only the first match.",
+    "hint": "items.remove(unwanted), then items.pop()."
+  }
+]

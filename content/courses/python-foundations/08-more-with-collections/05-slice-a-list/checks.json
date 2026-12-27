@@ -1,0 +1,53 @@
+[
+  {
+    "id": "six",
+    "type": "call",
+    "function": "ends",
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "expected": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "message": "First three, then last two.",
+    "hint": "items[:3] and items[-2:]"
+  },
+  {
+    "id": "short",
+    "type": "call",
+    "function": "ends",
+    "args": [
+      [
+        7,
+        8
+      ]
+    ],
+    "expected": [
+      [
+        7,
+        8
+      ],
+      [
+        7,
+        8
+      ]
+    ],
+    "message": "A short list must work too.",
+    "hint": "Slices do not fail on short lists; indexes do."
+  }
+]

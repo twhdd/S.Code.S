@@ -1,0 +1,25 @@
+[
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10\n",
+    "expected": "3.1622776601683795\n3",
+    "message": "Print the root, then the root rounded down.",
+    "hint": "Use math.sqrt, then math.floor on the result."
+  },
+  {
+    "id": "sixteen",
+    "type": "output",
+    "stdin": "16\n",
+    "expected": "4.0\n4",
+    "message": "Use the number from the input.",
+    "hint": "Read it with int(input())."
+  },
+  {
+    "id": "uses-import",
+    "type": "source",
+    "construct": "Import",
+    "message": "Import the math module.",
+    "hint": "Start with import math"
+  }
+]

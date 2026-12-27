@@ -16,7 +16,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Beginner",
     title: "Python foundations",
     summary: "Store information, make decisions and repeat work, one small program at a time.",
-    plannedLessons: 35,
+    plannedLessons: 44,
     finalProject: "Inventory tool",
   },
   {

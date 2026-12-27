@@ -1,0 +1,43 @@
+[
+  {
+    "id": "words",
+    "type": "call",
+    "function": "swap",
+    "args": [
+      [
+        "left",
+        "right"
+      ]
+    ],
+    "expected": [
+      "right",
+      "left"
+    ],
+    "message": "Return right, then left.",
+    "hint": "Write first, second = pair."
+  },
+  {
+    "id": "numbers",
+    "type": "call",
+    "function": "swap",
+    "args": [
+      [
+        1,
+        2
+      ]
+    ],
+    "expected": [
+      2,
+      1
+    ],
+    "message": "Swap whatever the two values are.",
+    "hint": "Return [second, first]."
+  },
+  {
+    "id": "uses-tuple",
+    "type": "source",
+    "construct": "Tuple",
+    "message": "Unpack the pair into two names.",
+    "hint": "Write first, second = pair."
+  }
+]

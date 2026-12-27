@@ -1,0 +1,25 @@
+[
+  {
+    "id": "repeats",
+    "type": "output",
+    "stdin": "tea milk tea\n",
+    "expected": "2",
+    "message": "tea milk tea has two different words.",
+    "hint": "Make a set of the words, then take its length."
+  },
+  {
+    "id": "all-same",
+    "type": "output",
+    "stdin": "go go go go\n",
+    "expected": "1",
+    "message": "A word repeated counts once.",
+    "hint": "len(set(words))"
+  },
+  {
+    "id": "uses-set",
+    "type": "source",
+    "construct": "Call:set",
+    "message": "Use a set to drop repeats.",
+    "hint": "Write set(words)."
+  }
+]

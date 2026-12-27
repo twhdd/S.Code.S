@@ -1,0 +1,30 @@
+[
+  {
+    "id": "spaced",
+    "type": "call",
+    "function": "forms",
+    "args": [
+      "  Ada "
+    ],
+    "expected": [
+      "ada",
+      "ADA"
+    ],
+    "message": "Strip the spaces, then give both cases.",
+    "hint": "clean = name.strip()"
+  },
+  {
+    "id": "two-words",
+    "type": "call",
+    "function": "forms",
+    "args": [
+      "Mary Ann"
+    ],
+    "expected": [
+      "mary ann",
+      "MARY ANN"
+    ],
+    "message": "Keep the space inside the name.",
+    "hint": "strip only trims the ends."
+  }
+]
