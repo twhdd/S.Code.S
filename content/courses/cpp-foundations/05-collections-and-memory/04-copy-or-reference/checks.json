@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "10\n15",
+    "message": "The first line stays 10 and the second becomes 15.",
+    "hint": "Only addBonus takes int&."
+  },
+  {
+    "id": "forty",
+    "type": "output",
+    "stdin": "40",
+    "expected": "40\n45",
+    "message": "The first line stays 40 and the second becomes 45.",
+    "hint": "Pass the score you read to both functions."
+  }
+]

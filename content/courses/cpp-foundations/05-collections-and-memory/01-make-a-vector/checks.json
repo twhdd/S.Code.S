@@ -1,0 +1,18 @@
+[
+  {
+    "id": "second",
+    "type": "output",
+    "stdin": "2",
+    "expected": "9\n4",
+    "message": "The second price is 9, and there are 4 prices.",
+    "hint": "Position 2 is at index 1."
+  },
+  {
+    "id": "last",
+    "type": "output",
+    "stdin": "4",
+    "expected": "7\n4",
+    "message": "The fourth price is 7, and there are 4 prices.",
+    "hint": "Take 1 from the position to get the index."
+  }
+]

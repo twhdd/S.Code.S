@@ -1,0 +1,25 @@
+#include <iostream>
+#include <vector>
+
+int main() {
+    int count = 0;
+    std::cin >> count;
+
+    std::vector<int> scores;
+    for (int turn = 0; turn < count; ++turn) {
+        int score = 0;
+        std::cin >> score;
+        scores.push_back(score);
+    }
+
+    int total = 0;
+    int largest = 0;
+    for (int score : scores) {
+        total += score;
+        if (score > largest) {
+            largest = score;
+        }
+    }
+    std::cout << "Total: " << total << "\n";
+    std::cout << "Largest: " << largest << "\n";
+}

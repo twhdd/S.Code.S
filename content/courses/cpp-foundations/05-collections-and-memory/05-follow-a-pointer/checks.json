@@ -1,0 +1,18 @@
+[
+  {
+    "id": "left",
+    "type": "output",
+    "stdin": "3 8",
+    "expected": "13 8",
+    "message": "Here the first number is the smaller one.",
+    "hint": "Change *smaller, then print left and right."
+  },
+  {
+    "id": "right",
+    "type": "output",
+    "stdin": "9 2",
+    "expected": "9 12",
+    "message": "Here the second number is the smaller one.",
+    "hint": "Move the pointer to right when it is smaller."
+  }
+]

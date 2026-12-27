@@ -1,0 +1,26 @@
+[
+  {
+    "id": "plum",
+    "type": "output",
+    "stdin": "plum",
+    "expected": "12",
+    "message": "There are 12 plums.",
+    "hint": "Use the word you read as the key."
+  },
+  {
+    "id": "pear",
+    "type": "output",
+    "stdin": "pear",
+    "expected": "0",
+    "message": "Pears are sold, but there are 0.",
+    "hint": "Ask whether the key is there, not whether the count is above 0."
+  },
+  {
+    "id": "kiwi",
+    "type": "output",
+    "stdin": "kiwi",
+    "expected": "Not sold",
+    "message": "The shop does not sell kiwi.",
+    "hint": "Check with contains before reading the value."
+  }
+]

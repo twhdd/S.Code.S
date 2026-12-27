@@ -1,0 +1,18 @@
+[
+  {
+    "id": "lamp",
+    "type": "output",
+    "stdin": "lamp",
+    "expected": "First: empty\nSecond: lamp",
+    "message": "first should be empty and second should hold lamp.",
+    "hint": "Use std::move, then test !first."
+  },
+  {
+    "id": "drum",
+    "type": "output",
+    "stdin": "drum",
+    "expected": "First: empty\nSecond: drum",
+    "message": "second should hold whatever word was read.",
+    "hint": "Print *second."
+  }
+]

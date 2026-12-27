@@ -1,0 +1,26 @@
+[
+  {
+    "id": "middle",
+    "type": "output",
+    "stdin": "3 4 11 6",
+    "expected": "Total: 21\nLargest: 11",
+    "message": "The total is 21 and the largest is 11.",
+    "hint": "Compare every score with the largest so far."
+  },
+  {
+    "id": "last",
+    "type": "output",
+    "stdin": "4 1 2 3 9",
+    "expected": "Total: 15\nLargest: 9",
+    "message": "The total is 15 and the largest is 9.",
+    "hint": "Do not stop before the last score."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "2 -8 -3",
+    "expected": "Total: -11\nLargest: -3",
+    "message": "With only negative scores, the largest is -3.",
+    "hint": "Start the largest at the first score, not at 0."
+  }
+]
