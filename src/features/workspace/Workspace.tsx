@@ -75,7 +75,21 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
     [],
   );
 
+  // Disabling or removing the button that had focus drops it to the page, so it is put back on
+  // the button that started the work, or on the result when a project's review is gone.
+  const pressed = useRef<HTMLElement | null>(null);
+  const results = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (outcome.kind === "busy") return;
+    if (document.activeElement === document.body) {
+      if (outcome.kind === "check" && outcome.finished) results.current?.focus();
+      else pressed.current?.focus();
+    }
+    pressed.current = null;
+  }, [outcome]);
+
   async function start(work: () => Promise<Outcome>) {
+    pressed.current = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
     setTab("Result");
     setOutcome({ kind: "busy" });
     try {
@@ -245,7 +259,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
                 <div ref={previewHost} />
               </section>
             )}
-            <section aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
+            <section ref={results} tabIndex={-1} aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
               <Output
                 outcome={outcome}
                 language={language}
