@@ -8,6 +8,7 @@ import type { Job, Language, Outcome, RunResult, WorkerMessage } from "./protoco
 import { discardPreview, runPreview } from "./web/preview";
 
 const LOAD_LIMIT_MS = 60_000;
+const COMPILE_LIMIT_MS = 30_000;
 const RUN_LIMIT_MS = 5_000;
 
 const base = new URL("./", location.href).href;
@@ -102,6 +103,7 @@ function run(id: number, job: Job) {
   let began = performance.now();
   let timer = setTimeout(() => fail("Loading took too long."), LOAD_LIMIT_MS);
   let cut = false;
+  let compiling = false;
   let running = false;
 
   const end = () => {
@@ -139,6 +141,15 @@ function run(id: number, job: Job) {
       send();
     } else if (data?.type === "load-failed") {
       fail(String(data.message));
+    } else if (data?.type === "compiling" && !compiling && !running) {
+      // Once, like "running" below.
+      compiling = true;
+      clearTimeout(timer);
+      began = performance.now();
+      timer = setTimeout(() => {
+        output.write("stderr", "Compiling took too long.\n");
+        finish("error");
+      }, COMPILE_LIMIT_MS);
     } else if (data?.type === "running" && !running) {
       // Only once: learner code could send this again to restart its own time limit.
       running = true;

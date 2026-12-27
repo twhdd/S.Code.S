@@ -59,6 +59,8 @@ export type Adapter = {
 export type WorkerMessage =
   | { type: "ready" }
   | { type: "load-failed"; message: string }
+  /** Sent by a language that compiles first, which gets its own time limit. */
+  | { type: "compiling" }
   | { type: "running" }
   | { type: "out"; stream: Stream; text: string }
   /** Sent once, at once: a program that times out never reports its outcome. */

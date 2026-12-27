@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createRunner, RunnerUnavailableError, type Channel } from "./client";
 
 const RESULT = { status: "ok", stdout: "1", stderr: "", diagnostics: [], truncated: false, durationMs: 2 };
@@ -55,6 +55,19 @@ describe("talking to the runner frame", () => {
   test("rejects a result that is not shaped like one", async () => {
     const { channel } = fakeChannel(({ id }) => ({ type: "result", id, result: { status: "great" } }));
     await expect(createRunner(channel).run(input)).rejects.toBeInstanceOf(RunnerUnavailableError);
+  });
+
+  // The frame may take 60 s to load, 30 s to compile and 5 s to run.
+  test("waits longer than the frame's limits together before giving up", async () => {
+    vi.useFakeTimers();
+    const { channel } = fakeChannel(() => null);
+    let refused = false;
+    createRunner(channel).run(input).catch(() => (refused = true));
+    await vi.advanceTimersByTimeAsync(95_000);
+    expect(refused).toBe(false);
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(refused).toBe(true);
+    vi.useRealTimers();
   });
 
   test("asks the frame to stop", () => {

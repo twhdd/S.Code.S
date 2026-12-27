@@ -11,7 +11,9 @@ export function serve(load: () => Promise<Adapter>) {
     (adapter) => {
       self.onmessage = async ({ data }: MessageEvent<Job>) => {
         const output = createOutput();
-        send({ type: "running" });
+        const started = () => send({ type: "running" });
+        if (adapter.compiles) send({ type: "compiling" });
+        else started();
         let outcome: Outcome;
         let cut = false;
         try {
@@ -22,7 +24,7 @@ export function serve(load: () => Promise<Adapter>) {
               cut = true;
               send({ type: "truncated" });
             }
-          });
+          }, started);
         } catch (error) {
           send({ type: "out", stream: "stderr", text: `${String(error)}\n` });
           outcome = { status: "error", diagnostics: [] };

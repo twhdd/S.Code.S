@@ -4,7 +4,7 @@ import { runChecks, type Check, type CheckReport } from "./checks";
 import type { Files, Job, Language, RunResult } from "./protocol";
 
 /** How long to wait for an answer. The frame has its own, shorter limits. */
-const ANSWER_LIMIT_MS = 90_000;
+const ANSWER_LIMIT_MS = 120_000;
 
 const diagnostic = z.object({
   file: z.string(),
