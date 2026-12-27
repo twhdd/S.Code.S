@@ -26,7 +26,7 @@ test("a challenge pays its own XP and is not counted as a lesson", async ({ page
 
   await page.goto(COURSE);
   await expect(page.getByRole("link", { name: /Build a receipt line/ })).toContainText("Passed");
-  await expect(page.getByText("0 of 51 passed")).toBeVisible();
+  await expect(page.getByText("0 of 53 passed")).toBeVisible();
 });
 
 test("the checkpoint project is listed before the final one", async ({ page }) => {
@@ -76,7 +76,7 @@ test("a project is checked, reviewed, finished once and compared", async ({ page
 
   await page.goto(COURSE);
   await expect(page.getByRole("link", { name: /Quiz scorer/ })).toContainText("Passed");
-  await expect(page.getByText("0 of 51 passed")).toBeVisible();
+  await expect(page.getByText("0 of 53 passed")).toBeVisible();
 
   await page.goto("/progress/");
   await expect(page.getByText("40 XP", { exact: true })).toBeVisible();

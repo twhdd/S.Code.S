@@ -1,0 +1,41 @@
+[
+  {
+    "id": "has-one",
+    "type": "call",
+    "function": "nicknameOf",
+    "args": [
+      {
+        "nickname": "Al"
+      }
+    ],
+    "expected": "Al",
+    "message": "A nickname of \"Al\" should be returned.",
+    "hint": "Return person.nickname."
+  },
+  {
+    "id": "missing",
+    "type": "call",
+    "function": "nicknameOf",
+    "args": [
+      {
+        "name": "Bo"
+      }
+    ],
+    "expected": "none",
+    "message": "With no nickname, return \"none\".",
+    "hint": "Compare with undefined using ===."
+  },
+  {
+    "id": "empty",
+    "type": "call",
+    "function": "nicknameOf",
+    "args": [
+      {
+        "nickname": ""
+      }
+    ],
+    "expected": "",
+    "message": "An empty nickname is still a nickname.",
+    "hint": "Test for undefined, not for an empty value."
+  }
+]

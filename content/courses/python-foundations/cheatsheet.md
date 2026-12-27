@@ -15,6 +15,8 @@ total += 1              # add to what is there (-= takes away)
 left = 7 % 2            # 1, the remainder
 half = 7 / 2            # 3.5, always a decimal
 whole = int(3.5)        # 3, the decimal part is removed
+size = float("2.5")     # a number with a decimal point
+print(f"{size:.2f}")    # two places: 2.50
 ```
 
 ## Text
@@ -156,4 +158,8 @@ assert len(numbers) > 0, "need a number"
 class TestAdd(unittest.TestCase):
     def test_two(self):
         self.assertEqual(add(1, 1), 2)
+try:
+    number = int(text)
+except ValueError:      # runs only if int() failed
+    number = 0
 ```

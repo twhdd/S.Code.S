@@ -1,0 +1,30 @@
+[
+  {
+    "id": "three",
+    "type": "call",
+    "function": "turnNumbers",
+    "args": [
+      3
+    ],
+    "expected": [
+      1,
+      2,
+      3
+    ],
+    "message": "turnNumbers(3) should return [1, 2, 3].",
+    "hint": "Each round needs its own turn."
+  },
+  {
+    "id": "one",
+    "type": "call",
+    "function": "turnNumbers",
+    "args": [
+      1
+    ],
+    "expected": [
+      1
+    ],
+    "message": "turnNumbers(1) should return [1].",
+    "hint": "Look at the word that makes turn."
+  }
+]

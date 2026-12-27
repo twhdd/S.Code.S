@@ -10,8 +10,8 @@ Three courses are written. Each has two projects, eight challenges and a cheat s
 
 | Course | Lessons | Chapters | Design |
 |---|---|---|---|
-| Python | 51 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
-| JavaScript | 43 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
+| Python | 53 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
+| JavaScript | 45 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
 | C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
 
 The later chapters of all three fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
@@ -45,15 +45,15 @@ All lessons, examples and projects are written for S.Code.S.
 
 | Course | Lessons | Checkpoint project | Final project |
 |---|---|---|---|
-| Python foundations | 51 | Quiz scorer | Inventory tool |
-| JavaScript foundations | 43 | Unit converter | Bill splitter |
+| Python foundations | 53 | Quiz scorer | Inventory tool |
+| JavaScript foundations | 45 | Unit converter | Bill splitter |
 | HTML and CSS | 24 | Recipe page | Accessible event page |
 | SQL basics | 16 | Shop sales questions | Library lending report |
 | C# foundations | 28 | Temperature log | Habit tracker |
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 226 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript and C++ are written. HTML and CSS, SQL, C# and Java are not.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript and C++ are written. HTML and CSS, SQL, C# and Java are not.
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 

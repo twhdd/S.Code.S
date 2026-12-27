@@ -22,7 +22,7 @@ describe("paths", () => {
 
   test("progress counts passes against every planned lesson, written or not", () => {
     const state = [record("python-foundations/a", "completed", 1), record("sql-basics/q", "started", 2)];
-    expect(pathProgress(path("work-with-data"), state)).toEqual({ passed: 1, planned: 67 });
+    expect(pathProgress(path("work-with-data"), state)).toEqual({ passed: 1, planned: 69 });
   });
 
   test("a finished project is not counted as a lesson", () => {

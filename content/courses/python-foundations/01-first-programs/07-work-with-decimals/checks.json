@@ -1,0 +1,26 @@
+[
+  {
+    "id": "even-split",
+    "type": "output",
+    "stdin": "30\n4",
+    "expected": "7.50",
+    "message": "30 split between 4 should print 7.50.",
+    "hint": "Print with f\"{share:.2f}\"."
+  },
+  {
+    "id": "long-decimal",
+    "type": "output",
+    "stdin": "10\n3",
+    "expected": "3.33",
+    "message": "10 split between 3 should print 3.33.",
+    "hint": "Divide with /, then show two places."
+  },
+  {
+    "id": "decimal-bill",
+    "type": "output",
+    "stdin": "12.60\n2",
+    "expected": "6.30",
+    "message": "The bill can have a decimal point, such as 12.60.",
+    "hint": "Read the bill with float()."
+  }
+]

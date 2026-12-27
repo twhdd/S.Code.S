@@ -1,0 +1,53 @@
+[
+  {
+    "id": "number",
+    "type": "call",
+    "function": "to_number",
+    "args": [
+      "12"
+    ],
+    "expected": 12,
+    "message": "The text \"12\" should give 12.",
+    "hint": "Return int(text)."
+  },
+  {
+    "id": "negative",
+    "type": "call",
+    "function": "to_number",
+    "args": [
+      "-5"
+    ],
+    "expected": -5,
+    "message": "The text \"-5\" should give -5.",
+    "hint": "int() already reads a minus sign."
+  },
+  {
+    "id": "word",
+    "type": "call",
+    "function": "to_number",
+    "args": [
+      "abc"
+    ],
+    "expected": 0,
+    "message": "The text \"abc\" should give 0.",
+    "hint": "except ValueError: return 0"
+  },
+  {
+    "id": "empty",
+    "type": "call",
+    "function": "to_number",
+    "args": [
+      ""
+    ],
+    "expected": 0,
+    "message": "Empty text should give 0.",
+    "hint": "int() fails on empty text too."
+  },
+  {
+    "id": "uses-try",
+    "type": "source",
+    "construct": "Try",
+    "message": "Use try and except.",
+    "hint": "Put int(text) under try:"
+  }
+]
