@@ -1,0 +1,18 @@
+[
+  {
+    "id": "four",
+    "type": "output",
+    "stdin": "fig nut pea yam\n",
+    "expected": "fig\npea",
+    "message": "Remove yam and nut.",
+    "hint": "pop_back, then erase(items.begin() + 1)."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "a b c d e\n",
+    "expected": "a\nc\nd",
+    "message": "Only one item goes from position 1.",
+    "hint": "erase with one position removes one item."
+  }
+]

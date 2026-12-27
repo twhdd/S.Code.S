@@ -1,0 +1,18 @@
+[
+  {
+    "id": "seed-a",
+    "type": "output",
+    "stdin": "7\n",
+    "expected": "4\n5\n2",
+    "message": "Print three rolls for this seed.",
+    "hint": "Call generator() once for each roll."
+  },
+  {
+    "id": "seed-b",
+    "type": "output",
+    "stdin": "42\n",
+    "expected": "1\n6\n5",
+    "message": "Start the generator with the input seed.",
+    "hint": "std::mt19937 generator(seed);"
+  }
+]

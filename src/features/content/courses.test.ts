@@ -31,7 +31,8 @@ async function run(job: Job): Promise<RunResult> {
     job.language === "cpp" ? await loadCpp() : { python, javascript }[job.language as "python" | "javascript"];
   if (!adapter) throw new Error(`The validator cannot run ${job.language} yet.`);
   const output = createOutput();
-  const outcome = await adapter.execute(job, (stream, text) => output.write(stream, text));
+  // The app sends jobs as messages, so a runner gets a copy: code may change its arguments.
+  const outcome = await adapter.execute(structuredClone(job), (stream, text) => output.write(stream, text));
   return { ...outcome, ...output.read(), durationMs: 0 };
 }
 

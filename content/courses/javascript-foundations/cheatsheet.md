@@ -116,3 +116,21 @@ class Book {
 
 console.log(new Book("Emma").shout());
 ```
+
+## More tools
+
+```js
+items.pop(); items.shift(); items.splice(1, 1);  // remove
+numbers.sort((a, b) => a - b);                   // smallest first
+items.slice(0, 3); items.slice(-2);              // copies
+"  Hi ".trim().toUpperCase();                    // "HI"
+Math.floor(Math.random() * 6) + 1;               // 1 to 6
+
+switch (day) {
+  case 1:
+    console.log("Monday");
+    break;
+  default:
+    console.log("another day");
+}
+```

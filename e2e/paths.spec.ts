@@ -139,7 +139,8 @@ test("a learner who has passed everything written is not treated as new", async 
         "count-the-vowels",
         "compare-values", "choose-with-else-if", "combine-conditions", "make-a-list", "grow-a-list",
         "loop-over-a-list", "pick-from-a-list", "look-up-by-name",
-        "make-an-object", "give-an-object-a-method", "make-a-class", "change-an-object", "array-of-objects"].map(
+        "make-an-object", "give-an-object-a-method", "make-a-class", "change-an-object", "array-of-objects",
+        "remove-items", "sort-an-array", "slice-an-array", "change-text", "use-random-numbers", "choose-with-switch"].map(
         (lesson) => ["javascript-foundations", lesson],
       ),
       ...[
@@ -149,6 +150,7 @@ test("a learner who has passed everything written is not treated as new", async 
         "pass-in-values", "return-a-value", "several-parameters", "count-the-vowels", "make-a-vector",
         "grow-a-vector", "look-up-by-name", "copy-or-reference", "follow-a-pointer", "hand-over-ownership",
         "define-a-class", "use-a-constructor", "add-a-method", "keep-data-private", "vector-of-objects",
+        "choose-with-switch", "sort-a-vector", "remove-from-a-vector", "work-with-text", "use-random-numbers",
       ].map((lesson) => ["cpp-foundations", lesson]),
     ].map(([course, lesson]) => ({
       lessonSlug: `${course}/${lesson}`,
@@ -170,7 +172,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 106 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 117 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

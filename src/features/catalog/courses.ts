@@ -25,7 +25,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Beginner",
     title: "JavaScript foundations",
     summary: "The language of the browser, from first values to pages that respond.",
-    plannedLessons: 31,
+    plannedLessons: 37,
     finalProject: "Bill splitter",
   },
   {
@@ -70,7 +70,7 @@ export const COURSES: readonly CourseOutline[] = [
     level: "Intermediate",
     title: "C++ foundations",
     summary: "Learn what your program does with memory, one careful step at a time.",
-    plannedLessons: 31,
+    plannedLessons: 36,
     finalProject: "Maze walker",
   },
 ];

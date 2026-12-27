@@ -1,0 +1,42 @@
+[
+  {
+    "id": "two-digits",
+    "type": "call",
+    "function": "inOrder",
+    "args": [
+      [
+        10,
+        9,
+        1
+      ]
+    ],
+    "expected": [
+      1,
+      9,
+      10
+    ],
+    "message": "10 comes after 9.",
+    "hint": "Pass (a, b) => a - b to sort."
+  },
+  {
+    "id": "mixed",
+    "type": "call",
+    "function": "inOrder",
+    "args": [
+      [
+        4,
+        100,
+        25,
+        3
+      ]
+    ],
+    "expected": [
+      3,
+      4,
+      25,
+      100
+    ],
+    "message": "Smallest first.",
+    "hint": "a - b gives ascending order."
+  }
+]

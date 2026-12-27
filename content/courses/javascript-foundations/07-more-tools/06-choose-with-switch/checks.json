@@ -1,0 +1,33 @@
+[
+  {
+    "id": "monday",
+    "type": "output",
+    "stdin": "1\n",
+    "expected": "Monday",
+    "message": "1 is Monday, and nothing else prints.",
+    "hint": "End each case with break."
+  },
+  {
+    "id": "wednesday",
+    "type": "output",
+    "stdin": "3\n",
+    "expected": "Wednesday",
+    "message": "3 is Wednesday.",
+    "hint": "Add a case for 3."
+  },
+  {
+    "id": "other",
+    "type": "output",
+    "stdin": "9\n",
+    "expected": "another day",
+    "message": "Other numbers print another day.",
+    "hint": "Use default."
+  },
+  {
+    "id": "uses-switch",
+    "type": "source",
+    "construct": "SwitchStatement",
+    "message": "Use switch.",
+    "hint": "switch (day) {"
+  }
+]

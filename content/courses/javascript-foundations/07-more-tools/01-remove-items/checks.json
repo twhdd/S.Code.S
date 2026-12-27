@@ -1,0 +1,44 @@
+[
+  {
+    "id": "letters",
+    "type": "call",
+    "function": "trim",
+    "args": [
+      [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ]
+    ],
+    "expected": [
+      "b",
+      "d"
+    ],
+    "message": "Only b and d should remain.",
+    "hint": "pop, then shift, then splice(1, 1)."
+  },
+  {
+    "id": "numbers",
+    "type": "call",
+    "function": "trim",
+    "args": [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "expected": [
+      2,
+      4,
+      5
+    ],
+    "message": "Remove one item at position 1.",
+    "hint": "The second argument of splice is how many to remove."
+  }
+]

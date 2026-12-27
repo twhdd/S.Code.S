@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "8 3 5\n",
+    "expected": "3 5 8 \n8 5 3 ",
+    "message": "Smallest first, then largest first.",
+    "hint": "Sort once forwards and once with rbegin and rend."
+  },
+  {
+    "id": "two-digits",
+    "type": "output",
+    "stdin": "10 30 2\n",
+    "expected": "2 10 30 \n30 10 2 ",
+    "message": "Sort every number from the input.",
+    "hint": "Read until std::cin stops."
+  }
+]

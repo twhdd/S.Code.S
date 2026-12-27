@@ -131,3 +131,23 @@ private:
     std::string title;
 };
 ```
+
+## More tools
+
+```cpp
+std::sort(v.begin(), v.end());        // <algorithm>
+v.pop_back();                         // last item
+v.erase(v.begin() + 1);               // item at position 1
+word.size(); word.substr(0, 3);
+std::toupper(letter);                 // <cctype>
+std::mt19937 generator(seed);         // <random>
+generator() % 6 + 1;                  // 1 to 6
+
+switch (day) {
+    case 1:
+        std::cout << "Monday\n";
+        break;
+    default:
+        std::cout << "another day\n";
+}
+```

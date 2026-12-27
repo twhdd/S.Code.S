@@ -1,0 +1,16 @@
+[
+  {
+    "id": "all-fit",
+    "type": "output",
+    "expected": "true",
+    "message": "Print true once, after 100 rolls.",
+    "hint": "Math.floor(Math.random() * 6) + 1"
+  },
+  {
+    "id": "uses-loop",
+    "type": "source",
+    "construct": "ForStatement",
+    "message": "Roll inside a loop.",
+    "hint": "for (let turn = 0; turn < 100; turn++)"
+  }
+]

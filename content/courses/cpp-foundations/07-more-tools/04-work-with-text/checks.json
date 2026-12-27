@@ -1,0 +1,18 @@
+[
+  {
+    "id": "harbour",
+    "type": "output",
+    "stdin": "harbour\n",
+    "expected": "7\nhar\nHARBOUR",
+    "message": "Print length, first three letters, capitals.",
+    "hint": "substr(0, 3), then change each letter."
+  },
+  {
+    "id": "kiwi",
+    "type": "output",
+    "stdin": "kiwi\n",
+    "expected": "4\nkiw\nKIWI",
+    "message": "Work from the input word.",
+    "hint": "Loop with char& to change the word."
+  }
+]
