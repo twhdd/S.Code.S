@@ -311,3 +311,21 @@ test("an export made while saving fails still holds what was typed", async ({ pa
   for await (const chunk of file) text += chunk;
   expect(text).toContain("typed = 1");
 });
+
+test("a file being imported says so", async ({ page }) => {
+  await page.goto("/progress/");
+  await expect(page.getByText("0 XP", { exact: true })).toBeVisible();
+  // The message can be gone before a locator sees it, so every one is recorded.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { seen });
+    new MutationObserver(() =>
+      document.querySelectorAll('[role="status"]').forEach((node) => seen.push(node.textContent ?? "")),
+    ).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  await page
+    .getByLabel("Import file")
+    .setInputFiles({ name: "a.json", mimeType: "application/json", buffer: Buffer.from("{ no") });
+  await expect(page.getByText("That is not a JSON file.")).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain("Importing…");
+});

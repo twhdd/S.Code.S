@@ -56,6 +56,8 @@ export function DataSettings({ lastExportAt, courses, onChange }: Props) {
       if (mode === "replace" && !window.confirm("Replace all progress on this device with the file?")) {
         return "Nothing was imported.";
       }
+      // A long import takes several seconds in some browsers.
+      setMessage({ role: "status", text: "Importing…" });
       const { lessons } = await progress.importAll(file, mode);
       if (mode === "replace") forgetUnsaved();
       return `Imported ${lessons} ${lessons === 1 ? "lesson" : "lessons"}.`;
