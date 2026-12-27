@@ -83,7 +83,8 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
     if (outcome.kind === "busy") return;
     if (document.activeElement === document.body) {
       if (outcome.kind === "check" && outcome.finished) results.current?.focus();
-      else pressed.current?.focus();
+      // The learner may have scrolled away while it ran.
+      else pressed.current?.focus({ preventScroll: true });
     }
     pressed.current = null;
   }, [outcome]);
