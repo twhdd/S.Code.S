@@ -16,7 +16,9 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // The full build: Playwright's default headless shell crashes on Linux at any WebAssembly
+    // out-of-bounds trap, which real Chromium reports as an ordinary error.
+    { name: "chromium", use: { ...devices["Desktop Chrome"], channel: "chromium" } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
   ],
