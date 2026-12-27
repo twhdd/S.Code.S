@@ -22,7 +22,7 @@ plain paragraphs. Give them structure, a form and a look.
 7. In the second, a form with:
    - a required text field `id="name"` and a required email field `id="email"`, each with a label joined by
      `for`,
-   - a `fieldset` with a `legend`, holding two radio buttons that share `name="day"`, each with a label,
+   - a `fieldset` with a `legend`, holding two radio buttons with `id` `sat` and `sun` that share `name="day"`, each with a label,
    - a submit button.
 8. Put the last line in a `footer`, with the address linked by `mailto:hello@example.org`.
 

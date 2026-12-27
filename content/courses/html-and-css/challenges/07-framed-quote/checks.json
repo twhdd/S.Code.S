@@ -4,6 +4,8 @@
   {"id": "centred", "type": "dom", "selector": ".quote", "style": "margin-left", "value": "354px", "message": "Centre the frame with auto side margins."},
   {"id": "space", "type": "dom", "selector": ".quote", "style": "padding-top", "value": "24px", "message": "Add 24px of padding."},
   {"id": "line", "type": "dom", "selector": ".quote", "style": "border-top-width", "value": "4px", "message": "Add a 4px solid maroon border."},
+  {"id": "solid", "type": "dom", "selector": ".quote", "style": "border-top-style", "value": "solid", "message": "The frame's border is solid."},
+  {"id": "colour", "type": "dom", "selector": ".quote", "style": "border-top-color", "value": "rgb(128, 0, 0)", "message": "The frame's border is maroon."},
   {"id": "round", "type": "dom", "selector": ".quote", "style": "border-top-left-radius", "value": "16px", "message": "Round the corners by 16px."},
   {"id": "text", "type": "dom", "selector": ".quote", "style": "text-align", "value": "center", "message": "Centre the text."}
 ]

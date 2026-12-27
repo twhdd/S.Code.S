@@ -1,7 +1,7 @@
 [
-  {"id": "hover", "type": "source", "construct": "text-decoration-line", "message": "Add a hover rule that removes the underline.", "hint": "a:hover { text-decoration: none; }"},
+  {"id": "hover", "type": "source", "construct": "text-decoration-line: none", "message": "Add a hover rule that removes the underline.", "hint": "a:hover { text-decoration: none; }"},
   {"id": "underlined", "type": "dom", "selector": "a", "style": "text-decoration-line", "value": "underline", "message": "At rest the link must still be underlined.", "hint": "Use a:hover, not a."},
-  {"id": "focus", "type": "source", "construct": "outline-style", "message": "Add a focus rule with a solid outline.", "hint": "a:focus-visible, button:focus-visible"},
+  {"id": "focus", "type": "source", "construct": "outline-style: solid", "message": "Add a focus rule with a solid outline.", "hint": "a:focus-visible, button:focus-visible"},
   {"id": "link-rest", "type": "dom", "selector": "a", "style": "outline-style", "value": "none", "message": "The link has an outline only when focused.", "hint": "Put :focus-visible after a."},
   {"id": "button-rest", "type": "dom", "selector": "button", "style": "outline-style", "value": "none", "message": "The button has an outline only when focused."}
 ]

@@ -10,6 +10,9 @@
   {"id": "caption", "type": "dom", "selector": "table > caption", "count": 1, "text": "How long it takes", "message": "Give the table the caption How long it takes."},
   {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Stage", "message": "Stage and Minutes are th with scope=\"col\"."},
   {"id": "rows", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Preparing", "message": "Preparing and Cooking are th with scope=\"row\"."},
+  {"id": "minutes-header", "type": "dom", "selector": "th[scope=\"col\"]:nth-child(2)", "text": "Minutes", "message": "The second column header is Minutes."},
+  {"id": "cooking", "type": "dom", "selector": "tr:nth-child(3) th[scope=\"row\"]", "text": "Cooking", "message": "The second row is for Cooking."},
+  {"id": "cooking-time", "type": "dom", "selector": "tr:nth-child(3) td", "text": "25", "message": "Cooking takes 25."},
   {"id": "minutes", "type": "dom", "selector": "td", "count": 2, "text": "10", "message": "Each stage has its minutes in a td: 10, then 25."},
   {"id": "font", "type": "dom", "selector": "body", "style": "font-family", "value": "Georgia, serif", "message": "Set the body's font-family to Georgia, serif."},
   {"id": "lines", "type": "dom", "selector": "body", "style": "line-height", "value": "24px", "message": "Set the body's line-height to 1.5."},
@@ -17,5 +20,7 @@
   {"id": "back", "type": "dom", "selector": "body", "style": "background-color", "value": "rgb(255, 255, 240)", "message": "Set the body's background to ivory."},
   {"id": "title", "type": "dom", "selector": "h1", "style": "color", "value": "rgb(128, 0, 0)", "message": "Make the h1 maroon."},
   {"id": "note-space", "type": "dom", "selector": ".note", "style": "padding-left", "value": "12px", "message": "Give the note 12px of padding."},
-  {"id": "note-line", "type": "dom", "selector": ".note", "style": "border-top-width", "value": "2px", "message": "Give the note a 2px solid maroon border."}
+  {"id": "note-line", "type": "dom", "selector": ".note", "style": "border-top-width", "value": "2px", "message": "Give the note a 2px solid maroon border."},
+  {"id": "note-style", "type": "dom", "selector": ".note", "style": "border-top-style", "value": "solid", "message": "The note's border is solid."},
+  {"id": "note-colour", "type": "dom", "selector": ".note", "style": "border-top-color", "value": "rgb(128, 0, 0)", "message": "The note's border is maroon."}
 ]

@@ -22,7 +22,7 @@ Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. I
 |---|---|
 | `npm run dev` | Starts a development server that reloads as you edit |
 | `npm test` | Runs unit tests |
-| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail |
+| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web courses need a browser: `npx playwright test web-courses` |
 | `npm run test:e2e` | Tests the built app in three browsers; build first, and run `npx playwright install` once |
 | `npm run lint` | Checks code style |
 | `npm run typecheck` | Checks types |

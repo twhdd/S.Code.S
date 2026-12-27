@@ -27,3 +27,5 @@ Add to the class `card`:
 - `box-sizing: border-box`,
 - a `max-width` of `400px`,
 - a margin of `24px` above and below, centred with `auto`.
+
+Leave the `body` margin as it is.

@@ -47,8 +47,11 @@ and projects use only what the lessons teach.
   link to `style.css` is replaced. `rel` is not checked.
 - **Media queries** are proved by forbidding the property at the top level and reading it in the fixed
   1024 px check frame.
-- **Hover and focus** cannot be triggered by a check. The checks prove a rule sets the property and that the
-  resting page is unchanged, not that the selector is `:hover` or `:focus-visible`.
+- **Hover and focus** cannot be triggered by a check. A `source` check can name a property with its value
+  (`outline-style: solid`), so the checks prove some rule sets it and that the resting page is unchanged.
+  They do not prove the selector is `:hover` or `:focus-visible`, or that every element listed has a rule.
+- **Centring** is read as a computed margin, which depends on the body's width. Those tasks say to leave the
+  body's margin alone.
 - **Skip link:** the preview scrolls to the target but does not move focus. Lessons say so.
 
 ## Accessibility taught

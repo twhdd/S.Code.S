@@ -2,5 +2,8 @@
   {"id": "caption", "type": "dom", "selector": "table > caption", "count": 1, "text": "League", "message": "Give the table the caption League."},
   {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Team", "message": "Team and Points are th with scope=\"col\"."},
   {"id": "teams", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Owls", "message": "Owls and Foxes are th with scope=\"row\"."},
+  {"id": "points-header", "type": "dom", "selector": "th[scope=\"col\"]:nth-child(2)", "text": "Points", "message": "The second column header is Points."},
+  {"id": "foxes", "type": "dom", "selector": "tr:nth-child(3) th[scope=\"row\"]", "text": "Foxes", "message": "The second team is Foxes."},
+  {"id": "foxes-points", "type": "dom", "selector": "tr:nth-child(3) td", "text": "9", "message": "Foxes have 9 points."},
   {"id": "points", "type": "dom", "selector": "td", "count": 2, "text": "12", "message": "Put 12 and 9 in td cells."}
 ]

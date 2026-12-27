@@ -3,5 +3,8 @@
   {"id": "rows", "type": "dom", "selector": "table tr", "count": 3, "message": "The table has three rows: the headers and two stops."},
   {"id": "columns", "type": "dom", "selector": "th[scope=\"col\"]", "count": 2, "text": "Stop", "message": "Mark Stop and Time as th with scope=\"col\"."},
   {"id": "row-headers", "type": "dom", "selector": "th[scope=\"row\"]", "count": 2, "text": "Market", "message": "Mark Market and Station as th with scope=\"row\"."},
+  {"id": "time-header", "type": "dom", "selector": "th[scope=\"col\"]:nth-child(2)", "text": "Time", "message": "The second column header is Time."},
+  {"id": "station", "type": "dom", "selector": "tr:nth-child(3) th[scope=\"row\"]", "text": "Station", "message": "The second stop is Station."},
+  {"id": "station-time", "type": "dom", "selector": "tr:nth-child(3) td", "text": "09:20", "message": "The Station bus is at 09:20."},
   {"id": "times", "type": "dom", "selector": "td", "count": 2, "text": "09:00", "message": "Put each time in a td."}
 ]
