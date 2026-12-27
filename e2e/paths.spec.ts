@@ -25,14 +25,13 @@ test("a new visitor takes the quiz and reaches a suggested lesson", async ({ pag
   await expect(page.getByRole("region", { name: "Start from zero" })).toContainText("Your path");
 });
 
-test("an unwritten path says so and offers Python meanwhile", async ({ page }) => {
+test("the compiled path starts at C++, its one written course", async ({ page }) => {
   await page.goto("/quiz/");
   await page.getByLabel("Fast programs, games and tools").check();
   await page.getByLabel("Straight at my goal").check();
   await page.getByRole("button", { name: "Suggest a path" }).click();
-  await expect(page.getByText("not written yet")).toBeVisible();
-  await page.getByRole("link", { name: "Start with Python meanwhile" }).click();
-  await expect(heading(page, "Make Python say something")).toBeVisible();
+  await page.getByRole("link", { name: "Start: Make C++ say something" }).click();
+  await expect(heading(page, "Make C++ say something")).toBeVisible();
 });
 
 test("the quiz can be skipped", async ({ page }) => {
@@ -128,6 +127,13 @@ test("a learner who has passed everything written is not treated as new", async 
         "loop-over-a-list", "pick-from-a-list", "look-up-by-name"].map(
         (lesson) => ["javascript-foundations", lesson],
       ),
+      ...[
+        "print-a-message", "name-a-value", "do-the-sums", "put-values-in-text", "read-a-number", "read-a-line",
+        "compare-values", "run-code-if", "choose-with-else-if", "combine-conditions", "repeat-with-for",
+        "add-up-in-a-loop", "walk-through-text", "repeat-while", "stop-with-break", "define-a-function",
+        "pass-in-values", "return-a-value", "several-parameters", "count-the-vowels", "make-a-vector",
+        "grow-a-vector", "look-up-by-name", "copy-or-reference", "follow-a-pointer", "hand-over-ownership",
+      ].map((lesson) => ["cpp-foundations", lesson]),
     ].map(([course, lesson]) => ({
       lessonSlug: `${course}/${lesson}`,
       courseSlug: course,
@@ -148,7 +154,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 56 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 82 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);
