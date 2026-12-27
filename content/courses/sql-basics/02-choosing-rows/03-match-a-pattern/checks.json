@@ -1,0 +1,4 @@
+[
+  {"id": "mint-drinks", "type": "query", "rows": [["Peppermint"], ["Mint Mocha"]], "ordered": false, "message": "Show only the drinks that pass all three tests.", "hint": "Use IN for the types, BETWEEN for the price and LIKE '%mint%' for the name, joined with AND."},
+  {"id": "where", "type": "source", "construct": "where", "message": "Use WHERE in your query.", "hint": "Write the conditions after FROM drinks."}
+]

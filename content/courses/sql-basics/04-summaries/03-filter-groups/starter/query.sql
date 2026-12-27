@@ -1,0 +1,3 @@
+SELECT runner, COUNT(*), SUM(km)
+FROM runs
+GROUP BY runner;

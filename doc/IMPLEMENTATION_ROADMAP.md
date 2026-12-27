@@ -6,15 +6,16 @@ Each milestone ends with passing tests and a commit.
 
 M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet.
 
-Three courses are written. Each has two projects, eight challenges and a cheat sheet.
+Four courses are written. Each has two projects, eight challenges and a cheat sheet.
 
 | Course | Lessons | Chapters | Design |
 |---|---|---|---|
 | Python | 53 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
 | JavaScript | 45 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
 | C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
+| SQL | 16 | 6 | [SQL course](specs/2026-12-27-sql-course-design.md) |
 
-The later chapters of all three fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
+The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
 
 The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons first need a page preview and file tabs in the workspace. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
 
@@ -53,7 +54,7 @@ All lessons, examples and projects are written for S.Code.S.
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript and C++ are written. HTML and CSS, SQL, C# and Java are not.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++ and SQL are written. HTML and CSS, C# and Java are not.
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 

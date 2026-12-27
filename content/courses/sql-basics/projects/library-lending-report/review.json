@@ -1,0 +1,5 @@
+[
+  "Members with no loans and books with no loans appear where the question asks for them.",
+  "Each ON matches an id with the column that points to it.",
+  "I checked at least one number by counting rows with Show tables."
+]

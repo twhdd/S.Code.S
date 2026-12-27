@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["Sat", 17], ["Fri", 13], ["Sun", 12]], "ordered": true, "message": "Show days with more than 10 guests in total, busiest first.", "hint": "GROUP BY day, then use HAVING on SUM(guests)."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

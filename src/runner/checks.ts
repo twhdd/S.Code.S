@@ -6,7 +6,8 @@ export type Check = Base &
   (
     | { type: "output"; stdin?: string; expected: string; whitespace?: "exact" | "trim" | "ignore" }
     | { type: "call"; function: string; args: unknown[]; expected: unknown }
-    | { type: "query"; rows: unknown[][]; ordered: boolean }
+    /** `result` counts the queries from 1; without it the last one is compared. */
+    | { type: "query"; rows: unknown[][]; ordered: boolean; result?: number }
     | {
         type: "dom";
         selector: string;
@@ -82,7 +83,7 @@ function holds(check: Check, result: RunResult): boolean {
     case "call":
       return sameValue(result.value, check.expected);
     case "query": {
-      const rows = result.tables?.at(-1)?.rows;
+      const rows = result.tables?.at(check.result ? check.result - 1 : -1)?.rows;
       if (!rows) return false;
       const order = (list: unknown[][]) => (check.ordered ? list : list.map((row) => JSON.stringify(row)).sort());
       return sameValue(order(rows), order(check.rows));

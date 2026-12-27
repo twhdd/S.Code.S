@@ -1,0 +1,1 @@
+SELECT 'Ines', 2 UNION ALL SELECT 'Joel', 0 UNION ALL SELECT 'Kaya', 1;

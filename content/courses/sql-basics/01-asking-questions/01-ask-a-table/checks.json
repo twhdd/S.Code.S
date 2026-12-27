@@ -1,0 +1,4 @@
+[
+  {"id": "two-columns", "type": "query", "rows": [["The Tide Clock", 212], ["Salt Roads", 340], ["A Field of Kites", 188]], "ordered": false, "message": "Show two columns for all three books: the title, then the pages.", "hint": "Write SELECT title, pages FROM books."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

@@ -1,0 +1,1 @@
+SELECT DISTINCT town FROM runners ORDER BY town;

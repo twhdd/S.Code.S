@@ -1,0 +1,1 @@
+SELECT 'Notebook', 12 UNION ALL SELECT 'Pen', 20 UNION ALL SELECT 'Ruler', 3;

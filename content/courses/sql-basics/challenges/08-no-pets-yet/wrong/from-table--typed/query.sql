@@ -1,0 +1,1 @@
+SELECT 'Vic' UNION ALL SELECT 'Xia';

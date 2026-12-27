@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["C9", "2026-04-02"], ["D4", "2026-04-03"], ["A7", "2026-04-05"]], "ordered": true, "message": "Show the uncollected parcels, oldest first.", "hint": "Use IS NULL and order by arrived."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

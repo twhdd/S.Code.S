@@ -1,0 +1,4 @@
+[
+  {"id": "dish-and-chef", "type": "query", "rows": [["Dumplings", "Pia"], ["Flatbread", "Omar"], ["Broth", "Pia"], ["Tart", "Quin"]], "ordered": false, "message": "Show each dish with the chef whose id matches its chef_id: dish first, chef second.", "hint": "Join chefs ON dishes.chef_id = chefs.id."},
+  {"id": "join", "type": "source", "construct": "INNER JOIN", "message": "Use JOIN in your query.", "hint": "Write JOIN chefs ON ... after FROM dishes."}
+]

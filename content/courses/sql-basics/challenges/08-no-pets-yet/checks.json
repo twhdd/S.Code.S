@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["Vic"], ["Xia"]], "ordered": false, "message": "Show only the people with no pet.", "hint": "LEFT JOIN pets and keep the rows where the pet id IS NULL."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

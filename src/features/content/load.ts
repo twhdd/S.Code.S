@@ -55,7 +55,13 @@ const check = z.discriminatedUnion("type", [
     args: z.array(z.unknown()),
     expected: z.unknown(),
   }),
-  z.strictObject({ ...base, type: z.literal("query"), rows: z.array(z.array(z.unknown())), ordered: z.boolean() }),
+  z.strictObject({
+    ...base,
+    type: z.literal("query"),
+    rows: z.array(z.array(z.unknown())),
+    ordered: z.boolean(),
+    result: z.number().int().positive().optional(),
+  }),
   z.strictObject({
     ...base,
     type: z.literal("dom"),

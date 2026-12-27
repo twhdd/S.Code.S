@@ -1,0 +1,4 @@
+[
+  {"id": "ready-bikes", "type": "query", "rows": [["Swift"], ["Pebble"]], "ordered": false, "message": "Only the in-stock road and gravel bikes should appear.", "hint": "Put brackets round the two kinds, then join them to in_stock = 1 with AND."},
+  {"id": "where", "type": "source", "construct": "where", "message": "Use WHERE in your query.", "hint": "Write the conditions after FROM bikes."}
+]

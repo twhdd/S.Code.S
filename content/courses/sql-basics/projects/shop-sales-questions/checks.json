@@ -1,0 +1,7 @@
+[
+  {"id": "drinks", "type": "query", "rows": [["Coffee", 7], ["Lemonade", 4], ["Lemonade", 2]], "ordered": true, "result": 1, "message": "Query 1: the item and quantity of each drink sale, largest quantity first.", "hint": "Filter with WHERE, then ORDER BY quantity DESC. Do not group."},
+  {"id": "takings", "type": "query", "rows": [[95]], "ordered": false, "result": 2, "message": "Query 2: one number, all the money taken.", "hint": "SUM the result of quantity * price."},
+  {"id": "categories", "type": "query", "rows": [["food", 10, 46], ["drink", 13, 32], ["gift", 6, 17]], "ordered": true, "result": 3, "message": "Query 3: category, number sold and money taken, most money first.", "hint": "GROUP BY category, and ORDER BY the money total with DESC."},
+  {"id": "good-sellers", "type": "query", "rows": [["Coffee", 7], ["Scone", 7], ["Lemonade", 6], ["Postcard", 5]], "ordered": true, "result": 4, "message": "Query 4: items that sold 5 or more in total, largest first, then A to Z.", "hint": "GROUP BY item, keep groups with HAVING, and order by the total, then the item."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

@@ -160,6 +160,11 @@ test("a learner who has passed everything written is not treated as new", async 
         "define-a-class", "use-a-constructor", "add-a-method", "keep-data-private", "vector-of-objects",
         "choose-with-switch", "sort-a-vector", "remove-from-a-vector", "work-with-text", "use-random-numbers",
       ].map((lesson) => ["cpp-foundations", lesson]),
+      ...[
+        "ask-a-table", "calculate-and-name", "remove-repeats", "filter-rows", "combine-conditions", "match-a-pattern",
+        "find-missing-values", "sort-rows", "take-the-top", "count-and-add", "group-rows", "filter-groups",
+        "join-two-tables", "keep-unmatched-rows", "add-and-change-rows", "create-and-delete",
+      ].map((lesson) => ["sql-basics", lesson]),
     ].map(([course, lesson]) => ({
       lessonSlug: `${course}/${lesson}`,
       courseSlug: course,
@@ -180,7 +185,8 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 134 lessons");
+  // WebKit takes several seconds to store this many lessons.
+  await expect(page.getByRole("status")).toContainText("Imported 150 lessons", { timeout: 30_000 });
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

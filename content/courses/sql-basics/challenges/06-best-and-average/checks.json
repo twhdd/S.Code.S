@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [[64, 91, 75.3]], "ordered": false, "message": "Show the lowest, highest and rounded average maths mark.", "hint": "Filter with WHERE before using MIN, MAX and AVG."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

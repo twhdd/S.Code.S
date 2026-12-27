@@ -1,0 +1,4 @@
+[
+  {"id": "top-three", "type": "query", "rows": [["Signal", 505], ["Gravel", 480], ["Northbound", 310]], "ordered": true, "message": "Show three songs, the most played first.", "hint": "Sort by plays with DESC, then LIMIT 3."},
+  {"id": "limit", "type": "source", "construct": "limit", "message": "Use LIMIT in your query.", "hint": "It comes after ORDER BY."}
+]

@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["todo.txt"], ["notes.md"]], "ordered": false, "message": "Show only the small .txt and .md files.", "hint": "Put brackets round the two LIKE tests, then add the size with AND."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

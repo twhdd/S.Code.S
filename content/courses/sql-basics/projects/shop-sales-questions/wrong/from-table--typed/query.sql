@@ -1,0 +1,4 @@
+SELECT 'Coffee', 7 UNION ALL SELECT 'Lemonade', 4 UNION ALL SELECT 'Lemonade', 2;
+SELECT 95;
+SELECT 'food', 10, 46 UNION ALL SELECT 'drink', 13, 32 UNION ALL SELECT 'gift', 6, 17;
+SELECT 'Coffee', 7 UNION ALL SELECT 'Scone', 7 UNION ALL SELECT 'Lemonade', 6 UNION ALL SELECT 'Postcard', 5;

@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["Apple", 1], ["Crisps", 2], ["Flapjack", 3]], "ordered": true, "message": "Show the snacks costing 3 or less, cheapest first.", "hint": "Filter with WHERE, then ORDER BY price."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

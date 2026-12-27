@@ -1,0 +1,1 @@
+SELECT 'North', 8 UNION ALL SELECT 'South', 7 UNION ALL SELECT 'East', 6;

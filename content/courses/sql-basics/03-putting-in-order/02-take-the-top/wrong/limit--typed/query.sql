@@ -1,0 +1,1 @@
+SELECT 'Signal', 505 UNION ALL SELECT 'Gravel', 480 UNION ALL SELECT 'Northbound', 310;

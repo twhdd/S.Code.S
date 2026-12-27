@@ -1,0 +1,5 @@
+[
+  {"id": "plants-now", "type": "query", "rows": [["Aloe", 1], ["Basil", 0], ["Fern", 3], ["Mint", 4]], "ordered": true, "message": "After your changes: Aloe 1, Basil 0, Fern 3 and Mint 4, sorted by name.", "hint": "Run the INSERT, then the UPDATE, then the SELECT."},
+  {"id": "insert", "type": "source", "construct": "insert", "message": "Use INSERT in your query.", "hint": "Add Basil with INSERT INTO plants."},
+  {"id": "update", "type": "source", "construct": "update", "message": "Use UPDATE in your query.", "hint": "Change Fern with UPDATE plants SET ..."}
+]

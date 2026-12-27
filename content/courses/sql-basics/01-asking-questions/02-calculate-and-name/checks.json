@@ -1,0 +1,4 @@
+[
+  {"id": "totals", "type": "query", "rows": [["Notebook", 12], ["Pen", 20], ["Ruler", 3]], "ordered": false, "message": "Show the item and then price times quantity for all three orders.", "hint": "Write price * quantity after item."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

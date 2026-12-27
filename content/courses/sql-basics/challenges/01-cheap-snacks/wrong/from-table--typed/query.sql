@@ -1,0 +1,1 @@
+SELECT 'Apple', 1 UNION ALL SELECT 'Crisps', 2 UNION ALL SELECT 'Flapjack', 3;

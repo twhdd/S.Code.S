@@ -1,0 +1,7 @@
+[
+  {"id": "out-now", "type": "query", "rows": [["The Glass Orchard", "Priya"], ["Quiet Harbour", "Noor"], ["Small Engines", "Omar"]], "ordered": true, "result": 1, "message": "Query 1: title and member for each book still out, earliest first.", "hint": "Join loans to books and members, keep back_day IS NULL, order by out_day."},
+  {"id": "borrowers", "type": "query", "rows": [["Omar", 5], ["Noor", 3], ["Priya", 3], ["Sven", 0]], "ordered": true, "result": 2, "message": "Query 2: every member with a loan count, most first, then by name.", "hint": "Start FROM members, LEFT JOIN loans, count loans.id and group by member."},
+  {"id": "never-borrowed", "type": "query", "rows": [["Night Ferry"], ["Paper Boats"]], "ordered": true, "result": 3, "message": "Query 3: the titles with no loans, A to Z.", "hint": "LEFT JOIN loans to books and keep the rows where the loan id IS NULL."},
+  {"id": "authors", "type": "query", "rows": [["Okoro", 4], ["Dane", 3], ["Mora", 3]], "ordered": true, "result": 4, "message": "Query 4: authors with 2 or more loans, most first.", "hint": "Join loans to books, GROUP BY author and use HAVING."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

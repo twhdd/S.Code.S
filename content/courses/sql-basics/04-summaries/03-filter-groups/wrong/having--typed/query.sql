@@ -1,0 +1,1 @@
+SELECT 'Ana', 3, 10 UNION ALL SELECT 'Cy', 4, 14;

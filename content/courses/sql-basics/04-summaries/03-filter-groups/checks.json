@@ -1,0 +1,4 @@
+[
+  {"id": "regulars", "type": "query", "rows": [["Ana", 3, 10], ["Cy", 4, 14]], "ordered": false, "message": "Show only runners with at least 3 runs of 2 km or more.", "hint": "Use WHERE for the length of a run and HAVING for the number of runs."},
+  {"id": "having", "type": "source", "construct": "having", "message": "Use HAVING in your query.", "hint": "It comes after GROUP BY."}
+]

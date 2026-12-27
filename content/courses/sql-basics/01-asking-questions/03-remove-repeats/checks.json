@@ -1,0 +1,4 @@
+[
+  {"id": "cities", "type": "query", "rows": [["Leeds"], ["York"], ["Hull"]], "ordered": false, "message": "List each of the three cities exactly once, and nothing else.", "hint": "Put DISTINCT between SELECT and the column name."},
+  {"id": "distinct", "type": "source", "construct": "distinct", "message": "Use DISTINCT in your query.", "hint": "It goes straight after SELECT."}
+]

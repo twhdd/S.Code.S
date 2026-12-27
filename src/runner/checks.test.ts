@@ -42,6 +42,15 @@ describe("checking a learner's program", () => {
     expect(await passes({ ...check, ordered: false }, { tables }, "sql")).toBe(true);
   });
 
+  test("compares the last result unless one is named", async () => {
+    const tables = [{ columns: ["a"], rows: [[1]] }, { columns: ["b"], rows: [[2]] }];
+    const check = { type: "query", ordered: true } as const;
+    expect(await passes({ ...check, rows: [[2]] }, { tables }, "sql")).toBe(true);
+    expect(await passes({ ...check, rows: [[1]], result: 1 }, { tables }, "sql")).toBe(true);
+    expect(await passes({ ...check, rows: [[2]], result: 1 }, { tables }, "sql")).toBe(false);
+    expect(await passes({ ...check, rows: [[2]], result: 3 }, { tables }, "sql")).toBe(false);
+  });
+
   test("looks at an element of the page", async () => {
     const value = [{ count: 2, text: "Hello there", attribute: "/a", style: "rgb(255, 0, 0)" }];
     const check = { type: "dom", selector: "a", count: 2, text: "Hello", value: "/a", attribute: "href" } as const;

@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["Bo", 58], ["Amy", 61], ["Zed", 61]], "ordered": true, "message": "Show the three lowest times, ties in name order.", "hint": "ORDER BY seconds, then name, and LIMIT 3."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

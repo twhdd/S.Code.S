@@ -1,0 +1,4 @@
+[
+  {"id": "book-counts", "type": "query", "rows": [["Ines", 2], ["Joel", 0], ["Kaya", 1]], "ordered": false, "message": "All three authors should appear, with 0 for the one with no books.", "hint": "Start FROM authors, use LEFT JOIN, and count books.id."},
+  {"id": "left-join", "type": "source", "construct": "LEFT JOIN", "message": "Use LEFT JOIN in your query.", "hint": "It keeps every author."}
+]

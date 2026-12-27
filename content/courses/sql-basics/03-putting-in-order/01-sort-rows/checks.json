@@ -1,0 +1,4 @@
+[
+  {"id": "by-team-then-score", "type": "query", "rows": [["Jon", "Foxes", 55], ["Lou", "Foxes", 30], ["Kit", "Owls", 70], ["Mel", "Owls", 65], ["Ira", "Owls", 40]], "ordered": true, "message": "Order by team from A to Z, then by score from high to low.", "hint": "Name both columns after ORDER BY, with DESC after score only."},
+  {"id": "order-by", "type": "source", "construct": "orderby", "message": "Use ORDER BY in your query.", "hint": "It is the last part of the query."}
+]

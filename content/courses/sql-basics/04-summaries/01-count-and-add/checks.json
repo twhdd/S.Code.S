@@ -1,0 +1,4 @@
+[
+  {"id": "summary", "type": "query", "rows": [[6, 2, 83, 13.8]], "ordered": false, "message": "Show one row: orders, orders with a coupon, total amount, average to one digit.", "hint": "Use COUNT(*), COUNT(coupon), SUM(amount) and ROUND(AVG(amount), 1), separated by commas."},
+  {"id": "aggregates", "type": "source", "construct": "aggr_func", "message": "Use functions such as COUNT and SUM in your query.", "hint": "Let SQL do the counting and adding."}
+]

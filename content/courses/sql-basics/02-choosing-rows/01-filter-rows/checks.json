@@ -1,0 +1,4 @@
+[
+  {"id": "long-films", "type": "query", "rows": [["The Long Wire", 132], ["Harbour", 118]], "ordered": false, "message": "Show only the two films longer than 100 minutes, with title then minutes.", "hint": "Compare minutes with 100 using >."},
+  {"id": "where", "type": "source", "construct": "where", "message": "Use WHERE in your query.", "hint": "Put the condition after FROM films."}
+]

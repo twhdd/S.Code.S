@@ -1,0 +1,4 @@
+[
+  {"id": "open-chores", "type": "query", "rows": [["Water plants"], ["Fix gate"]], "ordered": false, "message": "Show the unfinished chores that have an owner.", "hint": "You need IS NULL for done_on and IS NOT NULL for owner, joined with AND."},
+  {"id": "where", "type": "source", "construct": "where", "message": "Use WHERE in your query.", "hint": "Write the conditions after FROM chores."}
+]

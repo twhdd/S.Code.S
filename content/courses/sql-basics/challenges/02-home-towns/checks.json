@@ -1,0 +1,4 @@
+[
+  {"id": "answer", "type": "query", "rows": [["Bath"], ["Ely"], ["Ripon"]], "ordered": true, "message": "List each town with an adult runner once, A to Z.", "hint": "Use DISTINCT, WHERE and ORDER BY."},
+  {"id": "from-table", "type": "source", "construct": "column_ref", "message": "Read the values from the table instead of typing them yourself.", "hint": "Name the columns you want after SELECT, and the table after FROM."}
+]

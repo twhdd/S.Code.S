@@ -1,0 +1,4 @@
+[
+  {"id": "shop-totals", "type": "query", "rows": [["North", 8], ["South", 7], ["East", 6]], "ordered": false, "message": "Show one row per shop with its total units.", "hint": "Select shop and SUM(units), then GROUP BY shop."},
+  {"id": "group-by", "type": "source", "construct": "groupby", "message": "Use GROUP BY in your query.", "hint": "It comes after FROM sales."}
+]

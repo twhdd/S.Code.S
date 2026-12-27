@@ -1,0 +1,6 @@
+[
+  {"id": "loans-left", "type": "query", "rows": [["Ladder"], ["Spade"]], "ordered": false, "result": 1, "message": "Your first result should list only the tools still on loan.", "hint": "Delete the rows where returned = 1 before you select."},
+  {"id": "the-note", "type": "query", "rows": [[1, "Check the ladder"]], "ordered": false, "result": 2, "message": "Your second result should show the one note, with its id and body.", "hint": "Create the table, insert the note, then select id and body from notes."},
+  {"id": "delete", "type": "source", "construct": "delete", "message": "Use DELETE in your query.", "hint": "Use DELETE FROM loans with a WHERE."},
+  {"id": "create", "type": "source", "construct": "create", "message": "Use CREATE TABLE in your query.", "hint": "Make the notes table yourself."}
+]
