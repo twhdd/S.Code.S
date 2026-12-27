@@ -1,6 +1,6 @@
 # Design: the C++ foundations course
 
-Date: 2026-12-27. Status: waiting for the owner's approval.
+Date: 2026-12-27. Status: approved by the owner.
 
 ## Intent
 
@@ -110,3 +110,8 @@ and maps, references and pointers.
 
 Lesson wording, examples, exact inputs and messages, and the wrong answers. Examples must differ from
 the task, and nothing is copied from another site.
+
+## For later (noted at the owner's request, not part of this work)
+
+A `source` check for C++, so a lesson can require a loop, function, reference or pointer. Python and
+JavaScript have one; C++ would need a way to inspect the code.
