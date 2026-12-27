@@ -1,8 +1,11 @@
 /** Every course that ships is proved sound, using the same runners the app uses. */
 import { readdirSync } from "node:fs";
 import path from "node:path";
+import { type Command, runLLVM as runToolchain } from "@yowasp/clang";
 import { loadPyodide } from "pyodide";
 import { beforeAll, describe, expect, test } from "vitest";
+import { buildHeaders } from "../../../tools/cpp-headers.mjs";
+import { createCpp } from "../../runner/adapters/cpp";
 import { javascript } from "../../runner/adapters/javascript";
 import { createPython } from "../../runner/adapters/python";
 import { createOutput } from "../../runner/output";
@@ -12,13 +15,20 @@ import { validateCourse } from "./validate";
 
 const ROOT = path.resolve("content/courses");
 let python: Adapter;
+let cpp: Promise<Adapter> | undefined;
+
+// The library logs download progress on its first run unless it is given a callback.
+const runLLVM: Command = (args, files, options) => runToolchain(args, files, { fetchProgress: () => {}, ...options });
+// Built on the first C++ job, so other courses do not wait for the toolchain.
+const loadCpp = () => (cpp ??= buildHeaders(runLLVM).then((headers) => createCpp(runLLVM, headers)));
 
 beforeAll(async () => {
   python = createPython(await loadPyodide());
 }, 60_000);
 
 async function run(job: Job): Promise<RunResult> {
-  const adapter = { python, javascript }[job.language as "python" | "javascript"];
+  const adapter =
+    job.language === "cpp" ? await loadCpp() : { python, javascript }[job.language as "python" | "javascript"];
   if (!adapter) throw new Error(`The validator cannot run ${job.language} yet.`);
   const output = createOutput();
   const outcome = await adapter.execute(job, (stream, text) => output.write(stream, text));
@@ -30,5 +40,5 @@ describe("shipped courses", () => {
     const course = await loadCourse(path.join(ROOT, name));
     expect(course.chapters.flatMap((chapter) => chapter.lessons).length).toBeGreaterThan(0);
     expect(await validateCourse(course, run)).toEqual([]);
-  }, 60_000);
+  }, 600_000); // C++ compiles every solution, starter and wrong answer.
 });
