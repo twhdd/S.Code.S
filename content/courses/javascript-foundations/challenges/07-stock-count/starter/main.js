@@ -1,0 +1,2 @@
+function stockCount(stock, item) {
+}

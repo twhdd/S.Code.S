@@ -1,0 +1,2 @@
+function receiptLine(item, price) {
+}

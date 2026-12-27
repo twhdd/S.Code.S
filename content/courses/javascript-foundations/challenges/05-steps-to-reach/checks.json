@@ -1,0 +1,35 @@
+[
+  {
+    "id": "four",
+    "type": "call",
+    "function": "stepsToReach",
+    "args": [
+      4
+    ],
+    "expected": 2,
+    "message": "stepsToReach(4) should return 2.",
+    "hint": "Keep going while total < goal."
+  },
+  {
+    "id": "nine",
+    "type": "call",
+    "function": "stepsToReach",
+    "args": [
+      9
+    ],
+    "expected": 3,
+    "message": "stepsToReach(9) should return 3.",
+    "hint": "Stop once the total reaches the goal."
+  },
+  {
+    "id": "zero",
+    "type": "call",
+    "function": "stepsToReach",
+    "args": [
+      0
+    ],
+    "expected": 0,
+    "message": "stepsToReach(0) should return 0.",
+    "hint": "The loop should not run at all."
+  }
+]

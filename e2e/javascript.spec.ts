@@ -13,3 +13,14 @@ test("a JavaScript lesson runs and passes in its own language", async ({ page })
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText("Lesson passed")).toBeVisible();
 });
+
+test("a JavaScript challenge passes and the course has a cheat sheet", async ({ page }) => {
+  await page.goto("/courses/javascript-foundations/challenges/receipt-line/");
+  await write(page, "function receiptLine(item, price) { return `${item}: ${price}`; }");
+  await page.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByText("Challenge passed")).toBeVisible();
+
+  await page.goto("/courses/javascript-foundations/cheatsheet/");
+  await page.getByRole("searchbox", { name: "Search the cheat sheet" }).fill("push");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Arrays"]);
+});

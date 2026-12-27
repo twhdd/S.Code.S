@@ -1,0 +1,2 @@
+function countLetter(word, letter) {
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "default",
+    "type": "call",
+    "function": "bundlePrice",
+    "args": [
+      2
+    ],
+    "expected": 6,
+    "message": "bundlePrice(2) should return 6.",
+    "hint": "Write each = 3 in the brackets."
+  },
+  {
+    "id": "given",
+    "type": "call",
+    "function": "bundlePrice",
+    "args": [
+      2,
+      5
+    ],
+    "expected": 10,
+    "message": "bundlePrice(2, 5) should return 10.",
+    "hint": "Use each, not a fixed 3."
+  }
+]

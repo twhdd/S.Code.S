@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tea",
+    "type": "call",
+    "function": "receiptLine",
+    "args": [
+      "tea",
+      3
+    ],
+    "expected": "tea: 3",
+    "message": "receiptLine(\"tea\", 3) should return \"tea: 3\".",
+    "hint": "Return the text; do not print it."
+  },
+  {
+    "id": "fig",
+    "type": "call",
+    "function": "receiptLine",
+    "args": [
+      "fig",
+      12
+    ],
+    "expected": "fig: 12",
+    "message": "receiptLine(\"fig\", 12) should return \"fig: 12\".",
+    "hint": "Use both parameters inside ${ }."
+  }
+]

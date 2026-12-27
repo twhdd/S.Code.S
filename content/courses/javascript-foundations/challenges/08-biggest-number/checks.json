@@ -1,0 +1,45 @@
+[
+  {
+    "id": "middle",
+    "type": "call",
+    "function": "biggest",
+    "args": [
+      [
+        3,
+        9,
+        4
+      ]
+    ],
+    "expected": 9,
+    "message": "The biggest of 3, 9 and 4 is 9.",
+    "hint": "Keep the larger value as you go."
+  },
+  {
+    "id": "negative",
+    "type": "call",
+    "function": "biggest",
+    "args": [
+      [
+        -5,
+        -2,
+        -9
+      ]
+    ],
+    "expected": -2,
+    "message": "The biggest of -5, -2 and -9 is -2.",
+    "hint": "Start from numbers[0], not from 0."
+  },
+  {
+    "id": "single",
+    "type": "call",
+    "function": "biggest",
+    "args": [
+      [
+        7
+      ]
+    ],
+    "expected": 7,
+    "message": "With one value, that value is the biggest.",
+    "hint": "Start from numbers[0]."
+  }
+]

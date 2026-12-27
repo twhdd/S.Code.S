@@ -42,3 +42,9 @@ Choices not yet confirmed by the owner. The remaining 8 of the 26 planned lesson
 `02-decisions/` and 5 in `05-collections/`. Loops and functions moved to `03-` and `04-`, so the
 folder paths in the sections above are the old ones. Progress is saved by lesson slug, so the move
 keeps it. Still to write: two projects, eight challenges, a cheat sheet.
+
+## Projects, challenges and cheat sheet
+
+Choices not yet confirmed by the owner. Projects: unit converter (checkpoint) and bill splitter
+(final), as named in the roadmap. Eight challenges and a cheat sheet that follow the Python ones in
+topic and order.

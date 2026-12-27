@@ -1,0 +1,30 @@
+[
+  {
+    "id": "known",
+    "type": "call",
+    "function": "stockCount",
+    "args": [
+      {
+        "apple": 4
+      },
+      "apple"
+    ],
+    "expected": 4,
+    "message": "The count for apple is 4.",
+    "hint": "Return stock[item]."
+  },
+  {
+    "id": "missing",
+    "type": "call",
+    "function": "stockCount",
+    "args": [
+      {
+        "apple": 4
+      },
+      "fig"
+    ],
+    "expected": 0,
+    "message": "A missing item counts 0.",
+    "hint": "Use if (item in stock)."
+  }
+]

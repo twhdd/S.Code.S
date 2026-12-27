@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sums",
+    "type": "call",
+    "function": "billTotal",
+    "args": [
+      [
+        {
+          "person": "Ana",
+          "price": 4
+        },
+        {
+          "person": "Ben",
+          "price": 5
+        },
+        {
+          "person": "Ana",
+          "price": 3
+        }
+      ]
+    ],
+    "expected": 12,
+    "message": "A bill of 4, 5 and 3 totals 12.",
+    "hint": "Add each item.price to a total that starts at 0."
+  },
+  {
+    "id": "empty-bill",
+    "type": "call",
+    "function": "billTotal",
+    "args": [
+      []
+    ],
+    "expected": 0,
+    "message": "An empty bill totals 0.",
+    "hint": "Start the total at 0."
+  },
+  {
+    "id": "default-tip",
+    "type": "call",
+    "function": "withTip",
+    "args": [
+      40
+    ],
+    "expected": 44,
+    "message": "withTip(40) should add 10 percent and return 44.",
+    "hint": "Write percent = 10 in the brackets."
+  },
+  {
+    "id": "given-tip",
+    "type": "call",
+    "function": "withTip",
+    "args": [
+      80,
+      25
+    ],
+    "expected": 100,
+    "message": "A 25 percent tip on 80 gives 100.",
+    "hint": "Add total * percent / 100 to the total."
+  },
+  {
+    "id": "rounds-up",
+    "type": "call",
+    "function": "sharePerPerson",
+    "args": [
+      10,
+      4
+    ],
+    "expected": 3,
+    "message": "10 between 4 is 3 each, rounded up.",
+    "hint": "Use Math.ceil on the division."
+  },
+  {
+    "id": "always-up",
+    "type": "call",
+    "function": "sharePerPerson",
+    "args": [
+      10,
+      3
+    ],
+    "expected": 4,
+    "message": "10 between 3 is 4 each, rounded up.",
+    "hint": "Math.ceil always rounds up."
+  },
+  {
+    "id": "exact",
+    "type": "call",
+    "function": "sharePerPerson",
+    "args": [
+      12,
+      4
+    ],
+    "expected": 3,
+    "message": "12 between 4 is exactly 3.",
+    "hint": "Do not add anything after rounding up."
+  },
+  {
+    "id": "nobody",
+    "type": "call",
+    "function": "sharePerPerson",
+    "args": [
+      10,
+      0
+    ],
+    "expected": 0,
+    "message": "With 0 people, return 0.",
+    "hint": "Check for people === 0 first."
+  },
+  {
+    "id": "by-person",
+    "type": "call",
+    "function": "totalsByPerson",
+    "args": [
+      [
+        {
+          "person": "Ana",
+          "price": 4
+        },
+        {
+          "person": "Ben",
+          "price": 5
+        },
+        {
+          "person": "Ana",
+          "price": 3
+        }
+      ]
+    ],
+    "expected": {
+      "Ana": 7,
+      "Ben": 5
+    },
+    "message": "Ana ordered 7 and Ben 5.",
+    "hint": "Use if (item.person in totals) to add to a name, else set it."
+  },
+  {
+    "id": "no-orders",
+    "type": "call",
+    "function": "totalsByPerson",
+    "args": [
+      []
+    ],
+    "expected": {},
+    "message": "With no orders, return an empty object.",
+    "hint": "Start with const totals = {} and return it."
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "banana",
+    "type": "call",
+    "function": "countLetter",
+    "args": [
+      "banana",
+      "n"
+    ],
+    "expected": 2,
+    "message": "\"banana\" has 2 of \"n\".",
+    "hint": "Add 1 when the letter matches."
+  },
+  {
+    "id": "capital",
+    "type": "call",
+    "function": "countLetter",
+    "args": [
+      "Anna",
+      "a"
+    ],
+    "expected": 1,
+    "message": "\"Anna\" has 1 small \"a\".",
+    "hint": "Do not change the case."
+  },
+  {
+    "id": "empty",
+    "type": "call",
+    "function": "countLetter",
+    "args": [
+      "",
+      "a"
+    ],
+    "expected": 0,
+    "message": "An empty word has 0.",
+    "hint": "Return the count after the loop."
+  }
+]

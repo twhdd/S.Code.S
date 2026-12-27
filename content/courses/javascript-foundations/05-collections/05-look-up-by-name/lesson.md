@@ -14,6 +14,7 @@ console.log("Ines" in ages);
 
 This prints `8` and then `true`. Square brackets with a name read or change one value, and `in`
 asks whether the object has that name.
+A name you know in advance can also follow a dot: `ages.Theo` is the same as `ages["Theo"]`.
 
 ## Your task
 

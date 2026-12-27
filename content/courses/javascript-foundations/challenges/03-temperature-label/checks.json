@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cold",
+    "type": "call",
+    "function": "temperatureLabel",
+    "args": [
+      5
+    ],
+    "expected": "cold",
+    "message": "5 is \"cold\".",
+    "hint": "Return the word, in small letters."
+  },
+  {
+    "id": "ten",
+    "type": "call",
+    "function": "temperatureLabel",
+    "args": [
+      10
+    ],
+    "expected": "mild",
+    "message": "10 is \"mild\".",
+    "hint": "Below 10 means less than 10."
+  },
+  {
+    "id": "top-mild",
+    "type": "call",
+    "function": "temperatureLabel",
+    "args": [
+      24
+    ],
+    "expected": "mild",
+    "message": "24 is \"mild\".",
+    "hint": "Hot starts at 25."
+  },
+  {
+    "id": "hot",
+    "type": "call",
+    "function": "temperatureLabel",
+    "args": [
+      25
+    ],
+    "expected": "hot",
+    "message": "25 is \"hot\".",
+    "hint": "Use >= 25."
+  }
+]

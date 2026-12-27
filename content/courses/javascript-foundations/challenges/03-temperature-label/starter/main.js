@@ -1,0 +1,2 @@
+function temperatureLabel(degrees) {
+}

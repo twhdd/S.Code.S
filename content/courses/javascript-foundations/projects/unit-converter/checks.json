@@ -1,0 +1,98 @@
+[
+  {
+    "id": "freezing",
+    "type": "call",
+    "function": "toFahrenheit",
+    "args": [
+      0
+    ],
+    "expected": 32,
+    "message": "0 C is 32 F.",
+    "hint": "Add 32 after multiplying and dividing."
+  },
+  {
+    "id": "boiling",
+    "type": "call",
+    "function": "toFahrenheit",
+    "args": [
+      100
+    ],
+    "expected": 212,
+    "message": "100 C is 212 F.",
+    "hint": "Multiply by 9, divide by 5, then add 32."
+  },
+  {
+    "id": "below-zero",
+    "type": "call",
+    "function": "toFahrenheit",
+    "args": [
+      -40
+    ],
+    "expected": -40,
+    "message": "-40 C is -40 F.",
+    "hint": "The same sum works below zero."
+  },
+  {
+    "id": "miles",
+    "type": "call",
+    "function": "toMiles",
+    "args": [
+      16
+    ],
+    "expected": 10,
+    "message": "16 kilometres is 10 miles.",
+    "hint": "Divide the kilometres by 1.6."
+  },
+  {
+    "id": "short-trip",
+    "type": "call",
+    "function": "toMiles",
+    "args": [
+      8
+    ],
+    "expected": 5,
+    "message": "8 kilometres is 5 miles.",
+    "hint": "Divide the kilometres by 1.6."
+  },
+  {
+    "id": "description",
+    "type": "call",
+    "function": "describeTemperature",
+    "args": [
+      100
+    ],
+    "expected": "100 C is 212 F",
+    "message": "describeTemperature(100) should return \"100 C is 212 F\".",
+    "hint": "Use a template with ${celsius} and ${toFahrenheit(celsius)}."
+  },
+  {
+    "id": "all",
+    "type": "call",
+    "function": "convertAll",
+    "args": [
+      [
+        0,
+        100,
+        -40
+      ]
+    ],
+    "expected": [
+      32,
+      212,
+      -40
+    ],
+    "message": "convertAll([0, 100, -40]) should return [32, 212, -40].",
+    "hint": "Start an empty array, and push each converted value."
+  },
+  {
+    "id": "none",
+    "type": "call",
+    "function": "convertAll",
+    "args": [
+      []
+    ],
+    "expected": [],
+    "message": "convertAll([]) should return [].",
+    "hint": "Return the new array even when it is empty."
+  }
+]

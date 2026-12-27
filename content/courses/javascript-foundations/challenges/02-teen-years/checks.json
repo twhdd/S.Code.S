@@ -1,0 +1,46 @@
+[
+  {
+    "id": "thirteen",
+    "type": "call",
+    "function": "isTeen",
+    "args": [
+      13
+    ],
+    "expected": true,
+    "message": "13 is a teen age.",
+    "hint": "Use >= so 13 is included."
+  },
+  {
+    "id": "nineteen",
+    "type": "call",
+    "function": "isTeen",
+    "args": [
+      19
+    ],
+    "expected": true,
+    "message": "19 is a teen age.",
+    "hint": "Use <= so 19 is included."
+  },
+  {
+    "id": "twelve",
+    "type": "call",
+    "function": "isTeen",
+    "args": [
+      12
+    ],
+    "expected": false,
+    "message": "12 is not a teen age.",
+    "hint": "Both questions must be true, so join them with &&."
+  },
+  {
+    "id": "twenty",
+    "type": "call",
+    "function": "isTeen",
+    "args": [
+      20
+    ],
+    "expected": false,
+    "message": "20 is not a teen age.",
+    "hint": "Join the two questions with &&."
+  }
+]
