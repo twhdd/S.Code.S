@@ -55,6 +55,13 @@ describe("running C++", () => {
     expect(result.stderr).not.toBe("");
   }, TEST_LIMIT_MS);
 
+  test("reports a link error even when compiling only warned", async () => {
+    const result = await run("int f(); int main() { int x = 1; if (x = 2) {} return f(); }");
+    expect(result.status).toBe("compile-error");
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ line: 1, severity: "error" }));
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ severity: "warning" }));
+  }, TEST_LIMIT_MS);
+
   // Pinned for the owner: the precompiled header is always added, so a missing include is not an error.
   test("compiles a program that forgets its includes", async () => {
     expect(await run("int main() { std::cout << 1; }")).toMatchObject({ status: "ok" });

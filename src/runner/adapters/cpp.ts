@@ -73,7 +73,10 @@ async function build(runLLVM: Command, headers: StandardHeaders, source: string)
     const message = log.text().trim() || (error as Error).message;
     return {
       log: log.text(),
-      diagnostics: diagnostics.length ? diagnostics : [{ file: MAIN, line: 1, severity: "error", message }],
+      // A warning from compiling must not hide a link error, which has no line.
+      diagnostics: diagnostics.some(({ severity }) => severity === "error")
+        ? diagnostics
+        : [{ file: MAIN, line: 1, severity: "error", message }, ...diagnostics],
     };
   }
 }
