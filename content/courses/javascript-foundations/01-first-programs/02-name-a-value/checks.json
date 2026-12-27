@@ -1,0 +1,23 @@
+[
+  {
+    "id": "printed",
+    "type": "output",
+    "expected": "Lisbon\nPorto",
+    "message": "The output should be Lisbon on one line and Porto on the next.",
+    "hint": "Print city first, then trip, without quotation marks around the names."
+  },
+  {
+    "id": "changed",
+    "type": "source",
+    "construct": "AssignmentExpression",
+    "message": "trip is never changed to Porto after it is made.",
+    "hint": "Below the let line, write trip = \"Porto\"; to change the value."
+  },
+  {
+    "id": "stored",
+    "type": "source",
+    "construct": "VariableDeclaration",
+    "message": "The values are not stored in names.",
+    "hint": "Start with const city = or let trip = followed by the text in quotation marks."
+  }
+]

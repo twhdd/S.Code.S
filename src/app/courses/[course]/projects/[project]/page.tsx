@@ -4,6 +4,7 @@ import { CheatSheetLink } from "@/features/content/CheatSheetLink";
 import { getCourse, writtenCourses } from "@/features/content/courses";
 import { LessonText } from "@/features/content/LessonText";
 import { Workspace } from "@/features/workspace/Workspace";
+import { mainFile } from "@/runner/protocol";
 import { PROJECT_XP } from "../../../../../storage/rules";
 
 export const dynamicParams = false;
@@ -36,12 +37,13 @@ export default async function ProjectPage(props: Props) {
     <Workspace
       key={project.slug}
       course={courseSlug}
+      language={course.language}
       lesson={`projects/${project.slug}`}
       starter={project.starter}
       checks={project.checks}
       next={{ href: `/courses/${courseSlug}/`, label: "Back to the course" }}
       xp={PROJECT_XP[project.kind]}
-      project={{ review: project.review, solution: project.solution["main.py"] }}
+      project={{ review: project.review, solution: project.solution[mainFile(course.language)] }}
     >
       <p className="text-sm">
         <Link href={`/courses/${courseSlug}/`} className="inline-flex min-h-11 items-center text-accent underline">

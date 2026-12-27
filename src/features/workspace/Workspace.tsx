@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
-import type { Files, RunResult } from "../../runner/protocol";
+import { mainFile, type Files, type Language, type RunResult } from "../../runner/protocol";
 import { progress } from "../../storage/app";
 import { ACHIEVEMENTS } from "../../storage/rules";
 import type { RewardSummary } from "../../storage/store";
@@ -26,6 +26,7 @@ type Outcome =
 
 type Props = {
   course: string;
+  language: Language;
   lesson: string;
   starter: Files;
   checks: Check[];
@@ -37,11 +38,9 @@ type Props = {
   project?: { review: string[]; solution: string };
 };
 
-const FILE = "main.py";
-
-function Output({ outcome, passedTitle }: { outcome: Outcome; passedTitle: string }) {
+function Output({ outcome, passedTitle, busyText }: { outcome: Outcome; passedTitle: string; busyText: string }) {
   if (outcome.kind === "idle") return <p className="text-ink-muted">Run your program to see what it prints.</p>;
-  if (outcome.kind === "busy") return <p>Working. Python takes a moment to start the first time.</p>;
+  if (outcome.kind === "busy") return <p>{busyText}</p>;
   if (outcome.kind === "unavailable") {
     return <p role="alert">{outcome.message} Your code is kept. Try again.</p>;
   }
@@ -103,7 +102,8 @@ const SAVE_TEXT = {
   unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
 };
 
-export function Workspace({ course, lesson, starter, checks, next, children, xp, project }: Props) {
+export function Workspace({ course, language, lesson, starter, checks, next, children, xp, project }: Props) {
+  const FILE = mainFile(language);
   const saved = useSavedCode(course, lesson, FILE, starter[FILE] ?? "");
   const code = saved.code ?? "";
   const [input, setInput] = useState("");
@@ -128,7 +128,7 @@ export function Workspace({ course, lesson, starter, checks, next, children, xp,
 
   const files = { ...starter, [FILE]: code };
   const run = () =>
-    start(async () => ({ kind: "run", result: await getRunner().run({ language: "python", files, stdin: input }) }));
+    start(async () => ({ kind: "run", result: await getRunner().run({ language, files, stdin: input }) }));
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
     try {
@@ -148,7 +148,7 @@ export function Workspace({ course, lesson, starter, checks, next, children, xp,
   const submit = () =>
     start(async () => {
       void saved.flush();
-      const report = await getRunner().check({ language: "python", files, checks });
+      const report = await getRunner().check({ language, files, checks });
       if (report.stopped) return { kind: "check", report };
       // A project is not passed until its review is finished, so there is nothing to record yet.
       if (project && report.passed && !saved.passed) return { kind: "check", report, code };
@@ -215,7 +215,7 @@ export function Workspace({ course, lesson, starter, checks, next, children, xp,
             {saved.code === null ? (
               <EditorPlaceholder />
             ) : (
-              <CodeEditor key={saved.revision} value={code} onChange={saved.edit} />
+              <CodeEditor key={saved.revision} value={code} onChange={saved.edit} language={language} />
             )}
             <label className="mt-3 block text-sm font-bold">
               Program input
@@ -243,7 +243,11 @@ export function Workspace({ course, lesson, starter, checks, next, children, xp,
           </div>
           <div {...panel("Result")}>
             <section aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
-              <Output outcome={outcome} passedTitle={passedTitle} />
+              <Output
+                outcome={outcome}
+                passedTitle={passedTitle}
+                busyText={language === "python" ? "Working. Python takes a moment to start the first time." : "Working."}
+              />
               {toReview &&
                 (toReview.code === code ? (
                   <ReviewForm items={project!.review} onFinish={() => finish(toReview.report)} />

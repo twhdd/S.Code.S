@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { Language } from "../../runner/protocol";
+
 type EditorModule = typeof import("../editor/monaco");
 
 function loadStyles() {
@@ -12,7 +14,9 @@ function loadStyles() {
 }
 
 /** Monaco, or a plain text box if it cannot be loaded. */
-export function CodeEditor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+type Props = { value: string; onChange: (value: string) => void; language: Language };
+
+export function CodeEditor({ value, onChange, language }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef({ value, onChange });
   const [failed, setFailed] = useState(false);
@@ -28,7 +32,8 @@ export function CodeEditor({ value, onChange }: { value: string; onChange: (valu
     const address = "/editor/editor.js";
     import(/* turbopackIgnore: true */ /* webpackIgnore: true */ address)
       .then(({ createEditor }: EditorModule) => {
-        if (!left) dispose = createEditor(host.current!, latest.current.value, (next) => latest.current.onChange(next));
+        const changed = (next: string) => latest.current.onChange(next);
+        if (!left) dispose = createEditor(host.current!, latest.current.value, changed, language);
       })
       .catch((error) => {
         console.warn("The code editor did not start, so a plain text box is shown.", error);
@@ -38,7 +43,7 @@ export function CodeEditor({ value, onChange }: { value: string; onChange: (valu
       left = true;
       dispose?.();
     };
-  }, []);
+  }, [language]);
 
   if (failed) {
     return (

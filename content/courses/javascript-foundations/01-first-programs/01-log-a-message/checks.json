@@ -1,0 +1,9 @@
+[
+  {
+    "id": "both-lines",
+    "type": "output",
+    "expected": "Ready to code!\nLine two, coming through.",
+    "message": "The output is not the two lines asked for.",
+    "hint": "Use one console.log for each line, and copy the capitals and punctuation exactly."
+  }
+]

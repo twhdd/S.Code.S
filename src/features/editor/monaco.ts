@@ -1,6 +1,7 @@
 /** Everything that touches Monaco. Built on its own by tools/build-editor.mjs. */
 import * as monaco from "monaco-editor/editor/editor.api.js";
 import "monaco-editor/features/register.all.js";
+import "monaco-editor/languages/definitions/javascript/register.js";
 import "monaco-editor/languages/definitions/python/register.js";
 
 self.MonacoEnvironment = { getWorker: () => new Worker("/editor/editor.worker.js") };
@@ -12,7 +13,12 @@ function followTheme() {
   monaco.editor.setTheme((chosen ? chosen === "dark" : systemDark.matches) ? "vs-dark" : "vs");
 }
 
-export function createEditor(host: HTMLElement, value: string, onChange: (value: string) => void) {
+export function createEditor(
+  host: HTMLElement,
+  value: string,
+  onChange: (value: string) => void,
+  language: string,
+) {
   followTheme();
   const observer = new MutationObserver(followTheme);
   observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
@@ -20,14 +26,14 @@ export function createEditor(host: HTMLElement, value: string, onChange: (value:
 
   const editor = monaco.editor.create(host, {
     value,
-    language: "python",
+    language,
     ariaLabel: "Code",
     automaticLayout: true,
     minimap: { enabled: false },
     fontFamily: '"Commit Mono", ui-monospace, monospace',
     fontSize: 15,
     scrollBeyondLastLine: false,
-    tabSize: 4,
+    tabSize: language === "javascript" ? 2 : 4,
     // Pop-up suggestions get in a beginner's way, and Enter must always start a new line.
     quickSuggestions: false,
     acceptSuggestionOnEnter: "off",

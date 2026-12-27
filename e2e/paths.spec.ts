@@ -118,9 +118,14 @@ test("a learner who has passed everything written is not treated as new", async 
     app: "S.Code.S",
     schemaVersion: 1,
     exportedAt: stamp,
-    lessonProgress: written.map((lesson) => ({
-      lessonSlug: `python-foundations/${lesson}`,
-      courseSlug: "python-foundations",
+    lessonProgress: [
+      ...written.map((lesson) => ["python-foundations", lesson]),
+      ...["log-a-message", "name-a-value", "do-arithmetic", "join-text", "read-input", "decide-with-if"].map(
+        (lesson) => ["javascript-foundations", lesson],
+      ),
+    ].map(([course, lesson]) => ({
+      lessonSlug: `${course}/${lesson}`,
+      courseSlug: course,
       status: "completed",
       files: {},
       completedAt: stamp,
@@ -138,7 +143,7 @@ test("a learner who has passed everything written is not treated as new", async 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(file)),
   });
-  await expect(page.getByRole("status")).toContainText("Imported 30 lessons");
+  await expect(page.getByRole("status")).toContainText("Imported 36 lessons");
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

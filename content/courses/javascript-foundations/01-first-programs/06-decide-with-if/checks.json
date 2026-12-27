@@ -1,0 +1,33 @@
+[
+  {
+    "id": "saturday",
+    "type": "output",
+    "expected": "Lie in!",
+    "message": "With the input Saturday, the message should be Lie in!",
+    "hint": "Compare the day with \"Saturday\" in the if, and print Lie in! when they are the same.",
+    "stdin": "Saturday"
+  },
+  {
+    "id": "friday",
+    "type": "output",
+    "expected": "Off to school.",
+    "message": "With the input Friday, the message should be Off to school.",
+    "hint": "Only Saturday gets Lie in!. Every other day goes in the else part.",
+    "stdin": "Friday"
+  },
+  {
+    "id": "weekday",
+    "type": "output",
+    "expected": "Off to school.",
+    "message": "With the input Monday, the message should be Off to school.",
+    "hint": "Use === to compare, not a single =. A single = stores a value.",
+    "stdin": "Monday"
+  },
+  {
+    "id": "decides",
+    "type": "source",
+    "construct": "IfStatement",
+    "message": "The program does not choose with an if.",
+    "hint": "Write if (...) { ... } else { ... } to choose between the two messages."
+  }
+]

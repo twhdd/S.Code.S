@@ -1,0 +1,16 @@
+[
+  {
+    "id": "sentence",
+    "type": "output",
+    "expected": "We will be in Lisbon for 3 days.",
+    "message": "The sentence does not match.",
+    "hint": "Check the spaces, the full stop and the s on days. The gaps go inside ${ and }."
+  },
+  {
+    "id": "template",
+    "type": "source",
+    "construct": "TemplateLiteral",
+    "message": "The sentence is not written between backticks.",
+    "hint": "Start and end the sentence with a backtick, not a quotation mark."
+  }
+]

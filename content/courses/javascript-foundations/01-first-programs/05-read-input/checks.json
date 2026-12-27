@@ -1,0 +1,26 @@
+[
+  {
+    "id": "welcomes-priya",
+    "type": "output",
+    "expected": "Welcome, Priya!",
+    "message": "With the input Priya, the welcome does not match.",
+    "hint": "Check the comma, the space and the exclamation mark.",
+    "stdin": "Priya"
+  },
+  {
+    "id": "any-name",
+    "type": "output",
+    "expected": "Welcome, Omar!",
+    "message": "The welcome does not change with the name.",
+    "hint": "Put the constant that holds input() inside the text, not a fixed name.",
+    "stdin": "Omar"
+  },
+  {
+    "id": "keeps-spaces",
+    "type": "output",
+    "expected": "Welcome, Mary Jane!",
+    "message": "A name with a space in it is not welcomed in full.",
+    "hint": "input() gives back the whole line, so put that whole value in the text.",
+    "stdin": "Mary Jane"
+  }
+]

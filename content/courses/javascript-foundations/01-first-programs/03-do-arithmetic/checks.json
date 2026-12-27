@@ -1,0 +1,16 @@
+[
+  {
+    "id": "total",
+    "type": "output",
+    "expected": "26\n6.5",
+    "message": "The output should be 26, then 6.5 on the next line.",
+    "hint": "The total is the boxes times the cookies in each box, plus the loose cookies. Use brackets only if you need them."
+  },
+  {
+    "id": "computed",
+    "type": "source",
+    "construct": "BinaryExpression",
+    "message": "JavaScript did not work the sums out.",
+    "hint": "Use * and + between the names, and / between the total and the friends, instead of typing the answers."
+  }
+]

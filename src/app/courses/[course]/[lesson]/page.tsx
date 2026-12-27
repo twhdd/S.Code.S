@@ -43,6 +43,7 @@ export default async function LessonPage(props: Props) {
     <Workspace
       key={lesson.slug}
       course={courseSlug}
+      language={course.language}
       lesson={lesson.slug}
       starter={lesson.starter}
       checks={lesson.checks}

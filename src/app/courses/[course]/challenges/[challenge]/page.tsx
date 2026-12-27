@@ -40,6 +40,7 @@ export default async function ChallengePage(props: Props) {
     <Workspace
       key={challenge.slug}
       course={courseSlug}
+      language={course.language}
       lesson={`challenges/${challenge.slug}`}
       starter={challenge.starter}
       checks={challenge.checks}
