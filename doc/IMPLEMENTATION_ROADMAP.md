@@ -2,7 +2,7 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet. JavaScript has all 26 lessons in five chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-javascript-course-design.md)). Python has 30 lessons, two projects, eight challenges and a cheat sheet (M7 designs: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md)), C++ has all 26 lessons in five chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-cpp-course-design.md)), and is the one course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later. Paths are a plain list; the cable diagram in the design documents is not built. Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python, JavaScript and C++; SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+Status: M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet. JavaScript has all 43 lessons in nine chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-javascript-course-design.md)). Python has 51 lessons in ten chapters, two projects, eight challenges and a cheat sheet (M7 designs: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md)), C++ has all 36 lessons in seven chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-cpp-course-design.md)). The later chapters fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)), and is the one course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later. Paths are a plain list; the cable diagram in the design documents is not built. Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python, JavaScript and C++; SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
 | M | Delivers | Exit test |
 |---|---|---|
@@ -25,15 +25,15 @@ All lessons, examples and projects are written for S.Code.S.
 
 | Course | Lessons | Checkpoint project | Final project |
 |---|---|---|---|
-| Python foundations | 30 | Quiz scorer | Inventory tool |
-| JavaScript foundations | 26 | Unit converter | Bill splitter |
+| Python foundations | 51 | Quiz scorer | Inventory tool |
+| JavaScript foundations | 43 | Unit converter | Bill splitter |
 | HTML and CSS | 24 | Recipe page | Accessible event page |
 | SQL basics | 16 | Shop sales questions | Library lending report |
 | C# foundations | 28 | Temperature log | Habit tracker |
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
-| C++ foundations | 26 | Grade calculator | Maze walker |
+| C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 178 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. The first four are written first, so the app can be released before the last three are done.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 226 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. The first four are written first, so the app can be released before the last three are done.
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 
