@@ -1,0 +1,34 @@
+[
+  {
+    "id": "toddler",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Free",
+    "message": "Under 5 gets in free.",
+    "hint": "Ask about the youngest first."
+  },
+  {
+    "id": "child",
+    "type": "output",
+    "stdin": "5",
+    "expected": "Child: 6",
+    "message": "A 5 year old pays the child price.",
+    "hint": "Under 5 does not include 5."
+  },
+  {
+    "id": "adult",
+    "type": "output",
+    "stdin": "18",
+    "expected": "Adult: 12",
+    "message": "An 18 year old pays the adult price.",
+    "hint": "Under 18 does not include 18."
+  },
+  {
+    "id": "senior",
+    "type": "output",
+    "stdin": "65",
+    "expected": "Senior: 8",
+    "message": "A 65 year old pays the senior price.",
+    "hint": "65 and over is what is left."
+  }
+]

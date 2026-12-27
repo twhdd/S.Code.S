@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rich",
+    "type": "output",
+    "stdin": "20",
+    "expected": "Enjoy the book",
+    "message": "20 is enough for the book.",
+    "hint": "Compare the money with 15."
+  },
+  {
+    "id": "poor",
+    "type": "output",
+    "stdin": "9",
+    "expected": "You need 6 more",
+    "message": "With 9, another 6 is needed.",
+    "hint": "Work out 15 minus the money."
+  },
+  {
+    "id": "exact",
+    "type": "output",
+    "stdin": "15",
+    "expected": "Enjoy the book",
+    "message": "Exactly 15 is enough.",
+    "hint": "Use >= so that 15 counts."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "welcome",
+    "type": "output",
+    "stdin": "18 1",
+    "expected": "Come in",
+    "message": "An invited 18 year old comes in.",
+    "hint": "Both things must be true."
+  },
+  {
+    "id": "young",
+    "type": "output",
+    "stdin": "16 1",
+    "expected": "Sorry",
+    "message": "A 16 year old does not come in, even with an invitation.",
+    "hint": "Join the two with &&."
+  },
+  {
+    "id": "uninvited",
+    "type": "output",
+    "stdin": "30 0",
+    "expected": "Sorry",
+    "message": "Someone without an invitation does not come in.",
+    "hint": "Check invited as well as age."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tall",
+    "type": "output",
+    "stdin": "135",
+    "expected": "true",
+    "message": "135 is tall enough.",
+    "hint": "Turn on std::boolalpha and compare with >=."
+  },
+  {
+    "id": "short",
+    "type": "output",
+    "stdin": "90",
+    "expected": "false",
+    "message": "90 is not tall enough.",
+    "hint": "The answer depends on the height you read."
+  },
+  {
+    "id": "exact",
+    "type": "output",
+    "stdin": "120",
+    "expected": "true",
+    "message": "120 is tall enough, because the rule says at least 120.",
+    "hint": "Use >=, not >."
+  }
+]
