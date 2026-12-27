@@ -22,12 +22,17 @@ describe("paths", () => {
 
   test("progress counts passes against every planned lesson, written or not", () => {
     const state = [record("python-foundations/a", "completed", 1), record("sql-basics/q", "started", 2)];
-    expect(pathProgress(path("work-with-data"), state)).toEqual({ passed: 1, planned: 69 });
+    expect(pathProgress(path("work-with-data"), OUTLINE, state)).toEqual({ passed: 1, planned: 69 });
   });
 
   test("a finished project is not counted as a lesson", () => {
     const state = [record("python-foundations/projects/quiz-scorer", "completed", 1)];
-    expect(pathProgress(path("work-with-data"), state).passed).toBe(0);
+    expect(pathProgress(path("work-with-data"), OUTLINE, state).passed).toBe(0);
+  });
+
+  test("a pass for a lesson this copy does not have is not counted, as on the course pages", () => {
+    const state = [record("python-foundations/from-a-newer-copy", "completed", 1)];
+    expect(pathProgress(path("work-with-data"), OUTLINE, state).passed).toBe(0);
   });
 
   test("starts at the first lesson not yet passed, in course order", () => {

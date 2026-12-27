@@ -1,6 +1,5 @@
 /** The learning paths, where to carry on, and what the start quiz suggests. Pure, so safe anywhere. */
 import { COURSES } from "../catalog/courses";
-import { isLesson } from "../../storage/rules";
 import type { LessonRecord } from "../../storage/schema";
 
 export type Path = { slug: string; title: string; summary: string; courses: string[] };
@@ -50,10 +49,10 @@ const places = (outline: Outline, courses: readonly string[]): Place[] =>
 const passedLessons = (lessons: LessonRecord[]) =>
   new Set(lessons.filter((lesson) => lesson.status === "completed").map((lesson) => lesson.lessonSlug));
 
-export function pathProgress(path: Path, lessons: LessonRecord[]) {
-  const passed = lessons.filter(
-    (lesson) => lesson.status === "completed" && path.courses.includes(lesson.courseSlug) && isLesson(lesson.lessonSlug),
-  );
+export function pathProgress(path: Path, outline: Outline, lessons: LessonRecord[]) {
+  const done = passedLessons(lessons);
+  // Only what this copy has: an import may hold a pass for a lesson it does not.
+  const passed = places(outline, path.courses).filter((place) => done.has(place.lesson));
   const planned = COURSES.filter((course) => path.courses.includes(course.slug));
   return { passed: passed.length, planned: planned.reduce((total, course) => total + course.plannedLessons, 0) };
 }

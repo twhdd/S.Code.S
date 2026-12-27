@@ -14,7 +14,7 @@ export function PathList({ outline }: { outline: Outline }) {
   return (
     <div className="mt-6 grid gap-4 md:grid-cols-2">
       {PATHS.map((path) => {
-        const { passed, planned } = pathProgress(path, lessons);
+        const { passed, planned } = pathProgress(path, outline, lessons);
         return (
           <section
             key={path.slug}
