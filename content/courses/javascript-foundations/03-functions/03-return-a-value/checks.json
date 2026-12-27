@@ -1,0 +1,4 @@
+[
+  { "id": "four", "type": "call", "function": "triple", "args": [4], "expected": 12, "message": "triple(4) should return 12.", "hint": "Use return, not console.log." },
+  { "id": "seven", "type": "call", "function": "triple", "args": [7], "expected": 21, "message": "triple(7) should return 21.", "hint": "Multiply the number by 3." }
+]

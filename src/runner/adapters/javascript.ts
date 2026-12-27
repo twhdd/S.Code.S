@@ -24,10 +24,16 @@ function show(value: unknown): string {
 function constructsIn(node: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(node)) node.forEach((child) => constructsIn(child, found));
   else if (node && typeof node === "object") {
-    const { type, expressions } = node as { type?: unknown; expressions?: unknown[] };
+    const { type, expressions, callee } = node as {
+      type?: unknown;
+      expressions?: unknown[];
+      callee?: { type: string; name?: string };
+    };
     if (typeof type === "string") found.add(type);
     // Backticks alone also make a TemplateLiteral.
     if (type === "TemplateLiteral" && expressions?.length) found.add("TemplateInterpolation");
+    // Only calls by plain name, as in the Python adapter.
+    if (type === "CallExpression" && callee?.type === "Identifier") found.add(`Call:${callee.name}`);
     Object.values(node).forEach((child) => constructsIn(child, found));
   }
   return found;

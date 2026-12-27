@@ -1,0 +1,2 @@
+function totalPrice(price, quantity) {
+}

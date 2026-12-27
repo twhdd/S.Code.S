@@ -1,0 +1,2 @@
+function triple(number) {
+}

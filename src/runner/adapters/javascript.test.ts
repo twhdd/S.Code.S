@@ -82,6 +82,13 @@ describe("running JavaScript", () => {
     expect(filled.constructs).toContain("TemplateInterpolation");
   });
 
+  test("names the functions the source calls", async () => {
+    const result = await run('function chorus() {}\nchorus();\nconsole.log("verse()")', { inspect: true });
+    expect(result.constructs).toContain("Call:chorus");
+    expect(result.constructs).not.toContain("Call:verse");
+    expect(result.constructs).not.toContain("Call:log");
+  });
+
   test("lists the constructs the source uses, ignoring text in strings", async () => {
     const result = await run('const s = "for"; while (false) {}', { inspect: true });
     expect(result.constructs).toContain("WhileStatement");

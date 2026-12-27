@@ -21,7 +21,7 @@ arithmetic, template literals, input and `if`.
 
 ## Left out
 
-Functions and later chapters (loops came next, below); projects, challenges and a cheat sheet for JavaScript.
+Chapters after functions (loops and functions came next, below); projects, challenges and a cheat sheet for JavaScript.
 
 ## Chapter 2: loops
 
@@ -29,3 +29,9 @@ Choices not yet confirmed by the owner. Six lessons in `02-loops/`: `for`, using
 running total, `for...of`, `while`, and `while (true)` with `break`. It follows the order of the
 Python loops chapter. `Number()` and `<`, `<=`, `>`, `+=` are taught here, where first needed.
 Every lesson requires its loop with a source check.
+
+## Chapter 3: functions
+
+Choices not yet confirmed by the owner. Six lessons in `03-functions/`, in the order of the Python
+functions chapter. The JavaScript adapter now reports `Call:name`, as the Python one does, so a
+lesson can require a call. Lessons 1 and 2 require the `function` keyword; later ones accept arrows.

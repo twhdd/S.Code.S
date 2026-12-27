@@ -1,0 +1,5 @@
+[
+  { "id": "cheered-twice", "type": "output", "expected": "Hip hip\nHooray\nHip hip\nHooray", "message": "Print Hip hip and Hooray, twice over.", "hint": "Call cheer() two times, after the function." },
+  { "id": "uses-function", "type": "source", "construct": "FunctionDeclaration", "message": "Put the two lines in a function.", "hint": "Start with function cheer() {" },
+  { "id": "calls-it", "type": "source", "construct": "Call:cheer", "message": "Call cheer to print the lines, rather than printing them again.", "hint": "Under the closing curly bracket, write cheer();" }
+]

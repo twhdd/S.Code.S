@@ -1,0 +1,6 @@
+[
+  { "id": "greets-both", "type": "output", "expected": "Hello, Ada!\nHello, Lin!", "message": "Greet Ada, then Lin.", "hint": "Use name inside the text: `Hello, ${name}!`" },
+  { "id": "uses-function", "type": "source", "construct": "FunctionDeclaration", "message": "Write the greeting as a function.", "hint": "Start with function greet(name) {" },
+  { "id": "uses-name", "type": "source", "construct": "TemplateInterpolation", "message": "Put the name into the greeting with ${ }.", "hint": "Inside the function, write console.log(`Hello, ${name}!`);" },
+  { "id": "calls-it", "type": "source", "construct": "Call:greet", "message": "Call greet to print the greetings.", "hint": "Under the function, write greet(\"Ada\");" }
+]
