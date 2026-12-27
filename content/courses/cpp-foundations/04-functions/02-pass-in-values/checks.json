@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ana-ben",
+    "type": "output",
+    "stdin": "Ana Ben",
+    "expected": "Good morning, Ana.\nGood morning, Ben.",
+    "message": "Greet both names, in order.",
+    "hint": "Call greet once for each name."
+  },
+  {
+    "id": "other",
+    "type": "output",
+    "stdin": "Kofi\nLena",
+    "expected": "Good morning, Kofi.\nGood morning, Lena.",
+    "message": "The greetings should use the names typed in.",
+    "hint": "Use the parameter inside greet."
+  }
+]

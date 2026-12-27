@@ -1,0 +1,18 @@
+[
+  {
+    "id": "short",
+    "type": "output",
+    "stdin": "2 3",
+    "expected": "300",
+    "message": "2 and 3 minutes are 300 seconds together.",
+    "hint": "Add the two returned values."
+  },
+  {
+    "id": "long",
+    "type": "output",
+    "stdin": "10 1",
+    "expected": "660",
+    "message": "10 and 1 minutes are 660 seconds together.",
+    "hint": "Multiply each number of minutes by 60."
+  }
+]

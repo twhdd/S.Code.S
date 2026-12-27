@@ -1,0 +1,18 @@
+[
+  {
+    "id": "small",
+    "type": "output",
+    "stdin": "4 3 2",
+    "expected": "Area: 12\nCost: 24",
+    "message": "A 4 by 3 wall at 2 costs 24.",
+    "hint": "The cost is the area times the price."
+  },
+  {
+    "id": "large",
+    "type": "output",
+    "stdin": "10 5 7",
+    "expected": "Area: 50\nCost: 350",
+    "message": "A 10 by 5 wall at 7 costs 350.",
+    "hint": "Use all three values you read."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gate",
+    "type": "output",
+    "stdin": "open the gate",
+    "expected": "5",
+    "message": "\"open the gate\" has 5 vowels.",
+    "hint": "Compare each letter with all five vowels."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "my gym",
+    "expected": "0",
+    "message": "\"my gym\" has no vowels.",
+    "hint": "Count only the five vowels."
+  },
+  {
+    "id": "all",
+    "type": "output",
+    "stdin": "queue audio",
+    "expected": "8",
+    "message": "Every vowel in every word should be counted.",
+    "hint": "Read the whole line with std::getline."
+  }
+]

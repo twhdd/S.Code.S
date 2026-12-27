@@ -1,0 +1,18 @@
+[
+  {
+    "id": "two",
+    "type": "output",
+    "stdin": "2",
+    "expected": "Go team!\nGo team!",
+    "message": "For 2 there should be two cheers.",
+    "hint": "Call cheer() inside a for loop."
+  },
+  {
+    "id": "four",
+    "type": "output",
+    "stdin": "4",
+    "expected": "Go team!\nGo team!\nGo team!\nGo team!",
+    "message": "The number of cheers should follow the input.",
+    "hint": "Loop up to the number you read."
+  }
+]
