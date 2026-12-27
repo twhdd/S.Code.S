@@ -46,3 +46,11 @@ test("every page links to the licence notices", async ({ page }) => {
   await link.click();
   await expect(page.locator("body")).toContainText("Licences for the parts that compile and run C++");
 });
+
+test("a lesson's table scrolls by itself on the narrowest phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/courses/cpp-foundations/name-a-value/");
+  await expect(page.getByRole("table")).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
