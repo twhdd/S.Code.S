@@ -2,7 +2,7 @@
 
 A free app for learning to program by writing and running real code. It works offline, needs no account, and keeps your work on your device.
 
-The app is at an early stage: the foundation is in place and the courses are being written.
+Python, JavaScript and C++ courses are written, each with lessons, projects, challenges and a cheat sheet. HTML and CSS, SQL, C# and Java are planned.
 
 ## Run it
 

@@ -11,20 +11,20 @@ flowchart LR
     A <-->|messages| F[Sandboxed iframe]
     F --> P[Python worker<br/>Pyodide]
     F --> J[JavaScript worker]
-    F --> Q[SQL worker<br/>SQLite WASM]
-    F --> K[C++ or Java<br/>compiler worker]
-    F --> X[C++ or Java<br/>program worker]
-    F --> N[C# worker<br/>.NET and Roslyn]
-    A <-->|messages| V[HTML preview iframe]
+    F --> Q[SQL worker<br/>sql.js]
+    F --> K[C++ worker<br/>compiles and runs]
+    F --> V[HTML preview frame]
   end
   C[Course files] -->|build time| A
 ```
+
+Java and C# are planned and have no runner yet.
 
 ## Decisions
 
 | # | Decision | Reason |
 |---|---|---|
-| A1 | Next.js static export, TypeScript, Tailwind, shadcn/ui, Monaco | The brief's stack, with output any static host can serve |
+| A1 | Next.js static export, TypeScript, Tailwind, Monaco | Output any static host can serve |
 | A2 | Code runs in the browser through WebAssembly and workers | A download must not require Docker. It also means a hosted copy never runs strangers' code on a server. |
 | A3 | Progress in IndexedDB | No accounts or database server |
 | A4 | All runtimes and fonts are bundled | Works offline; no third-party requests |
@@ -50,26 +50,29 @@ A desktop installer (Tauri) can wrap the same build later and remove the need fo
 ```
 src/
   app/          routes
-  features/     home, quiz, catalog, lesson, projects, challenges,
-                cheatsheets, paths, progress, rewards
-  runner/       sandbox, workers, check engine
-  storage/      IndexedDB access, migrations, export and import
-  components/ui/
-content/        courses, packs, sheets, paths, achievements
-tools/          content validators
-launcher/       local server for the download
+  components/   shared interface parts
+  features/     catalog, content, editor, home, paths, progress, quiz, theme, workspace
+  lib/          small shared helpers
+  runner/       sandbox, workers, language adapters, check engine
+  storage/      IndexedDB access, reward rules, export and import
+content/courses/  lessons, projects, challenges and cheat sheets
+tools/            build scripts
+launcher/         local server for the download
 ```
+
+The content validator is in `src/features/content/`.
 
 ## Running code safely
 
 Learner code, including code pasted from elsewhere, must not reach saved progress.
 
 - The runner iframe uses `sandbox="allow-scripts"` without `allow-same-origin`, so it has a separate origin with no access to the app's storage or page.
-- Workers start inside that iframe, as classic workers created from a blob. After 5 seconds of execution the worker is terminated and replaced. Loading and compiling are not counted; compiling has its own limit of 60 seconds.
-- Planned, not yet tested: C++ and Java programs run in a different worker from their compiler, so stopping an endless loop keeps the compiler loaded. C# compiles and runs in one worker, so stopping a program means reloading .NET. Reloading and running the next program took 8 to 18 seconds in tests on a busy computer. Planned mitigation: start a spare C# worker in the background.
+- Workers start inside that iframe, as classic workers created from a blob. After 5 seconds of execution the worker is terminated and replaced. Loading (60 seconds) and compiling (30 seconds) have their own limits.
+- One C++ worker both compiles and runs, so stopping an endless loop loads the compiler again.
+- Planned for C#: it compiles and runs in one worker, so stopping a program means reloading .NET. That took 8 to 18 seconds in tests on a busy computer. A spare worker started in the background could hide it.
 - Runtime files allow cross-origin reads, which the sandbox requires. They are public files. The rest of the app does not allow it.
 - Output is capped at 64 KB. A content security policy blocks requests to other sites, with one exception: [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
-- Messages in both directions are validated with Zod.
+- The app validates everything the frame sends with Zod. The frame checks who sent a message and its type.
 - The local launcher listens on 127.0.0.1 only, serves only the build folder, and rejects unknown host names. It sends the content security policy as a header; a hosted copy should send the same one. Without it, the iframe still protects storage and the page, but only the `<meta>` policy stops learner code from reaching the network. Files under `/runner/` get their own policy and allow cross-origin reads ([headers the sandbox needs](RUNTIME_EVALUATION.md#what-the-sandbox-needs)). The runner page also adds that policy to itself, built from its own address, and refuses to run unless the sandbox has given it no origin.
 - The launcher sends `localhost` to `127.0.0.1`, so progress is saved under one address.
 - `npm run build` bundles `src/runner/` and copies the pinned runtimes into `public/runner/`, which Git ignores.
@@ -78,10 +81,10 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 
 - Python's first load takes several megabytes and a few seconds; later loads are cached.
 - `input()` reads from an input box filled in before running, not interactively.
-- Clearing browser data erases progress, so the app requests persistent storage and prompts for occasional exports.
+- Clearing browser data erases progress, so the app requests persistent storage and shows when progress was last exported.
 - Progress does not sync between devices except by export and import.
-- Java, C++ and C# add about 170 MB to the download, uncompressed. Each loads only when one of its lessons opens. The files are fetched at build time, not stored in Git.
-- C++ has no exceptions, and Java has a subset of its standard library.
+- C++ adds about 124 MB to the build, uncompressed. It loads on the first C++ run or Submit, and the files are copied at build time, not stored in Git. Java and C# would add more.
+- C++ has no exceptions. Java, when added, has a subset of its standard library.
 
 ## Build steps around Next.js
 

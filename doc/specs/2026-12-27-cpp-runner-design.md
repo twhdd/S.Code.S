@@ -1,6 +1,7 @@
 # Design: running C++ (M2b, first language)
 
-Date: 2026-12-27. Status: waiting for the owner's approval. Nothing is installed or built.
+Date: 2026-12-27. Status: approved and built the same day. The text below is the design as approved;
+the proposal to remove `call` checks was taken, and the files added about 124 MB, not 104 MB.
 
 ## Why
 

@@ -2,7 +2,27 @@
 
 Each milestone ends with passing tests and a commit.
 
-Status: M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet. JavaScript has all 43 lessons in nine chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-javascript-course-design.md)). Python has 51 lessons in ten chapters, two projects, eight challenges and a cheat sheet (M7 designs: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md)), C++ has all 36 lessons in seven chapters, two projects, eight challenges and a cheat sheet ([design](specs/2026-12-27-cpp-course-design.md)). The later chapters fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)), and is the one course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later. Paths are a plain list; the cable diagram in the design documents is not built. Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it. Deferred from the M4 workspace: previous-lesson link, lesson drawer, resizable panes, file tabs, result table and page preview. The workspace runs Python, JavaScript and C++; SQL and web lessons need the last three of those and their language support first. M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+## Status
+
+M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet.
+
+Three courses are written. Each has two projects, eight challenges and a cheat sheet.
+
+| Course | Lessons | Chapters | Design |
+|---|---|---|---|
+| Python | 51 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
+| JavaScript | 43 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
+| C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
+
+The later chapters of all three fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
+
+The workspace runs Python, JavaScript and C++. SQL and web lessons first need a result table, a page preview and file tabs in the workspace, and their language support there. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
+
+M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
+
+Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it.
+
+## Milestones
 
 | M | Delivers | Exit test |
 |---|---|---|
@@ -33,7 +53,7 @@ All lessons, examples and projects are written for S.Code.S.
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 226 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. The first four are written first, so the app can be released before the last three are done.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 226 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript and C++ are written. HTML and CSS, SQL, C# and Java are not.
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 
@@ -50,12 +70,12 @@ Registration, login and certificate tests from the brief no longer apply.
 
 | Risk | Response |
 |---|---|
-| Runtimes inside a sandboxed iframe | C++ and C# prototypes pass in all three engines; the rest are proved in M2a and M2b |
+| Runtimes inside a sandboxed iframe | Python, JavaScript, SQL, web and C++ run in all three engines. C# passed as a prototype; Java is proved in M2b |
 | Java compiler licence is unclear | Settle with the author before any release that includes it |
 | C++ compiler repository is archived | Pin the version; `browsercc` is the fallback |
 | C# needs our own .NET build | Prove keyboard input and the full library first in M2b |
 | Download grows by about 170 MB | Load per language; consider optional language packs in M9 |
-| Python download size and start time | Measure in M2a; load only when a Python lesson opens |
+| Python download size and start time | Measured in [M2a](RUNTIME_EVALUATION.md#m2a-results); loads on the first Python run |
 | Learners losing progress by clearing data | Persistent storage request, export prompts |
 | Content volume | Format and validators first; ship course by course |
 | Name conflict | Trademark check before launch; the name lives in one config value |
