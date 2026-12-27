@@ -126,6 +126,17 @@ test("cpp: the learner can stop a compile, and the next run works", async ({ pag
   expect((await run(page, "cpp", { "main.cpp": cppHello }, "Sam")).stdout).toBe("hi Sam\n");
 });
 
+// Engines report a stack overflow differently, so Node's answer does not stand for the browsers'.
+test("cpp: endless recursion ends with a crash message, and the next run works", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page);
+  const recursion = "int f(int n) { return f(n + 1) + 1; }\nint main() { return f(0); }";
+  const crash = await run(page, "cpp", { "main.cpp": recursion });
+  expect(crash.status, crash.stderr).toBe("error");
+  expect(crash.stderr).toContain("crashed");
+  expect((await run(page, "cpp", { "main.cpp": cppHello }, "Sam")).stdout).toBe("hi Sam\n");
+});
+
 test("javascript: timers work in the browser", async ({ page }) => {
   await open(page);
   const code = 'setTimeout(() => console.log("later"), 10); const t = setInterval(() => {}, 5); clearInterval(t);';
