@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cold",
+    "type": "output",
+    "stdin": "9",
+    "expected": "cold",
+    "message": "9 is cold.",
+    "hint": "Ask about the lowest range first."
+  },
+  {
+    "id": "mild",
+    "type": "output",
+    "stdin": "10",
+    "expected": "mild",
+    "message": "10 is mild.",
+    "hint": "Below 10 does not include 10."
+  },
+  {
+    "id": "hot",
+    "type": "output",
+    "stdin": "25",
+    "expected": "hot",
+    "message": "25 is hot.",
+    "hint": "Below 25 does not include 25."
+  }
+]

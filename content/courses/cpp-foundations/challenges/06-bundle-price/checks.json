@@ -1,0 +1,18 @@
+[
+  {
+    "id": "default",
+    "type": "output",
+    "stdin": "2",
+    "expected": "6",
+    "message": "With no price, 2 cost 6.",
+    "hint": "Give each a default of 3."
+  },
+  {
+    "id": "given",
+    "type": "output",
+    "stdin": "2 5",
+    "expected": "10",
+    "message": "At 5 each, 2 cost 10.",
+    "hint": "Pass the price when one was typed."
+  }
+]

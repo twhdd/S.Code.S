@@ -1,0 +1,26 @@
+[
+  {
+    "id": "apple",
+    "type": "output",
+    "stdin": "apple",
+    "expected": "4",
+    "message": "There are 4 apples.",
+    "hint": "Use the word you read as the key."
+  },
+  {
+    "id": "kiwi",
+    "type": "output",
+    "stdin": "kiwi",
+    "expected": "7",
+    "message": "There are 7 kiwis.",
+    "hint": "Look up the item that was typed."
+  },
+  {
+    "id": "fig",
+    "type": "output",
+    "stdin": "fig",
+    "expected": "0",
+    "message": "There are no figs.",
+    "hint": "Print 0 when the map does not contain the item."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "middle",
+    "type": "output",
+    "stdin": "3 9 4",
+    "expected": "9",
+    "message": "The largest of 3, 9 and 4 is 9.",
+    "hint": "Replace the best only with a larger value."
+  },
+  {
+    "id": "end",
+    "type": "output",
+    "stdin": "1 2 30",
+    "expected": "30",
+    "message": "The largest can be the last number.",
+    "hint": "Read until there are no more numbers."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-7 -2 -9",
+    "expected": "-2",
+    "message": "The largest of -7, -2 and -9 is -2.",
+    "hint": "Start with the first number, not with 0."
+  }
+]

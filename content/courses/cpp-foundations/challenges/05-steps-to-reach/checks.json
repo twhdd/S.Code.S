@@ -1,0 +1,26 @@
+[
+  {
+    "id": "four",
+    "type": "output",
+    "stdin": "4",
+    "expected": "2",
+    "message": "Reaching 4 takes 2 steps.",
+    "hint": "Add while the total is below the goal."
+  },
+  {
+    "id": "exact",
+    "type": "output",
+    "stdin": "6",
+    "expected": "2",
+    "message": "A total of exactly 6 reaches 6.",
+    "hint": "Stop as soon as the total is not below the goal."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "A goal of 0 needs no steps.",
+    "hint": "Check before the first step."
+  }
+]
