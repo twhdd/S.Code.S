@@ -2,12 +2,14 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { type Command, runLLVM as runToolchain } from "@yowasp/clang";
+import initSqlJs from "sql.js";
 import { loadPyodide } from "pyodide";
 import { beforeAll, describe, expect, test } from "vitest";
 import { buildHeaders } from "../../../tools/cpp-headers.mjs";
 import { createCpp } from "../../runner/adapters/cpp";
 import { javascript } from "../../runner/adapters/javascript";
 import { createPython } from "../../runner/adapters/python";
+import { createSql } from "../../runner/adapters/sql";
 import { createOutput } from "../../runner/output";
 import type { Adapter, Job, RunResult } from "../../runner/protocol";
 import { loadCourse } from "./load";
@@ -15,6 +17,7 @@ import { validateCourse } from "./validate";
 
 const ROOT = path.resolve("content/courses");
 let python: Adapter;
+let sql: Adapter;
 let cpp: Promise<Adapter> | undefined;
 
 // The library logs download progress on its first run unless it is given a callback.
@@ -24,11 +27,12 @@ const loadCpp = () => (cpp ??= buildHeaders(runLLVM).then((headers) => createCpp
 
 beforeAll(async () => {
   python = createPython(await loadPyodide());
+  sql = createSql(await initSqlJs());
 }, 60_000);
 
 async function run(job: Job): Promise<RunResult> {
   const adapter =
-    job.language === "cpp" ? await loadCpp() : { python, javascript }[job.language as "python" | "javascript"];
+    job.language === "cpp" ? await loadCpp() : { python, javascript, sql }[job.language as "python" | "javascript" | "sql"];
   if (!adapter) throw new Error(`The validator cannot run ${job.language} yet.`);
   const output = createOutput();
   // The app sends jobs as messages, so a runner gets a copy: code may change its arguments.

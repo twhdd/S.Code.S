@@ -4,6 +4,7 @@ import "monaco-editor/features/register.all.js";
 import "monaco-editor/languages/definitions/cpp/register.js";
 import "monaco-editor/languages/definitions/javascript/register.js";
 import "monaco-editor/languages/definitions/python/register.js";
+import "monaco-editor/languages/definitions/sql/register.js";
 
 self.MonacoEnvironment = { getWorker: () => new Worker("/editor/editor.worker.js") };
 

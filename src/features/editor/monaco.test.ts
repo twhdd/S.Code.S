@@ -1,0 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, test } from "vitest";
+
+// Monaco needs a browser, so this checks the import that makes SQL highlighting available.
+const source = readFileSync(path.join(process.cwd(), "src/features/editor/monaco.ts"), "utf8");
+
+describe("the editor", () => {
+  test("registers SQL highlighting, as it does for the other languages", () => {
+    expect(source).toContain('import "monaco-editor/languages/definitions/sql/register.js";');
+  });
+});

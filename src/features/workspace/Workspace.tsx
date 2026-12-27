@@ -4,25 +4,16 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
-import { mainFile, type Files, type Language, type RunResult } from "../../runner/protocol";
+import { mainFile, type Files, type Language } from "../../runner/protocol";
 import { progress } from "../../storage/app";
-import { ACHIEVEMENTS } from "../../storage/rules";
-import type { RewardSummary } from "../../storage/store";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
+import { Output, type NamedTable, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
 import { useSavedCode } from "./useSavedCode";
 import { getRunner, resetRunner, stopRunner } from "./runner";
 
 const TABS = ["Lesson", "Code", "Result"] as const;
 type Tab = (typeof TABS)[number];
-
-type Outcome =
-  | { kind: "idle" }
-  | { kind: "busy" }
-  | { kind: "run"; result: RunResult }
-  /** `code` is what was checked. `finished` and `unrecorded` belong to projects. */
-  | { kind: "check"; report: CheckReport; reward?: RewardSummary; code?: string; finished?: boolean; unrecorded?: boolean }
-  | { kind: "unavailable"; message: string };
 
 type Props = {
   course: string;
@@ -38,67 +29,15 @@ type Props = {
   project?: { review: string[]; solution: string };
 };
 
-function Output({ outcome, passedTitle, busyText }: { outcome: Outcome; passedTitle: string; busyText: string }) {
-  if (outcome.kind === "idle") return <p className="text-ink-muted">Run your program to see what it prints.</p>;
-  if (outcome.kind === "busy") return <p>{busyText}</p>;
-  if (outcome.kind === "unavailable") {
-    return <p role="alert">{outcome.message} Your code is kept. Try again.</p>;
-  }
-  if (outcome.kind === "check") {
-    const { passed, results, diagnostics, stopped } = outcome.report;
-    if (stopped) return <p>Stopped before the checks finished.</p>;
-    return (
-      <>
-        <p className={`font-bold ${passed ? "text-pass" : "text-fail"}`}>
-          {passed ? `✓ ${passedTitle}` : "✗ Not yet"}
-        </p>
-        {outcome.unrecorded && <p role="alert">This could not be recorded as done, because saving is not working.</p>}
-        {!!outcome.reward?.gained && <p>+{outcome.reward.gained} XP</p>}
-        {outcome.reward?.unlocked.map((slug) => (
-          <p key={slug}>Achievement unlocked: {ACHIEVEMENTS.find((item) => item.slug === slug)?.title}</p>
-        ))}
-        {diagnostics.map((item) => (
-          <p key={`${item.line}:${item.message}`} className="font-mono text-sm">
-            Line {item.line}: {item.message}
-          </p>
-        ))}
-        <ul className="mt-2 space-y-2">
-          {results.map((result) => (
-            <li key={result.id}>
-              <span className={result.passed ? "text-pass" : "text-fail"}>{result.passed ? "✓" : "✗"}</span>{" "}
-              {result.passed ? "Check passed" : result.message}
-              {!result.passed && result.hint && <p className="text-ink-muted">{result.hint}</p>}
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }
-  const { status, stdout, stderr, diagnostics, truncated } = outcome.result;
-  return (
-    <>
-      <pre tabIndex={0} className="overflow-x-auto whitespace-pre-wrap font-mono text-sm">
-        {stdout}
-        <span className="text-fail">{stderr}</span>
-      </pre>
-      {diagnostics.map((item) => (
-        <p key={`${item.line}:${item.message}`} className="font-mono text-sm text-fail">
-          Line {item.line}: {item.message}
-        </p>
-      ))}
-      {status === "stopped" && <p>Stopped.</p>}
-      {status === "timeout" && <p>Stopped after running too long. Look for a loop that never ends.</p>}
-      {status === "ok" && !stdout && !stderr && <p className="text-ink-muted">The program printed nothing.</p>}
-      {truncated && <p>Only the start of the output is shown.</p>}
-    </>
-  );
-}
-
 /** What the result panel says while a language that is slow to start is working. */
 const BUSY_TEXT: Partial<Record<Language, string>> = {
   python: "Working. Python takes a moment to start the first time.",
   cpp: "Compiling. C++ takes a moment to start the first time.",
 };
+
+/** Lists the tables that a lesson's setup.sql creates. */
+const LIST_TABLES = "select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name;";
+const quoteName = (name: string) => `"${name.replace(/"/g, '""')}"`;
 
 const SAVE_TEXT = {
   untouched: "",
@@ -116,6 +55,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const [tab, setTab] = useState<Tab>("Lesson");
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   const busy = outcome.kind === "busy";
+  const showsSetupTables = language === "sql" && starter["setup.sql"] !== undefined;
 
   // Leaving the lesson ends anything still running.
   useEffect(() => () => void stopRunner(), []);
@@ -135,6 +75,20 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
   const files = { ...starter, [FILE]: code };
   const run = () =>
     start(async () => ({ kind: "run", result: await getRunner().run({ language, files, stdin: input }) }));
+  /** Runs a query over the lesson's setup, not over the learner's code. */
+  const runSql = (sql: string) => getRunner().run({ language, files: { ...starter, [FILE]: sql }, stdin: "" });
+  /** Reads each table in turn, so the learner sees the data that setup.sql creates. */
+  async function showTables(): Promise<Outcome> {
+    const listed = await runSql(LIST_TABLES);
+    if (listed.status !== "ok") return { kind: "run", result: listed };
+    const tables: NamedTable[] = [];
+    for (const [name] of listed.tables?.[0]?.rows ?? []) {
+      const result = await runSql(`select * from ${quoteName(String(name))};`);
+      if (result.status !== "ok") return { kind: "run", result };
+      tables.push({ name: String(name), table: result.tables?.[0] ?? { columns: [], rows: [] } });
+    }
+    return { kind: "tables", tables };
+  }
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
     try {
@@ -223,20 +177,27 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
             ) : (
               <CodeEditor key={saved.revision} value={code} onChange={saved.edit} language={language} />
             )}
-            <label className="mt-3 block text-sm font-bold">
-              Program input
-              <textarea
-                rows={2}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                className="mt-1 block w-full rounded-panel border border-line bg-panel p-2 font-mono font-normal"
-              />
-            </label>
+            {language !== "sql" && (
+              <label className="mt-3 block text-sm font-bold">
+                Program input
+                <textarea
+                  rows={2}
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  className="mt-1 block w-full rounded-panel border border-line bg-panel p-2 font-mono font-normal"
+                />
+              </label>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="quiet" onClick={run} disabled={busy || saved.code === null}>
               Run
             </Button>
+            {showsSetupTables && (
+              <Button variant="quiet" onClick={() => start(showTables)} disabled={busy || saved.code === null}>
+                Show tables
+              </Button>
+            )}
             <Button variant="quiet" onClick={() => stopRunner()} disabled={!busy}>
               Stop
             </Button>
@@ -251,6 +212,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
             <section aria-label="Output" aria-live="polite" className="rounded-panel border border-line bg-panel p-4">
               <Output
                 outcome={outcome}
+                language={language}
                 passedTitle={passedTitle}
                 busyText={BUSY_TEXT[language] ?? "Working."}
               />
