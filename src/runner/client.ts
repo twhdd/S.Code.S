@@ -41,17 +41,22 @@ export class RunnerUnavailableError extends Error {
 
 export type Channel = {
   post(message: object): void;
-  subscribe(handler: (data: unknown) => void): void;
+  /** Gives back what ends the subscription. */
+  subscribe(handler: (data: unknown) => void): void | (() => void);
 };
 
 /** Talks to the runner frame, ignoring messages from anywhere else. */
 export function frameChannel(frame: HTMLIFrameElement): Channel {
   return {
     post: (message) => frame.contentWindow?.postMessage(message, "*"),
-    subscribe: (handler) =>
-      addEventListener("message", (event) => {
-        if (event.source === frame.contentWindow) handler(event.data);
-      }),
+    subscribe: (handler) => {
+      // A removed frame has no window, and a message can arrive with no sender.
+      const listener = (event: MessageEvent) => {
+        if (frame.contentWindow && event.source === frame.contentWindow) handler(event.data);
+      };
+      addEventListener("message", listener);
+      return () => removeEventListener("message", listener);
+    },
   };
 }
 
@@ -65,7 +70,7 @@ export function createRunner(channel: Channel) {
   let markReady = () => {};
   const ready = new Promise<void>((resolve) => (markReady = resolve));
 
-  channel.subscribe((data) => {
+  const unsubscribe = channel.subscribe((data) => {
     const message = frameMessage.safeParse(data);
     if (!message.success) return;
     if (message.data.type === "ready") markReady();
@@ -116,5 +121,7 @@ export function createRunner(channel: Channel) {
       stops++;
       channel.post({ type: "stop" });
     },
+    /** For a frame that is being thrown away. */
+    dispose: () => unsubscribe?.(),
   };
 }

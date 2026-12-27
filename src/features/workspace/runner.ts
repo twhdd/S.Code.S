@@ -48,6 +48,7 @@ export function getPreview(host: HTMLElement) {
 }
 
 export function removePreview() {
+  preview?.runner.dispose();
   preview?.frame.remove();
   preview = undefined;
 }
@@ -60,6 +61,7 @@ export function stopRunner() {
 
 /** Throws the frames away. Each loads its files once, so only a new one can try again. */
 export function resetRunner() {
+  runner?.dispose();
   frame?.remove();
   runner = undefined;
   removePreview();

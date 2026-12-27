@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { createRunner, RunnerUnavailableError, type Channel } from "./client";
+import { createRunner, frameChannel, RunnerUnavailableError, type Channel } from "./client";
 
 const RESULT = { status: "ok", stdout: "1", stderr: "", diagnostics: [], truncated: false, durationMs: 2 };
 
@@ -86,5 +86,23 @@ describe("stopping early", () => {
     await expect(pending).resolves.toMatchObject({ status: "stopped" });
     expect(sent.filter((message) => message.type === "run")).toEqual([]);
     await expect(runner.run(input)).resolves.toEqual(RESULT);
+  });
+});
+
+describe("a discarded runner", () => {
+  test("stops listening, and ignores a message with no sender", () => {
+    const listeners = new Set<(event: unknown) => void>();
+    vi.stubGlobal("addEventListener", (_: string, listener: (event: unknown) => void) => listeners.add(listener));
+    vi.stubGlobal("removeEventListener", (_: string, listener: (event: unknown) => void) => listeners.delete(listener));
+    const frame = { contentWindow: null } as HTMLIFrameElement;
+    const heard: unknown[] = [];
+    const channel = frameChannel(frame);
+    channel.subscribe((data) => heard.push(data));
+    listeners.forEach((listener) => listener({ source: null, data: "stray" }));
+    expect(heard).toEqual([]);
+    createRunner(channel).dispose();
+    // The first subscription above is this test's own; the runner's is gone.
+    expect(listeners.size).toBe(1);
+    vi.unstubAllGlobals();
   });
 });
