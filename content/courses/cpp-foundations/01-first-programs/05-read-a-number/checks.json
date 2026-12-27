@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Total: 24",
+    "message": "The total for 3 tickets should be 24.",
+    "hint": "Read into an int, then multiply it by 8."
+  },
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "Total: 80",
+    "message": "The total for 10 tickets should be 80.",
+    "hint": "Use the number you read, not a fixed one."
+  }
+]

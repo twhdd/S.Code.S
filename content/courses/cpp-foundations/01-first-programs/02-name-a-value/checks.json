@@ -1,0 +1,9 @@
+[
+  {
+    "id": "three-values",
+    "type": "output",
+    "expected": "Night Train\n42\n7.5",
+    "message": "The three lines are not the film, the seats and the price.",
+    "hint": "Print the variables in that order, with \"\\n\" after each."
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "packing",
+    "type": "output",
+    "expected": "5\n1\n56",
+    "message": "The three results are not right.",
+    "hint": "Use / for full boxes, % for the rest."
+  }
+]

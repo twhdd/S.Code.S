@@ -1,0 +1,18 @@
+[
+  {
+    "id": "full-name",
+    "type": "output",
+    "stdin": "Ada Lovelace",
+    "expected": "Welcome, Ada Lovelace!",
+    "message": "The full name should be in the welcome.",
+    "hint": "std::getline reads the spaces too."
+  },
+  {
+    "id": "three-words",
+    "type": "output",
+    "stdin": "Mary Jane Watson",
+    "expected": "Welcome, Mary Jane Watson!",
+    "message": "All of a longer name should be printed.",
+    "hint": "Read the line, rather than one or two words."
+  }
+]

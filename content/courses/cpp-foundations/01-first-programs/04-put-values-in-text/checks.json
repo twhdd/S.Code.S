@@ -1,0 +1,9 @@
+[
+  {
+    "id": "sentences",
+    "type": "output",
+    "expected": "Noor read 12 pages today.\nThat is 84 pages a week.",
+    "message": "The two sentences do not match.",
+    "hint": "Check the spaces just inside the quotation marks."
+  }
+]
