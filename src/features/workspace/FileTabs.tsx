@@ -11,21 +11,25 @@ export const filePanel = (file: string, selected: string) => ({
   hidden: file !== selected,
 });
 
+/** Arrow keys, Home and End for a row of tabs with one tab stop. */
+export function arrowKeys<T extends string>(names: readonly T[], selected: T, onSelect: (name: T) => void, id: (name: T) => string) {
+  return (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = names.indexOf(selected);
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: names.length - 1 }[event.key];
+    if (to === undefined) return;
+    event.preventDefault();
+    const next = names[(to + names.length) % names.length];
+    onSelect(next);
+    document.getElementById(id(next))?.focus();
+  };
+}
+
 type Props = { files: string[]; selected: string; onSelect: (file: string) => void };
 
 /** One tab stop for the row: arrow keys, Home and End move between the files. */
 export function FileTabs({ files, selected, onSelect }: Props) {
-  function move(event: KeyboardEvent<HTMLDivElement>) {
-    const at = files.indexOf(selected);
-    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: files.length - 1 }[event.key];
-    if (to === undefined) return;
-    event.preventDefault();
-    const next = files[(to + files.length) % files.length];
-    onSelect(next);
-    document.getElementById(`file-tab-${next}`)?.focus();
-  }
   return (
-    <div role="tablist" aria-label="Files" onKeyDown={move} className="mb-2 flex flex-wrap gap-2">
+    <div role="tablist" aria-label="Files" onKeyDown={arrowKeys(files, selected, onSelect, (file) => `file-tab-${file}`)} className="mb-2 flex flex-wrap gap-2">
       {files.map((file) => (
         <Button
           key={file}

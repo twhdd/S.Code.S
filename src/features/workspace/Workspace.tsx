@@ -10,7 +10,7 @@ import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
 import { Output, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
 import { editableFiles, sameFiles } from "./savedFiles";
-import { FileTabs, filePanel } from "./FileTabs";
+import { arrowKeys, FileTabs, filePanel } from "./FileTabs";
 import { getPreview, getRunner, removePreview, resetRunner, stopRunner } from "./runner";
 import { readSetupTables } from "./setupTables";
 import { useSavedCode } from "./useSavedCode";
@@ -154,7 +154,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
 
   return (
     <div data-workspace>
-      <div role="tablist" aria-label="Lesson parts" className="mb-3 flex gap-2 md:hidden">
+      <div role="tablist" aria-label="Lesson parts" onKeyDown={arrowKeys(TABS, tab, setTab, (name) => `tab-${name}`)} className="mb-3 flex gap-2 md:hidden">
         {TABS.map((name) => (
           <Button
             key={name}
@@ -162,6 +162,7 @@ export function Workspace({ course, language, lesson, starter, checks, next, chi
             id={`tab-${name}`}
             aria-selected={tab === name}
             aria-controls={`panel-${name}`}
+            tabIndex={tab === name ? 0 : -1}
             variant={tab === name ? "primary" : "quiet"}
             className="flex-1"
             onClick={() => setTab(name)}
