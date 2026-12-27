@@ -84,6 +84,12 @@ function buildPage(job: Job): string {
     script.setAttribute("data-from", `index.html:${source.slice(0, Math.max(found, 0)).split("\n").length}`);
     script.textContent = guardLoops(text);
   }
+  // Handlers written in the HTML, such as onclick, can loop for ever too. No line is added.
+  for (const node of page.querySelectorAll("*")) {
+    for (const { name, value } of node.attributes) {
+      if (name.startsWith("on")) node.setAttribute(name, guardLoops(value));
+    }
+  }
   // The lesson's files are put inline, where the page links them so the order stays the same.
   const link = page.querySelector('link[href="style.css"], link[href="./style.css"]');
   const style = element("style", job.files["style.css"] ?? "");

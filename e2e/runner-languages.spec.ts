@@ -269,6 +269,15 @@ test("web: an endless loop is stopped and the next run works", async ({ page }) 
   expect((await run(page, "web", { "index.html": "<p>b</p>" })).status).toBe("ok");
 });
 
+test("web: an endless loop in an inline handler is stopped too", async ({ page }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const html = `<button onclick="while (true) {}">go</button><p>idle</p>`;
+  await run(page, "web", { "index.html": html });
+  await page.frameLocator("iframe").frameLocator("iframe").getByRole("button").click({ timeout: 15_000 });
+  expect((await run(page, "web", { "index.html": "<p>b</p>" })).status).toBe("ok");
+});
+
 for (const host of ["launcher", "static host without headers"] as const) {
   test(`web: the page cannot send anything to another site (${host})`, async ({ page }) => {
     await open(page, host === "launcher" ? "/" : `${bare.url}/`);
