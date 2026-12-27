@@ -15,5 +15,5 @@ The result changes from run to run, so a program that tests chance checks what m
 
 ## Your task
 
-Roll a die 100 times. Each roll is a whole number from `1` to `6`. Print `true` if every roll was a whole
+Roll a die 100 times in a `for` loop. Each roll is a whole number from `1` to `6`. Print `true` if every roll was a whole
 number in that range.

@@ -16,5 +16,5 @@ This prints `a ["b","c"]`. `{ head, tail }` is short for `{ head: head, tail: ta
 
 ## Your task
 
-Finish `leaderAndRest`: join the two arrays, take the first item as `leader` and the others as `rest`, and
+Finish `leaderAndRest`: join the two arrays with `...`, then unpack the result to take the first item as `leader` and the others as `rest`, and
 return both in an object.

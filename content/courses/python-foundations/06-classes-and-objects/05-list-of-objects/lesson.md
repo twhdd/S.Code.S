@@ -21,4 +21,4 @@ A loop can also unpack pairs: `for title, seconds in [["Rain", 190]]:` gives bot
 ## Your task
 
 `oldest` receives pairs such as `[["Bo", 3], ["Mim", 7]]`. Make a `Pet` for each pair and return the
-**name** of the oldest one. The list is never empty.
+**name** of the oldest one. Find it with a `for` loop. The list is never empty.

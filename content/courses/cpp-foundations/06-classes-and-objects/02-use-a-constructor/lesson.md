@@ -4,7 +4,8 @@ title: Set an object up as it is made
 minutes: 9
 ---
 A **constructor** has the same name as its class and runs when an object is made. The part after `:`
-puts the values into the object's own variables.
+puts the values into the object's own variables. Those variables sit under
+`private:`, so only the class's own methods can use them.
 
 ```cpp
 #include <iostream>

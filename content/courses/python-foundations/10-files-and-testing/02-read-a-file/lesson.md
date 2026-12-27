@@ -19,5 +19,5 @@ This prints `19` and `22`.
 
 ## Your task
 
-The starter code writes three scores to `scores.txt`. Read the file, then print the total of the scores and
+The starter code writes three scores to `scores.txt`. Read the file with a `for` loop, then print the total of the scores and
 how many there are.

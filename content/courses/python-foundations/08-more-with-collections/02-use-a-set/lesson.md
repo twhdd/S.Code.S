@@ -17,4 +17,4 @@ This prints `2` and `True`. A set has no order, so sort it with `sorted(unique)`
 
 ## Your task
 
-The input is one line of words. Print how many **different** words it holds.
+The input is one line of words. Use `set()` to print how many **different** words it holds.

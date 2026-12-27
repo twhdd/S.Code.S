@@ -94,6 +94,19 @@ describe("achievements", () => {
     expect((await store.recordAttempt(COURSE, "a", PASS)).unlocked).toEqual(["streak-3"]);
   });
 
+  test("keeps a finished course earned, and its passes, after the course grows", async () => {
+    const { store } = fresh();
+    await store.recordAttempt(COURSE, "a", PASS);
+    const data = JSON.parse(await (await store.exportAll()).text());
+    data.achievements.push({ achievementSlug: "course-complete", unlockedAt: "2026-02-01T10:00:00.000Z" });
+    const { store: later } = fresh();
+    await later.importAll(file(data), "replace");
+    await later.recordAttempt(COURSE, "b", PASS);
+    const state = await later.getState();
+    expect(state.achievements.map((item) => item.achievementSlug)).toContain("course-complete");
+    expect(state.lessons.filter((item) => item.status === "completed")).toHaveLength(2);
+  });
+
   test("does not call a course finished while most of it is unwritten", async () => {
     const { store } = fresh();
     for (const lesson of ["a", "b", "c", "d", "e", "f"]) await store.recordAttempt(COURSE, lesson, PASS);
