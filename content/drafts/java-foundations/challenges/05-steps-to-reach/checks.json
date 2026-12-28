@@ -1,0 +1,6 @@
+[
+  {"id": "ten", "type": "output", "stdin": "10", "expected": "Steps: 4", "message": "Ten metres needs four steps, because three steps only reach 9.", "hint": "A part step still counts, so round up."},
+  {"id": "nine", "type": "output", "stdin": "9", "expected": "Steps: 3", "message": "Nine metres is exactly three steps."},
+  {"id": "zero", "type": "output", "stdin": "0", "expected": "Steps: 0", "message": "Zero metres needs no steps."},
+  {"id": "one", "type": "output", "stdin": "1", "expected": "Steps: 1", "message": "One metre still needs one step."}
+]

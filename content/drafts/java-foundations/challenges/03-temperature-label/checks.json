@@ -1,0 +1,6 @@
+[
+  {"id": "minus-one", "type": "output", "stdin": "-1", "expected": "freezing", "message": "-1 degrees is below zero, so freezing.", "hint": "Test for below 0 first."},
+  {"id": "zero", "type": "output", "stdin": "0", "expected": "cool", "message": "0 degrees is not below zero, so it is cool.", "hint": "Zero itself is not freezing."},
+  {"id": "fifteen", "type": "output", "stdin": "15", "expected": "warm", "message": "15 degrees is warm.", "hint": "Cool stops at 14, so 15 starts the warm band."},
+  {"id": "twenty-five", "type": "output", "stdin": "25", "expected": "hot", "message": "25 degrees is hot.", "hint": "Warm stops at 24, so 25 starts the hot band."}
+]

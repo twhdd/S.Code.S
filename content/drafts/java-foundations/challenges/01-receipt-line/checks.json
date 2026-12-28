@@ -1,0 +1,5 @@
+[
+  {"id": "tea-three", "type": "output", "stdin": "tea 250 3", "expected": "tea x3 = 750", "message": "Three teas at 250 come to 750.", "hint": "The total uses the quantity, not the price alone."},
+  {"id": "bun-one", "type": "output", "stdin": "bun 120 1", "expected": "bun x1 = 120", "message": "One bun at 120 is 120, and the line still shows x1.", "hint": "Keep the x before the quantity, even when it is 1."},
+  {"id": "free-item", "type": "output", "stdin": "cake 0 5", "expected": "cake x5 = 0", "message": "Five free cakes come to 0.", "hint": "Multiply, do not add, the price and the quantity."}
+]

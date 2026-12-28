@@ -1,0 +1,6 @@
+[
+  {"id": "three", "type": "output", "stdin": "3 100", "expected": "Total: 200", "message": "Of three items, the third is free, so you pay for two.", "hint": "Work out how many items are free, then pay for the rest."},
+  {"id": "six", "type": "output", "stdin": "6 100", "expected": "Total: 400", "message": "Of six items, two are free, so you pay for four."},
+  {"id": "two", "type": "output", "stdin": "2 50", "expected": "Total: 100", "message": "Two items have no free one, so you pay for both."},
+  {"id": "none", "type": "output", "stdin": "0 100", "expected": "Total: 0", "message": "With no items, the total is 0."}
+]

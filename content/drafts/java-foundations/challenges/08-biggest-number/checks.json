@@ -1,0 +1,5 @@
+[
+  {"id": "mixed", "type": "output", "stdin": "3 9 4", "expected": "Biggest: 9", "message": "9 is the largest of 3, 9 and 4.", "hint": "Keep the bigger value each time you look at a number."},
+  {"id": "negatives", "type": "output", "stdin": "-5 -2", "expected": "Biggest: -2", "message": "-2 is bigger than -5, even though both are negative.", "hint": "Do not start the biggest value at 0."},
+  {"id": "single", "type": "output", "stdin": "7", "expected": "Biggest: 7", "message": "With one number, that number is the biggest."}
+]

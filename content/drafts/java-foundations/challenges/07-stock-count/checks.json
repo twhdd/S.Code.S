@@ -1,0 +1,6 @@
+[
+  {"id": "mixed", "type": "output", "stdin": "a 3\nb 10", "expected": "Low stock: 1\nTotal: 13", "message": "Only a is below 5, and the quantities add up to 13.", "hint": "Check each quantity against 5 as you read it."},
+  {"id": "none", "type": "output", "stdin": "", "expected": "Low stock: 0\nTotal: 0", "message": "With no items, both numbers are 0.", "hint": "Start both counts at 0 before the loop."},
+  {"id": "edge", "type": "output", "stdin": "x 5", "expected": "Low stock: 0\nTotal: 5", "message": "A quantity of exactly 5 is not low.", "hint": "Low means less than 5, not 5 or less."},
+  {"id": "lots", "type": "output", "stdin": "a 20\nb 1\nc 4", "expected": "Low stock: 2\nTotal: 25", "message": "b and c are low, and the total is 25.", "hint": "Each line adds to the total, whatever its quantity."}
+]

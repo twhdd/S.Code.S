@@ -1,0 +1,6 @@
+[
+  {"id": "eight", "type": "output", "stdin": "8", "expected": "Years until teens: 5", "message": "An 8-year-old has 5 years until 13.", "hint": "Subtract the age from 13."},
+  {"id": "thirteen", "type": "output", "stdin": "13", "expected": "Teenager", "message": "13 is the first teen age.", "hint": "The teen range starts at 13, so 13 is not under 13."},
+  {"id": "nineteen", "type": "output", "stdin": "19", "expected": "Teenager", "message": "19 is still a teen.", "hint": "The teen range ends at 19, so only 20 is past the teens."},
+  {"id": "twenty", "type": "output", "stdin": "20", "expected": "Past the teens", "message": "20 is past the teens.", "hint": "Test the ages of 20 or more last."}
+]

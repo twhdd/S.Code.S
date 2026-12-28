@@ -1,0 +1,6 @@
+[
+  {"id": "banana", "type": "output", "stdin": "banana\na", "expected": "Count: 3", "message": "The letter a appears three times in banana.", "hint": "Check each character in a loop and count the matches."},
+  {"id": "none", "type": "output", "stdin": "xyz\nq", "expected": "Count: 0", "message": "A letter that is not in the text gives 0.", "hint": "Start the count at 0."},
+  {"id": "capital", "type": "output", "stdin": "Apple\na", "expected": "Count: 0", "message": "Apple has a capital A but no small a, so the count is 0.", "hint": "Compare the characters exactly, without changing their case."},
+  {"id": "single-capital", "type": "output", "stdin": "Apple\nA", "expected": "Count: 1", "message": "Apple has one capital A.", "hint": "Compare the characters exactly, without changing their case."}
+]
