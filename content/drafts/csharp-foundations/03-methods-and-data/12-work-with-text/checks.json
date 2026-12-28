@@ -1,0 +1,26 @@
+[
+  {
+    "id": "padded",
+    "type": "output",
+    "stdin": "  ab-123  ",
+    "expected": "Code: AB-123\nLength: 6\nStarts with AB: True",
+    "message": "The spaces at the ends must not be counted or kept.",
+    "hint": "Trim first, then measure and capitalise the trimmed text."
+  },
+  {
+    "id": "plain",
+    "type": "output",
+    "stdin": "x9",
+    "expected": "Code: X9\nLength: 2\nStarts with AB: False",
+    "message": "X9 has no spaces, so its capitals are X9 and it does not start with AB.",
+    "hint": "Capitalise every character, not only the first."
+  },
+  {
+    "id": "blank",
+    "type": "output",
+    "stdin": "   ",
+    "expected": "Code: \nLength: 0\nStarts with AB: False",
+    "message": "A line of only spaces trims to nothing, so its length is 0.",
+    "hint": "Check the length of the trimmed text before you read any character from it."
+  }
+]

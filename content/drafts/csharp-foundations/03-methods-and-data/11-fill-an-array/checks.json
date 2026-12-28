@@ -1,0 +1,26 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3\n4 5 6",
+    "expected": "6 5 4",
+    "message": "The numbers 4 5 6 printed backwards are 6 5 4.",
+    "hint": "Loop from the last index down to 0 and print each value."
+  },
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1\n7",
+    "expected": "7",
+    "message": "A row of one number is that number.",
+    "hint": "The loop must reach index 0, the first place in the array."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "5\n-1 0 2 2 9",
+    "expected": "9 2 2 0 -1",
+    "message": "Negative numbers keep their sign when they are printed.",
+    "hint": "Print the value as it is stored. Do not change it."
+  }
+]

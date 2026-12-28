@@ -1,0 +1,26 @@
+[
+  {
+    "id": "small-first",
+    "type": "output",
+    "stdin": "3 9",
+    "expected": "Larger: 9\nGap: 6",
+    "message": "For 3 and 9, the larger is 9 and the gap is 6.",
+    "hint": "Larger must return the bigger value whichever parameter holds it."
+  },
+  {
+    "id": "equal",
+    "type": "output",
+    "stdin": "5 5",
+    "expected": "Larger: 5\nGap: 0",
+    "message": "Two equal numbers have a gap of 0.",
+    "hint": "Take the smaller from the larger. Two equal numbers leave nothing."
+  },
+  {
+    "id": "negatives",
+    "type": "output",
+    "stdin": "-4 2",
+    "expected": "Larger: 2\nGap: 6",
+    "message": "The gap between -4 and 2 is 6, never negative.",
+    "hint": "Subtract the smaller from the larger, so the answer is never below 0."
+  }
+]

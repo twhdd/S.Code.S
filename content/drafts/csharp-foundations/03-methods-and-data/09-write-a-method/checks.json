@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "Fee: 2",
+    "message": "Ten minutes is one started hour, so the fee is 2.",
+    "hint": "Round the minutes up to whole hours before you multiply by 2."
+  },
+  {
+    "id": "ninety",
+    "type": "output",
+    "stdin": "90",
+    "expected": "Fee: 4",
+    "message": "Ninety minutes is two started hours, so the fee is 4.",
+    "hint": "Part of an hour counts as a whole hour. Add 59 minutes before you divide by 60."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "Fee: 0",
+    "message": "No minutes means no fee.",
+    "hint": "Zero minutes gives zero started hours, so do not add a charge for it."
+  },
+  {
+    "id": "two-hours",
+    "type": "output",
+    "stdin": "120",
+    "expected": "Fee: 4",
+    "message": "Exactly two hours is two hours, not three.",
+    "hint": "An exact hour does not start another one."
+  }
+]
