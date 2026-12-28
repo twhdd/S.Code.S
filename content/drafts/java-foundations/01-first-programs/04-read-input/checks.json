@@ -1,0 +1,26 @@
+[
+  {
+    "id": "partly-filled",
+    "type": "output",
+    "stdin": "20 7",
+    "expected": "Empty spaces: 13",
+    "message": "An album of 20 with 7 stuck in it has 13 empty spaces.",
+    "hint": "Take the second number away from the first. Check which piece of the line each number is."
+  },
+  {
+    "id": "full",
+    "type": "output",
+    "stdin": "5 5",
+    "expected": "Empty spaces: 0",
+    "message": "A full album has no empty spaces.",
+    "hint": "Subtract the number stuck from the number of stickers."
+  },
+  {
+    "id": "new",
+    "type": "output",
+    "stdin": "100 0",
+    "expected": "Empty spaces: 100",
+    "message": "A new album with nothing stuck in it has every space empty.",
+    "hint": "Use both numbers you read. Do not use a fixed number."
+  }
+]

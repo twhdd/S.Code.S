@@ -1,0 +1,9 @@
+[
+  {
+    "id": "cars",
+    "type": "output",
+    "expected": "Full cars: 7\nPupils left over: 5\nCars needed: 8",
+    "message": "For 47 pupils in cars of 6, there are 7 full cars, 5 pupils left over and 8 cars needed.",
+    "hint": "Use / for the full cars and % for the pupils left over. For the cars needed, add one less than the car size before dividing."
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "id": "sign",
+    "type": "output",
+    "expected": "Corner Bakery\nLeft over: 7",
+    "message": "The sign should show the shop name, then the loaves left over for 40 baked and 33 sold.",
+    "hint": "Subtract the number sold from the number baked, and join the result to the text with +."
+  }
+]
