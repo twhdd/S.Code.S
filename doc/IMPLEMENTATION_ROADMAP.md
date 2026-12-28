@@ -55,7 +55,7 @@ All lessons, examples and projects are written for S.Code.S.
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++, SQL, and HTML and CSS are written. C# and Java are not.
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++, SQL, and HTML and CSS are written. C# and Java are drafted in `content/drafts/`, unpublished until they have runners ([design](specs/2026-12-28-csharp-java-courses-design.md), [runners](specs/2026-12-28-csharp-java-runners.md)).
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 
