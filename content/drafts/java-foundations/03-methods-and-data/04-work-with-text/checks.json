@@ -1,0 +1,34 @@
+[
+  {
+    "id": "palindrome-word",
+    "type": "output",
+    "stdin": "level",
+    "expected": "Length: 5\nShout: LEVEL\nFirst letter: l\nPalindrome: yes",
+    "message": "level has 5 letters, reads the same backwards, and its first letter is l.",
+    "hint": "Compare the word with its reverse. Build the reverse one character at a time, from the last position."
+  },
+  {
+    "id": "mixed-case",
+    "type": "output",
+    "stdin": "Ada",
+    "expected": "Length: 3\nShout: ADA\nFirst letter: A\nPalindrome: yes",
+    "message": "Ada is a palindrome when capitals are ignored, and its first letter is capital A.",
+    "hint": "Change the case to small letters before you compare, so capitals do not matter."
+  },
+  {
+    "id": "not-palindrome",
+    "type": "output",
+    "stdin": "Java",
+    "expected": "Length: 4\nShout: JAVA\nFirst letter: J\nPalindrome: no",
+    "message": "Java does not read the same backwards, so the answer is no.",
+    "hint": "Only say yes when the word and its reverse are equal."
+  },
+  {
+    "id": "single-letter",
+    "type": "output",
+    "stdin": "x",
+    "expected": "Length: 1\nShout: X\nFirst letter: x\nPalindrome: yes",
+    "message": "A single letter has length 1, and reads the same backwards.",
+    "hint": "length() counts characters, so a one-letter word has length 1, not 0."
+  }
+]

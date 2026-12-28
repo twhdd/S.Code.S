@@ -1,0 +1,34 @@
+[
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "0",
+    "expected": "Fee: 0",
+    "message": "A car parked for 0 minutes pays nothing.",
+    "hint": "Work out the number of hours started, then multiply by 100."
+  },
+  {
+    "id": "exact-hour",
+    "type": "output",
+    "stdin": "60",
+    "expected": "Fee: 100",
+    "message": "Exactly one hour costs one hour's fee, not two.",
+    "hint": "A full hour is not an extra hour. Add 59 minutes before dividing by 60."
+  },
+  {
+    "id": "just-over",
+    "type": "output",
+    "stdin": "61",
+    "expected": "Fee: 200",
+    "message": "61 minutes starts a second hour, so it costs 200.",
+    "hint": "Any minutes past a full hour start a new hour."
+  },
+  {
+    "id": "long",
+    "type": "output",
+    "stdin": "130",
+    "expected": "Fee: 300",
+    "message": "130 minutes starts a third hour, so it costs 300.",
+    "hint": "Count started hours, not full hours."
+  }
+]

@@ -1,0 +1,16 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+public class Main {
+    static int feeFor(int minutes) {
+        // Return the fee in pence for these minutes.
+        return 0;
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
+        int minutes = Integer.parseInt(input.readLine());
+        // Print the fee line here.
+    }
+}

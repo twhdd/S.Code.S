@@ -1,0 +1,34 @@
+[
+  {
+    "id": "due-today",
+    "type": "output",
+    "stdin": "fern 5",
+    "expected": "fern: water now",
+    "message": "A plant watered 5 days ago needs water now.",
+    "hint": "Five days is the point where it is due, so the test is 5 or more."
+  },
+  {
+    "id": "just-watered",
+    "type": "output",
+    "stdin": "cactus 0",
+    "expected": "cactus: days until water: 5",
+    "message": "A plant watered today has 5 days until it needs water.",
+    "hint": "Count down from 5: subtract the days already passed."
+  },
+  {
+    "id": "nearly",
+    "type": "output",
+    "stdin": "palm 3",
+    "expected": "palm: days until water: 2",
+    "message": "A palm watered 3 days ago has 2 days until water, and the name starts the line.",
+    "hint": "Print the name first, then the countdown."
+  },
+  {
+    "id": "overdue",
+    "type": "output",
+    "stdin": "moss 9",
+    "expected": "moss: water now",
+    "message": "A plant watered 9 days ago is overdue, so it needs water now.",
+    "hint": "Any number of days of 5 or more is the same case."
+  }
+]
