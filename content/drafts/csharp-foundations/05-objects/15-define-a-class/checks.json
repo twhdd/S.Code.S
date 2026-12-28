@@ -1,0 +1,26 @@
+[
+  {
+    "id": "small",
+    "type": "output",
+    "stdin": "2 3",
+    "expected": "Garden area: 6",
+    "message": "A garden 2 wide and 3 high has an area of 6.",
+    "hint": "Area multiplies the two fields, not one of them."
+  },
+  {
+    "id": "large",
+    "type": "output",
+    "stdin": "12 10",
+    "expected": "Garden area: 120",
+    "message": "A garden 12 wide and 10 high has an area of 120.",
+    "hint": "Multiply the width by the height, so the answer is not a sum."
+  },
+  {
+    "id": "square",
+    "type": "output",
+    "stdin": "5 5",
+    "expected": "Garden area: 25",
+    "message": "A square garden 5 by 5 has an area of 25.",
+    "hint": "Multiply Width by Height, not Width by Width."
+  }
+]

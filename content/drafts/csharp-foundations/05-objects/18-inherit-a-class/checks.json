@@ -1,0 +1,26 @@
+[
+  {
+    "id": "even",
+    "type": "output",
+    "stdin": "10 3",
+    "expected": "Child total: 15",
+    "message": "A child ticket is half of 10, which is 5, so three children cost 15.",
+    "hint": "The derived class passes the adult price divided by 2 to the base constructor."
+  },
+  {
+    "id": "odd-price",
+    "type": "output",
+    "stdin": "9 2",
+    "expected": "Child total: 8",
+    "message": "Half of 9 rounds down to 4, so two children cost 8.",
+    "hint": "Integer division already rounds down, so do not add anything before dividing."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "10 0",
+    "expected": "Child total: 0",
+    "message": "No children cost nothing.",
+    "hint": "Multiply the child price by the count, which is 0 here."
+  }
+]

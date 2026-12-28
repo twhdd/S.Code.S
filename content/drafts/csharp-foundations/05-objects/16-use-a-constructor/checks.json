@@ -1,0 +1,26 @@
+[
+  {
+    "id": "three-by-four",
+    "type": "output",
+    "stdin": "3 4",
+    "expected": "Area: 12\nPerimeter: 14",
+    "message": "A 3 by 4 rectangle has area 12 and perimeter 14.",
+    "hint": "Check that the constructor stores both values in the fields."
+  },
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1 1",
+    "expected": "Area: 1\nPerimeter: 4",
+    "message": "A 1 by 1 square has area 1 and perimeter 4.",
+    "hint": "The perimeter is 2 times the width plus the height, all in brackets."
+  },
+  {
+    "id": "wide",
+    "type": "output",
+    "stdin": "10 2",
+    "expected": "Area: 20\nPerimeter: 24",
+    "message": "A 10 by 2 rectangle has area 20 and perimeter 24.",
+    "hint": "Add the width and the height first, then multiply the sum by 2."
+  }
+]

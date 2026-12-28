@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fits",
+    "type": "output",
+    "stdin": "10 4",
+    "expected": "Level: 4",
+    "message": "4 litres fit in a 10 litre tank, so the level is 4.",
+    "hint": "Add the litres when the new level is not more than the capacity."
+  },
+  {
+    "id": "exact",
+    "type": "output",
+    "stdin": "10 10",
+    "expected": "Level: 10",
+    "message": "A tank holding exactly its capacity is full, not overflowing.",
+    "hint": "Allow the level to reach the capacity, so compare with <=."
+  },
+  {
+    "id": "overflow",
+    "type": "output",
+    "stdin": "10 11",
+    "expected": "Level: 0",
+    "message": "11 litres do not fit in a 10 litre tank, so none are added.",
+    "hint": "Check the new level before you change Level, and leave it alone when it is too big."
+  }
+]

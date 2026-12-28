@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rectangle",
+    "type": "output",
+    "stdin": "rectangle 3 4",
+    "expected": "Area: 12",
+    "message": "A rectangle 3 wide and 4 high has an area of 12.",
+    "hint": "The area of a rectangle is width times height, not their sum."
+  },
+  {
+    "id": "triangle",
+    "type": "output",
+    "stdin": "triangle 3 4",
+    "expected": "Area: 6",
+    "message": "A triangle with base 3 and height 4 has an area of 6.",
+    "hint": "Multiply the base by the height, then divide by 2."
+  },
+  {
+    "id": "odd-triangle",
+    "type": "output",
+    "stdin": "triangle 3 5",
+    "expected": "Area: 7",
+    "message": "3 times 5 is 15, and half of 15 rounds down to 7.",
+    "hint": "Whole-number division drops the part after the point. Do not round up."
+  }
+]

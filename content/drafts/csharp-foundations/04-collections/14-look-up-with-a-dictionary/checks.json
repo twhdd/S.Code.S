@@ -1,0 +1,26 @@
+[
+  {
+    "id": "found",
+    "type": "output",
+    "stdin": "2\npen 3\ncup 7\ncup",
+    "expected": "7",
+    "message": "The price of cup is 7.",
+    "hint": "Read every price line, not only the first one."
+  },
+  {
+    "id": "missing",
+    "type": "output",
+    "stdin": "1\npen 3\nlamp",
+    "expected": "Not stocked",
+    "message": "A name that was never stored must print Not stocked.",
+    "hint": "Test ContainsKey before you read the value."
+  },
+  {
+    "id": "last-wins",
+    "type": "output",
+    "stdin": "2\npen 3\npen 5\npen",
+    "expected": "5",
+    "message": "When pen appears twice, the later price of 5 is the one kept.",
+    "hint": "Storing under a key again replaces the value, so store every line in order."
+  }
+]

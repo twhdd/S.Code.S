@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "3\nbook 100\npen 5\nbook 40",
+    "expected": "Total: 159",
+    "message": "Books add a tenth: 110, then 5 for the pen, then 44. The total is 159.",
+    "hint": "Books must add a tenth of their price, and pens keep their price."
+  },
+  {
+    "id": "pens-only",
+    "type": "output",
+    "stdin": "2\npen 30\npen 40",
+    "expected": "Total: 70",
+    "message": "Pens do not get the tenth that books get, so 30 and 40 make 70.",
+    "hint": "Only the book class should add a tenth."
+  },
+  {
+    "id": "books-rounding",
+    "type": "output",
+    "stdin": "1\nbook 9",
+    "expected": "Total: 9",
+    "message": "A tenth of 9 rounds down to 0, so a book costing 9 totals 9.",
+    "hint": "Whole-number division of a small price gives 0, so no tenth is added."
+  }
+]
