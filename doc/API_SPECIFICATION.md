@@ -49,8 +49,8 @@ Each language supports some of them:
 | Python, JavaScript | `output`, `call`, `source` |
 | SQL | `query`, `source` |
 | Web | `dom`, `source` |
-| C++ | `output` |
-| Java, C# (no runner yet) | `output`, `call` planned |
+| C++, C# | `output` |
+| Java (no runner yet) | `output`, `call` planned |
 
 The content validator rejects a lesson that uses a check its language does not support.
 
@@ -91,4 +91,5 @@ content/courses/<course>/
 
 Folders are read in name order. `src/features/content/load.ts` defines the fields and rejects unknown
 ones. `npm run validate:content` runs every lesson through the check engine. It can run Python,
-JavaScript and C++; another course language has to be added to `courses.test.ts`.
+JavaScript, SQL and C++. Web and C# courses need a browser and are checked by `e2e/web-courses.spec.ts`;
+another course language has to be added to one of the two.

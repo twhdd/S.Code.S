@@ -1,6 +1,6 @@
 # Runtime evaluation: Java, C++ and C#
 
-Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below was installed in the project then. The C++ compiler has been since ([C++ in the app](#c-in-the-app-2026-12-27)); the C# and Java tools have not.
+Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below was installed in the project then. The C++ compiler has been since ([C++ in the app](#c-in-the-app-2026-12-27)), and so has .NET for C# ([C# in the app](#c-in-the-app-2026-12-28)); the Java tools have not.
 
 ## Result
 
@@ -75,7 +75,7 @@ A learner's page runs scripts in a document, not a worker.
 
 **C#: build a small host of our own from .NET and Roslyn.**
 
-- WasmSharp shows the approach works, but it lacks `Console.ReadLine` and the plain `Sum()` on a list, loads a file from a public CDN, and needed 153 imports patched. The missing methods look like trimming. An untrimmed build should restore them, which M2b must prove.
+- WasmSharp shows the approach works, but it lacks `Console.ReadLine` and the plain `Sum()` on a list, loads a file from a public CDN, and needed 153 imports patched. The missing methods look like trimming. The untrimmed build restored both ([C# in the app](#c-in-the-app-2026-12-28)).
 - This needs the .NET SDK on the machine that builds a release. Learners do not need it.
 - `csharp-wasm-runner` was rejected: it could not compile a record or a program without a class, and it reported success when compilation failed.
 
@@ -97,3 +97,9 @@ The program includes `iostream`, `vector` and `string`.
 | WebKit | 2.7 s | 0.8 s | under 0.1 s |
 
 The C++ files add about 124 MB to the build: the compiler, its libraries and the precompiled headers.
+
+## C# in the app (2026-12-28)
+
+Built as decided above: our own host from .NET 10 and Roslyn, in `runtimes/csharp`, untrimmed.
+Keyboard input works through `Console.SetIn`. It adds about 37 MB to the build and takes about 4 s to
+start. The course's solutions, starters, wrong answers and whole-program examples passed on it.

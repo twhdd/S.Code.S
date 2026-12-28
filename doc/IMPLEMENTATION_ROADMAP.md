@@ -4,21 +4,22 @@ Each milestone ends with passing tests and a commit.
 
 ## Status
 
-M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet.
+M1 to M7 are complete, apart from M2b. Java is what remains of M2b and M8. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet. Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
 
-Four courses are written. Each has two projects, eight challenges and a cheat sheet.
+Six courses are written. Each has two projects, eight challenges and a cheat sheet.
 
 | Course | Lessons | Chapters | Design |
 |---|---|---|---|
 | Python | 53 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
 | JavaScript | 45 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
 | C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
+| C# | 28 | 7 | [C# and Java courses](specs/2026-12-28-csharp-java-courses-design.md) |
 | SQL | 16 | 6 | [SQL course](specs/2026-12-27-sql-course-design.md) |
 | HTML and CSS | 24 | 6 | [HTML and CSS course](specs/2026-12-28-html-css-course-design.md) |
 
-The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). C++ is the only course the Compiled languages path can open. Its lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
+The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). The Compiled languages path opens C# and C++. Their lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
 
-The workspace runs Python, JavaScript, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
+The workspace runs Python, JavaScript, C#, C++ and SQL; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
 
 M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
