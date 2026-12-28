@@ -1,0 +1,26 @@
+[
+  {
+    "id": "apples",
+    "type": "output",
+    "stdin": "apples 4 3",
+    "expected": "apples: 12",
+    "message": "Four apples at 3 each cost 12.",
+    "hint": "Multiply the count by the price, both read from the line."
+  },
+  {
+    "id": "pear",
+    "type": "output",
+    "stdin": "pear 1 7",
+    "expected": "pear: 7",
+    "message": "One pear at 7 costs 7.",
+    "hint": "Use the second and third parts as the count and the price, and keep the name from the first part."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "melon 0 9",
+    "expected": "melon: 0",
+    "message": "Zero melons cost 0, and the program must still print it.",
+    "hint": "Do not treat a count of 0 as a special case. Print the product as it is."
+  }
+]

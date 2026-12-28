@@ -1,0 +1,9 @@
+[
+  {
+    "id": "two-classes",
+    "type": "output",
+    "expected": "Teams: 3\nLeft over: 2\nTeams: 4\nLeft over: 0",
+    "message": "The teams and the students left over for 17 and 20 students are not right.",
+    "hint": "Use / for the number of full teams, % for the number left over, and whole numbers for both."
+  }
+]

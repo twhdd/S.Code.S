@@ -1,0 +1,9 @@
+[
+  {
+    "id": "parcel",
+    "type": "output",
+    "expected": "Lena has 3 bags.\nReady: True",
+    "message": "The two lines are not the ones asked for.",
+    "hint": "Start each line with $ so the values fill in, and write the second line as Ready: followed by the bool."
+  }
+]
