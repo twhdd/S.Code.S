@@ -1,0 +1,26 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Lap 1\nLap 2\nLap 3\nDone",
+    "message": "Three laps print Lap 1, Lap 2 and Lap 3, then Done.",
+    "hint": "Start the counter at 1, and keep going while it is at most the count."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "Done",
+    "message": "With no laps, only Done should print.",
+    "hint": "A test that is false on the first check means the body never runs."
+  },
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1",
+    "expected": "Lap 1\nDone",
+    "message": "One lap prints Lap 1 and then Done.",
+    "hint": "The last lap is the one whose number equals the count."
+  }
+]

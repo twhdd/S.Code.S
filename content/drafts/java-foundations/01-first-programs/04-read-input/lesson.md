@@ -76,7 +76,7 @@ Volume: 60
 
 ## Common mistakes
 
-- Leaving out `throws IOException`: the compiler says `unreported exception java.io.IOException; must be caught or
+- Leaving out `throws IOException`: the compiler says `unreported exception IOException; must be caught or
   declared to be thrown`.
 - Asking for a piece that is not there, such as `parts[3]` for a line with three pieces. The program stops with
   `ArrayIndexOutOfBoundsException` when it runs.

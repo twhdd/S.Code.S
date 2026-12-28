@@ -1,0 +1,34 @@
+[
+  {
+    "id": "small",
+    "type": "output",
+    "stdin": "S",
+    "expected": "Price: 200",
+    "message": "Size S costs 200.",
+    "hint": "Add a case for S, with its own price line and a break."
+  },
+  {
+    "id": "medium",
+    "type": "output",
+    "stdin": "M",
+    "expected": "Price: 250",
+    "message": "Size M costs 250, and only the M line should print.",
+    "hint": "End the M case with break, so it does not run into the L case."
+  },
+  {
+    "id": "large",
+    "type": "output",
+    "stdin": "L",
+    "expected": "Price: 300",
+    "message": "Size L costs 300.",
+    "hint": "Check the price for the L case."
+  },
+  {
+    "id": "unknown",
+    "type": "output",
+    "stdin": "XL",
+    "expected": "Unknown size",
+    "message": "A size with no price, such as XL, prints Unknown size.",
+    "hint": "The default case handles any value that no other case matched."
+  }
+]
