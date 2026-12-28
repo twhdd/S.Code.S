@@ -1,0 +1,26 @@
+[
+  {
+    "id": "basic",
+    "type": "output",
+    "stdin": "3 4 -2",
+    "expected": "Total: 3\nTotal: 7\nTotal: 5",
+    "message": "After each number the total is 3, then 7, then 5.",
+    "hint": "Change the total first, then raise the event, so the subscriber sees the new total."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0 0",
+    "expected": "Total: 0\nTotal: 0",
+    "message": "Adding 0 still changes nothing in the counter, so the event is raised every time.",
+    "hint": "Raise the event for every number, even when the number is 0."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-3 -4",
+    "expected": "Total: -3\nTotal: -7",
+    "message": "Negative numbers reduce the total: -3, then -7.",
+    "hint": "Add each number as it is, with its sign."
+  }
+]

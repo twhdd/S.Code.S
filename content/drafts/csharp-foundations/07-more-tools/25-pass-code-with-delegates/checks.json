@@ -1,0 +1,26 @@
+[
+  {
+    "id": "double",
+    "type": "output",
+    "stdin": "double 1 2 3",
+    "expected": "2 4 6",
+    "message": "Doubling 1, 2 and 3 gives 2, 4 and 6.",
+    "hint": "Make the double rule multiply by 2, and apply it to each number after the first word."
+  },
+  {
+    "id": "square",
+    "type": "output",
+    "stdin": "square 1 2 3",
+    "expected": "1 4 9",
+    "message": "The square of 1, 2 and 3 is 1, 4 and 9.",
+    "hint": "A square multiplies a number by itself, not by itself twice."
+  },
+  {
+    "id": "negate",
+    "type": "output",
+    "stdin": "negate 5 -2",
+    "expected": "-5 2",
+    "message": "Negating 5 and -2 gives -5 and 2.",
+    "hint": "Negate means change the sign, so write a rule that returns the negative of its input."
+  }
+]

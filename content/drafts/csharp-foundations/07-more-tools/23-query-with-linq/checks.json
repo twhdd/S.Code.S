@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "3 12 7 10 15",
+    "expected": "Big: 2\nSorted: 3 7 10 12 15\nOdd squares: 283",
+    "message": "Only 12 and 15 are above 10, and the odd numbers 3, 7 and 15 square to 283.",
+    "hint": "Count the numbers above 10, not 10 or more. The odd test must be true for odd values only."
+  },
+  {
+    "id": "negatives",
+    "type": "output",
+    "stdin": "-5 -1 0 4",
+    "expected": "Big: 0\nSorted: -5 -1 0 4\nOdd squares: 26",
+    "message": "No number is above 10. -5 and -1 are odd, and their squares add to 26.",
+    "hint": "A remainder of -1 also means odd when the number is negative."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "11",
+    "expected": "Big: 1\nSorted: 11\nOdd squares: 121",
+    "message": "11 is above 10, so it counts once, and its square is 121.",
+    "hint": "The test for big numbers is greater than 10, so 11 qualifies."
+  }
+]

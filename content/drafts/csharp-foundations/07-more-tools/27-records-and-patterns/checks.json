@@ -1,0 +1,26 @@
+[
+  {
+    "id": "low",
+    "type": "output",
+    "stdin": "pen 5",
+    "expected": "pen: cheap\nDiscounted: cheap",
+    "message": "A pen at 5 is cheap, and its discounted price of 4 is cheap too.",
+    "hint": "Anything below 10 is cheap, so 5 is in that band."
+  },
+  {
+    "id": "mid",
+    "type": "output",
+    "stdin": "desk 10",
+    "expected": "desk: fair\nDiscounted: cheap",
+    "message": "A desk at 10 is fair, and its discounted price of 9 is cheap.",
+    "hint": "The fair band starts at 10, not 11, and 9 falls in the cheap band."
+  },
+  {
+    "id": "high",
+    "type": "output",
+    "stdin": "lamp 50",
+    "expected": "lamp: premium\nDiscounted: fair",
+    "message": "A lamp at 50 is premium, and its discounted price of 45 is fair.",
+    "hint": "The premium band starts at 50, so the fair band stops at 49."
+  }
+]

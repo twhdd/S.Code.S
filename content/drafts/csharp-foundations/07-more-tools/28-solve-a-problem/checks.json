@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sample",
+    "type": "output",
+    "stdin": "3\nAna 70\nBen 90\nCy 50",
+    "expected": "Top: Ben\nAverage: 70\nPassed: 3",
+    "message": "Ben has the top score, the average of 70, 90 and 50 is 70, and all three scores pass.",
+    "hint": "A score of exactly 50 passes, so test with >= 50."
+  },
+  {
+    "id": "tie",
+    "type": "output",
+    "stdin": "2\nAna 80\nBen 80",
+    "expected": "Top: Ana\nAverage: 80\nPassed: 2",
+    "message": "With a tie for the top score, the name that came first wins.",
+    "hint": "Replace the best only when a score is strictly greater, so the first one stays."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "1\nDee 12",
+    "expected": "Top: Dee\nAverage: 12\nPassed: 0",
+    "message": "One low score is still the top score, and it does not pass.",
+    "hint": "Start the best score from the first entry, not from a fixed number."
+  }
+]
