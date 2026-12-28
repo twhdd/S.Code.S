@@ -329,6 +329,15 @@ describe("export and import", () => {
     },
   );
 
+  test("merging that export back brings in recovered text that has no time of its own", async () => {
+    const { store, travel } = fresh();
+    await store.saveFiles(COURSE, "b", { "main.py": "stored" });
+    travel(new Date(2026, 2, 2, 12));
+    const blob = await store.exportAll([{ courseSlug: COURSE, lessonSlug: `${COURSE}/b`, files: { "main.py": "unsaved" } }]);
+    await store.importAll(blob, "merge");
+    expect((await store.getLesson(COURSE, "b"))?.files).toEqual({ "main.py": "unsaved" });
+  });
+
   test("an export includes text that could not be saved, and leaves what is stored alone", async () => {
     const store = await used();
     const mine = (await store.getState()).lessons;

@@ -330,7 +330,7 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
           lessonSlug,
           courseSlug,
           files: { ...mine?.files, ...files },
-          updatedAt: at ?? mine?.updatedAt ?? exportedAt,
+          updatedAt: at ?? exportedAt,
         });
       }
       const data: ExportFile = {
