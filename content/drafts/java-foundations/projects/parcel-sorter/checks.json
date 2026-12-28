@@ -1,0 +1,50 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "4\nA1 300\nB2 2500\nC3 7000\nD4 999",
+    "expected": "light: 2\nmedium: 1\nheavy: 1\nHeaviest: C3",
+    "message": "Two parcels are light, one is medium, one is heavy, and C3 is the heaviest.",
+    "hint": "Each parcel goes into one band, and its band's count goes up by one."
+  },
+  {
+    "id": "boundary-1000",
+    "type": "output",
+    "stdin": "2\nX 999\nY 1000",
+    "expected": "light: 1\nmedium: 1\nheavy: 0\nHeaviest: Y",
+    "message": "999 grams is light, but 1000 grams is medium.",
+    "hint": "Light means under 1000, so a weight of exactly 1000 is not light."
+  },
+  {
+    "id": "boundary-5000",
+    "type": "output",
+    "stdin": "2\nP 4999\nQ 5000",
+    "expected": "light: 0\nmedium: 1\nheavy: 1\nHeaviest: Q",
+    "message": "4999 grams is medium, but 5000 grams is heavy.",
+    "hint": "Heavy starts at 5000, so a weight of exactly 5000 is heavy."
+  },
+  {
+    "id": "tie",
+    "type": "output",
+    "stdin": "3\nM 6000\nN 6000\nO 100",
+    "expected": "light: 1\nmedium: 0\nheavy: 2\nHeaviest: M",
+    "message": "M and N share the top weight, and M came first, so it is the heaviest.",
+    "hint": "Only change the heaviest when a parcel is strictly heavier than the one you have."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "1\nZ 1",
+    "expected": "light: 1\nmedium: 0\nheavy: 0\nHeaviest: Z",
+    "message": "With one parcel, it is the heaviest, even though it is very light.",
+    "hint": "The first parcel should always become the heaviest so far."
+  },
+  {
+    "id": "all-heavy",
+    "type": "output",
+    "stdin": "2\nK 9000\nL 8000",
+    "expected": "light: 0\nmedium: 0\nheavy: 2\nHeaviest: K",
+    "message": "Two heavy parcels are both counted as heavy, and K is the heaviest.",
+    "hint": "A heavy parcel goes into the heavy count, not the medium count."
+  }
+]

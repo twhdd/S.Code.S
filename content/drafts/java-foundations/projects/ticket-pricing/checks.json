@@ -1,0 +1,58 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "3\n4 10 70",
+    "expected": "Subtotal: 1200\nDiscount: 0\nTotal: 1200",
+    "message": "A 4-year-old is free, a 10-year-old pays 500 and a 70-year-old pays 700, for 1200.",
+    "hint": "Price each person with a method that takes the age, then add the prices together."
+  },
+  {
+    "id": "group-discount",
+    "type": "output",
+    "stdin": "4\n10 10 30 40",
+    "expected": "Subtotal: 3000\nDiscount: 300\nTotal: 2700",
+    "message": "Four people get 10 per cent off their 3000 subtotal, which is 300, so the total is 2700.",
+    "hint": "A group of 4 or more gets the discount. Take a tenth of the subtotal."
+  },
+  {
+    "id": "child-five",
+    "type": "output",
+    "stdin": "1\n5",
+    "expected": "Subtotal: 500\nDiscount: 0\nTotal: 500",
+    "message": "A 5-year-old is a child, and pays 500.",
+    "hint": "Five is not under five, so it is not free."
+  },
+  {
+    "id": "under-five",
+    "type": "output",
+    "stdin": "1\n4",
+    "expected": "Subtotal: 0\nDiscount: 0\nTotal: 0",
+    "message": "A 4-year-old is under five, so the ticket is free.",
+    "hint": "Under five means less than 5."
+  },
+  {
+    "id": "fifteen-sixteen",
+    "type": "output",
+    "stdin": "2\n15 16",
+    "expected": "Subtotal: 1500\nDiscount: 0\nTotal: 1500",
+    "message": "15 is still a child at 500, and 16 is an adult at 1000.",
+    "hint": "The child band ends at 15, so 16 starts the adult band."
+  },
+  {
+    "id": "sixtyfour-sixtyfive",
+    "type": "output",
+    "stdin": "2\n64 65",
+    "expected": "Subtotal: 1700\nDiscount: 0\nTotal: 1700",
+    "message": "64 is still an adult at 1000, and 65 is a senior at 700.",
+    "hint": "The adult band ends at 64, so 65 starts the senior band."
+  },
+  {
+    "id": "three-no-discount",
+    "type": "output",
+    "stdin": "3\n30 30 30",
+    "expected": "Subtotal: 3000\nDiscount: 0\nTotal: 3000",
+    "message": "A group of three gets no discount.",
+    "hint": "The discount starts at a group of 4, not 3."
+  }
+]

@@ -1,0 +1,5 @@
+[
+  "The class holds one parcel, the band rule is in one method, and the counts are in the map.",
+  "Each band edge (999, 1000, 4999 and 5000) is handled, and a tie for heaviest picks the first parcel.",
+  "I tried the program on a depot of my own, with parcels in every band and with only one parcel."
+]
