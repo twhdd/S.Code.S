@@ -13,7 +13,7 @@
     "stdin": "7 9 11",
     "expected": "Evens: 0",
     "message": "No even numbers means the count is 0, and it must still be printed.",
-    "hint": "Print the count before the loop, so it appears even when the list is empty."
+    "hint": "Count the kept numbers after the loop that fills the list. The count is 0 when no number is kept."
   },
   {
     "id": "negative",

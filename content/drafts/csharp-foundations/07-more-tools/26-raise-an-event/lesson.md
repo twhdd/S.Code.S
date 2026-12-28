@@ -56,7 +56,7 @@ Now 3
 
 - Raising the event before the value changes: the subscriber then reads the old total.
 - Forgetting `?.` when nobody is listening: the event is null, and the program stops with a `NullReferenceException`.
-- Subscribing with `=` instead of `+=`: that removes the other subscribers, so use `+=`.
+- Subscribing with `=` instead of `+=`: from outside the class the compiler refuses it (CS0070). Inside the class it would replace every other subscriber, so use `+=`.
 
 ## Your task
 

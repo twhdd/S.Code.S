@@ -30,5 +30,13 @@
     "expected": "",
     "message": "With n as 0 there is nothing to print.",
     "hint": "Test before the first round. A loop that starts at 0 prints 0 here."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-6",
+    "expected": "",
+    "message": "A negative limit has no multiples of 3 to print.",
+    "hint": "A limit below 3 means the loop never starts, so nothing prints."
   }
 ]

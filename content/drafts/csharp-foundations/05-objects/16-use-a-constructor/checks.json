@@ -13,7 +13,7 @@
     "stdin": "1 1",
     "expected": "Area: 1\nPerimeter: 4",
     "message": "A 1 by 1 square has area 1 and perimeter 4.",
-    "hint": "The perimeter is 2 times the width plus the height, all in brackets."
+    "hint": "Add the width and the height first, then multiply that sum by 2."
   },
   {
     "id": "wide",

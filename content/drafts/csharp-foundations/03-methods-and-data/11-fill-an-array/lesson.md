@@ -59,10 +59,10 @@ It prints:
 The input has two lines. The first line is a count, `n`. The second line holds `n` whole numbers separated
 by single spaces. Store the numbers in an array of size `n`.
 
-Print the numbers in reverse order, on one line, separated by single spaces. For the input below, print:
+Print the numbers in reverse order, on one line, separated by single spaces. For the input `3` then `4 5 6`, print:
 
 ```text
 6 5 4
 ```
 
-For the input `3` then `4 5 6`, the numbers are 4, 5 and 6. Print nothing else.
+Print nothing else.

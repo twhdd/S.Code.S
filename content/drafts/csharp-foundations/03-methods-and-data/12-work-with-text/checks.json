@@ -22,5 +22,13 @@
     "expected": "Code: \nLength: 0\nStarts with AB: False",
     "message": "A line of only spaces trims to nothing, so its length is 0.",
     "hint": "Check the length of the trimmed text before you read any character from it."
+  },
+  {
+    "id": "inside",
+    "type": "output",
+    "stdin": "x ab",
+    "expected": "Code: X AB\nLength: 4\nStarts with AB: False",
+    "message": "AB inside the text does not count. Only a start with AB is True.",
+    "hint": "Check the first two capitals, not whether AB appears anywhere."
   }
 ]

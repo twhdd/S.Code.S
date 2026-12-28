@@ -13,7 +13,7 @@
     "stdin": "90",
     "expected": "Fee: 4",
     "message": "Ninety minutes is two started hours, so the fee is 4.",
-    "hint": "Part of an hour counts as a whole hour. Add 59 minutes before you divide by 60."
+    "hint": "Any part of an hour is charged as a whole hour, so round the hours up before you charge."
   },
   {
     "id": "zero",
@@ -30,5 +30,21 @@
     "expected": "Fee: 4",
     "message": "Exactly two hours is two hours, not three.",
     "hint": "An exact hour does not start another one."
+  },
+  {
+    "id": "three-hours",
+    "type": "output",
+    "stdin": "180",
+    "expected": "Fee: 6",
+    "message": "Exactly three hours is three started hours, so the fee is 6.",
+    "hint": "Each further started hour adds 2, so keep counting hours past 2."
+  },
+  {
+    "id": "just-over",
+    "type": "output",
+    "stdin": "181",
+    "expected": "Fee: 8",
+    "message": "One minute past three hours starts a fourth hour, so the fee is 8.",
+    "hint": "Any minute past an exact hour starts another hour. Do not cap the hours."
   }
 ]

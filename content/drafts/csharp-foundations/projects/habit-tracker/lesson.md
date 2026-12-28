@@ -11,6 +11,8 @@ and the decisions and loops from earlier chapters.
 **One idea to carry in.** A dictionary can look up a habit by its name, and a set keeps each day once, however many
 times it is marked.
 
+`HashSet<int>` is C#'s set. `Add` puts a number in it, and a number already there is not added twice. `Contains` asks whether a number is in it. A set has no order, so the streak code looks for the highest day with a loop.
+
 ## Your task
 
 Read commands one line at a time until the input ends. Three commands exist:

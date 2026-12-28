@@ -191,7 +191,8 @@ using System;
 
 var shelf = new Shelf();         // make an object
 shelf.Width = 80;                // set a public field
-Console.WriteLine(shelf.Area()); // call a method
+shelf.Height = 2;
+Console.WriteLine(shelf.Area()); // call a method, prints 160
 
 class Shelf
 {
@@ -342,14 +343,16 @@ string[] lines = File.ReadAllLines("list.txt");
 ## LINQ
 
 ```csharp
+using System;
 using System.Linq;
 
 int[] numbers = { 4, 9, 2, 7 };
-int big = numbers.Where(n => n > 3).Count();  // 3
-int total = numbers.Sum();                   // 22
-int top = numbers.Max();                     // 9
-var sorted = numbers.OrderBy(n => n).ToList(); // smallest first
-string line = string.Join(" ", numbers);     // "4 9 2 7"
+int big = numbers.Where(n => n > 3).Count();   // 3 numbers are above 3
+int total = numbers.Sum();                     // 22
+int top = numbers.Max();                       // 9
+var sorted = numbers.OrderBy(n => n).ToList(); // smallest first: 2, 4, 7, 9
+Console.WriteLine($"{big} {total} {top}");     // 3 22 9
+Console.WriteLine(string.Join(" ", numbers));  // 4 9 2 7
 ```
 
 ## Generics

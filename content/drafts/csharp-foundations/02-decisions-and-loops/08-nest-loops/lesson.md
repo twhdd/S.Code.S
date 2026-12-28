@@ -47,7 +47,7 @@ As in lesson 1, C# wraps these statements in an entry point for you.
 ## Common mistakes
 
 - Putting `WriteLine` inside the inner loop: each character then sits on its own line.
-- Reusing the same variable name for both loops: the inner loop then changes the outer count.
+- Reusing the same variable name for both loops: the compiler says `row` is already used by the outer loop (CS0136), so give the inner loop its own name.
 - Forgetting the final `WriteLine()`: the next row then joins the end of the current one.
 
 ## Your task
@@ -63,4 +63,4 @@ For the input `3`, print:
 ***
 ```
 
-If `n` is 0, print nothing at all. Print nothing else.
+If `n` is 0 or less, print nothing at all. Print nothing else.

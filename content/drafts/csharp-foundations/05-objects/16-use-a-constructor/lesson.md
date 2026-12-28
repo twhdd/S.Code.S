@@ -50,9 +50,9 @@ tea 250
 
 ## Common mistakes
 
-- Forgetting to store the parameter: the field keeps its starting value, 0 or an empty text.
+- Forgetting to store the parameter: the field keeps its starting value, which is 0 for a number and `null` for text.
 - Writing a return type such as `void` before the constructor: it is then an ordinary method, not a constructor.
-- Calling `new Mug()` without the values: the compiler says the class has no constructor that takes no values.
+- Calling `new Mug()` without the values: the compiler says no argument is given for a required parameter.
 
 ## Your task
 

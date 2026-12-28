@@ -62,7 +62,7 @@ It prints:
 
 - Making a property `public set` when the rule should hold: anyone can then break the rule.
 - Checking after the change: check the new value first, then change it.
-- Writing `cup.Filled = 300` from outside: the compiler says the setter is private.
+- Writing `cup.Filled = 300` from outside: the compiler says the set accessor is inaccessible.
 
 ## Your task
 

@@ -3,7 +3,7 @@ slug: steps-to-reach
 title: Count the steps to a goal
 minutes: 7
 ---
-A `while` loop checks its test before each round. A `do ... while` loop runs its body once before the test is checked.
+A `while` loop checks its test before each round, so its body may never run.
 
 ## Your task
 

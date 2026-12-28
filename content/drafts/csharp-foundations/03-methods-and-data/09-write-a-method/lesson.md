@@ -52,14 +52,14 @@ C# wraps the statements of a file in an entry point, as lesson 1 said. A method 
 
 ## Common mistakes
 
-- Forgetting the return type, such as `int`: the compiler does not know what the method gives back.
+- Forgetting the return type, such as `int`: the compiler then reports a syntax error, because a method must say what it gives back.
 - Missing `return`: a method that promises an `int` and returns nothing does not compile.
 - Writing `Doubled 4` without brackets: a method is always called with `(` and `)`.
 
 ## Your task
 
 Read one whole number, the minutes a car is parked. Write a method `Fee` that takes the minutes and returns
-the fee. Each started hour costs 2, so any time from 1 to 60 minutes costs 2, and 61 to 120 minutes costs 4.
+the fee. Each started hour costs 2, so any time from 1 to 60 minutes costs 2, and 61 to 120 minutes costs 4. Each further started hour adds 2 more, so 121 to 180 minutes costs 6.
 Zero minutes costs nothing.
 
 Then print the fee on one line, as `Fee: N`. For the input `90`, print:

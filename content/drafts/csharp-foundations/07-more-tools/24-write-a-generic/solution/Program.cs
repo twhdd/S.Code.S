@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 string line = Console.ReadLine();
 var pile = new Pile<int>();
-if (line != "") {
+if (!string.IsNullOrEmpty(line)) {
     foreach (string part in line.Split(' ')) {
         pile.Push(int.Parse(part));
     }

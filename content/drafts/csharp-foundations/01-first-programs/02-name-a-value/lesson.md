@@ -71,7 +71,7 @@ As in lesson 1, C# wraps these statements in an entry point for you.
 
 - Leaving out the `$`: the output shows `{owner}` instead of `Ana`.
 - Writing `true` in quotation marks: `"true"` is text, so it is not the bool value `true`.
-- Writing `Int` or `String` instead of `int` or `string`: C# is case-sensitive, so it does not know those names.
+- Writing `Int` instead of `int`: C# is case-sensitive, so it does not know the name `Int`.
 
 ## Your task
 

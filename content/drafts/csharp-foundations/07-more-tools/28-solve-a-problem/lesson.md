@@ -14,7 +14,7 @@ By the end you can:
 ## A plan that works
 
 Read the input into a collection. Then go through the collection once and keep a running total and the largest value
-seen so far. Each variable needs a starting value that is correct for an empty or a one-item collection.
+seen so far. Each variable needs a starting value that is correct for a one-item collection. The example reads `values[0]`, so it needs at least one value.
 
 ```csharp
 using System;

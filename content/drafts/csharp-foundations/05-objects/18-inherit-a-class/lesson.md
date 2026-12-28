@@ -61,8 +61,7 @@ It prints:
 
 ## Common mistakes
 
-- Leaving out `base(...)` when the base constructor needs a value: the compiler reports that no matching
-  constructor is given.
+- Leaving out `base(...)` when the base constructor needs a value: the compiler says no argument is given for a required parameter of the base constructor.
 - Writing a derived class that copies the base's code: change the base class instead, and every derived class gets the change.
 - Using inheritance for things that are not really a kind of another: a car is not a kind of engine.
 

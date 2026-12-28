@@ -70,4 +70,4 @@ For the input `10`, print:
 9
 ```
 
-If `n` is 0, 1 or 2 there is nothing to print, so print nothing at all. Print nothing else.
+If `n` is 0, 1 or 2 there is nothing to print, so print nothing at all. A negative `n` prints nothing too. Print nothing else.

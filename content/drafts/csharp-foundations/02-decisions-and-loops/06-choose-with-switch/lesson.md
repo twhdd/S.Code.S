@@ -52,7 +52,7 @@ Saturday
 ## How it runs
 
 1. `switch (day)` compares 6 with the case labels from the top.
-2. `case 6:` matches, and the empty `case 7:` above it shares the same block. The block prints `Weekend`.
+2. `case 6:` matches. It has no code of its own, so it runs the block under `case 7:` below it. The block prints `Weekend`.
 3. `break;` leaves the switch, so the `default` block does not run.
 4. The switch expression looks at `day` again and gives `"Saturday"` for 6. `_` catches any other number.
 

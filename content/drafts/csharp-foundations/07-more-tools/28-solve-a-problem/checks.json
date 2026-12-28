@@ -22,5 +22,13 @@
     "expected": "Top: Dee\nAverage: 12\nPassed: 0",
     "message": "One low score is still the top score, and it does not pass.",
     "hint": "Start the best score from the first entry, not from a fixed number."
+  },
+  {
+    "id": "fraction",
+    "type": "output",
+    "stdin": "3\nAna 80\nBen 81\nCy 81",
+    "expected": "Top: Ben\nAverage: 80\nPassed: 3",
+    "message": "The total 242 divided by 3 is 80.67, and the part after the point is dropped, so the average is 80.",
+    "hint": "Divide the total by the count using whole numbers, so C# drops the part after the point."
   }
 ]

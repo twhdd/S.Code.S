@@ -22,5 +22,13 @@
     "expected": "lamp: premium\nDiscounted: fair",
     "message": "A lamp at 50 is premium, and its discounted price of 45 is fair.",
     "hint": "The premium band starts at 50, so the fair band stops at 49."
+  },
+  {
+    "id": "eleven",
+    "type": "output",
+    "stdin": "pad 11",
+    "expected": "pad: fair\nDiscounted: cheap",
+    "message": "Nine tenths of 11 rounds down to 9, which is cheap. Taking a tenth off gives 10, which is not.",
+    "hint": "Multiply by 9 first, then divide by 10, so the rounding happens once at the end."
   }
 ]

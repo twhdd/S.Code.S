@@ -22,5 +22,13 @@
     "expected": "",
     "message": "An empty line gives an empty pile, so nothing is printed.",
     "hint": "Split an empty line only when it has text, or check Count before you pop."
+  },
+  {
+    "id": "no-input",
+    "type": "output",
+    "stdin": "",
+    "expected": "",
+    "message": "With no input line at all, the pile is empty and nothing is printed.",
+    "hint": "When the input has no line, ReadLine gives null. Check for null as well as for an empty line."
   }
 ]
