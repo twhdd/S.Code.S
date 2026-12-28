@@ -62,7 +62,7 @@ const OTHERS = [
 const BUILD_ONLY = ["react-markdown", "remark-gfm"];
 
 // The owner has to approve fetching these texts. Nothing else may be missing.
-const MISSING = ["HACL*", "codicons", "hiwire", "liblzma"];
+const MISSING = ["HACL*", "codicons", "error-stack-parser", "hiwire", "liblzma", "stackframe"];
 
 async function bundled(entryPoints, format) {
   const { metafile } = await build({
