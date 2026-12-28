@@ -1,0 +1,26 @@
+[
+  {
+    "id": "apple",
+    "type": "output",
+    "stdin": "apple",
+    "expected": "4",
+    "message": "The shop has 4 apples.",
+    "hint": "Look up the name in the dictionary and print its count."
+  },
+  {
+    "id": "kiwi",
+    "type": "output",
+    "stdin": "kiwi",
+    "expected": "7",
+    "message": "The shop has 7 kiwis.",
+    "hint": "Store the kiwi count as 7 in the dictionary."
+  },
+  {
+    "id": "pear",
+    "type": "output",
+    "stdin": "pear",
+    "expected": "0",
+    "message": "The shop has no pears, so the count is 0.",
+    "hint": "Check ContainsKey before you read the count, and print 0 when it is missing."
+  }
+]

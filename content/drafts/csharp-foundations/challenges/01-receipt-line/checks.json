@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tea",
+    "type": "output",
+    "stdin": "tea 3",
+    "expected": "tea costs 3",
+    "message": "tea 3 should print tea costs 3.",
+    "hint": "Print the item first, then costs, then the price."
+  },
+  {
+    "id": "bread",
+    "type": "output",
+    "stdin": "bread 12",
+    "expected": "bread costs 12",
+    "message": "bread 12 should print bread costs 12.",
+    "hint": "Print the price you read, not a changed one."
+  }
+]

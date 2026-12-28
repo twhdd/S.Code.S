@@ -1,0 +1,34 @@
+[
+  {
+    "id": "twelve",
+    "type": "output",
+    "stdin": "12",
+    "expected": "Not a teen",
+    "message": "12 is not a teen age.",
+    "hint": "Teens start at 13, so 12 is outside the range."
+  },
+  {
+    "id": "thirteen",
+    "type": "output",
+    "stdin": "13",
+    "expected": "Teen",
+    "message": "13 is the first teen age.",
+    "hint": "Include 13 by testing for 13 or more."
+  },
+  {
+    "id": "nineteen",
+    "type": "output",
+    "stdin": "19",
+    "expected": "Teen",
+    "message": "19 is the last teen age.",
+    "hint": "Include 19 by testing for 19 or less."
+  },
+  {
+    "id": "twenty",
+    "type": "output",
+    "stdin": "20",
+    "expected": "Not a teen",
+    "message": "20 is not a teen age.",
+    "hint": "Stop the range after 19."
+  }
+]

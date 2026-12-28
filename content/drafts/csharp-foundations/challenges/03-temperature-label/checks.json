@@ -1,0 +1,34 @@
+[
+  {
+    "id": "nine",
+    "type": "output",
+    "stdin": "9",
+    "expected": "cold",
+    "message": "9 is below 10, so it is cold.",
+    "hint": "Anything below 10 is cold, so test that first."
+  },
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "mild",
+    "message": "10 is the first mild temperature.",
+    "hint": "Cold stops below 10, so 10 is not cold."
+  },
+  {
+    "id": "twenty-four",
+    "type": "output",
+    "stdin": "24",
+    "expected": "mild",
+    "message": "24 is still mild.",
+    "hint": "Hot starts at 25, so 24 is not hot."
+  },
+  {
+    "id": "twenty-five",
+    "type": "output",
+    "stdin": "25",
+    "expected": "hot",
+    "message": "25 is the first hot temperature.",
+    "hint": "Test for 25 or more with >= 25."
+  }
+]

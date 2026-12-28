@@ -1,0 +1,26 @@
+[
+  {
+    "id": "banana-n",
+    "type": "output",
+    "stdin": "banana n",
+    "expected": "2",
+    "message": "The letter n appears twice in banana.",
+    "hint": "Count the removed letters: the word's length minus the length after Replace."
+  },
+  {
+    "id": "anna-a",
+    "type": "output",
+    "stdin": "Anna a",
+    "expected": "1",
+    "message": "Capital A does not match small a, so a appears once in Anna.",
+    "hint": "Do not change the capitals before you compare."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "pear z",
+    "expected": "0",
+    "message": "The letter z is not in pear, so the answer is 0.",
+    "hint": "A letter that is not there removes nothing, so the difference is 0."
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "two",
+    "type": "output",
+    "stdin": "2",
+    "expected": "6",
+    "message": "Two items at the default price of 3 cost 6.",
+    "hint": "Leave the second argument out, so the default of 3 is used."
+  },
+  {
+    "id": "with-price",
+    "type": "output",
+    "stdin": "2 5",
+    "expected": "10",
+    "message": "Two items at 5 each cost 10.",
+    "hint": "When a second number is read, pass it in place of the default."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "No items cost nothing, even at the default price.",
+    "hint": "Multiply the count by the price, with no minimum."
+  }
+]

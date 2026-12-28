@@ -1,0 +1,34 @@
+[
+  {
+    "id": "four",
+    "type": "output",
+    "stdin": "4",
+    "expected": "2",
+    "message": "For 4, the total goes 3 then 6, which is 2 additions.",
+    "hint": "Add 3 each time, and keep going while the total is still below the goal."
+  },
+  {
+    "id": "six",
+    "type": "output",
+    "stdin": "6",
+    "expected": "2",
+    "message": "For 6, the total goes 3 then 6, and then stops because 6 is not below 6.",
+    "hint": "Stop as soon as the total reaches the goal, so the test is below, not at most."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "A goal of 0 needs no additions at all.",
+    "hint": "Check the total before the first addition."
+  },
+  {
+    "id": "nine",
+    "type": "output",
+    "stdin": "9",
+    "expected": "3",
+    "message": "For 9, the total goes 3, 6, then 9, which is 3 additions.",
+    "hint": "Add 3 until the total equals or passes the goal."
+  }
+]
