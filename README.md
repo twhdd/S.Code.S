@@ -24,6 +24,7 @@ Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. I
 | `npm test` | Runs unit tests |
 | `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web and C# courses need a browser: `npm run build`, then `npx playwright test web-courses` |
 | `npm run test:e2e` | Tests the built app in three browsers; build first, and run `npx playwright install` once |
+| `npm run package` | Puts the built app and its launcher in a zip in `dist/`; build first |
 | `npm run lint` | Checks code style |
 | `npm run typecheck` | Checks types |
 
