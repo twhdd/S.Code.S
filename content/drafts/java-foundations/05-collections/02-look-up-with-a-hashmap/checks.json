@@ -1,0 +1,34 @@
+[
+  {
+    "id": "lookup",
+    "type": "output",
+    "stdin": "tea 250\ncake 300\nend\ncake\ntea",
+    "expected": "cake: 300p\ntea: 250p",
+    "message": "Each name asked for should print its price, in the order asked.",
+    "hint": "Store each price with the item name as its key, then look the names up after end."
+  },
+  {
+    "id": "unknown",
+    "type": "output",
+    "stdin": "tea 250\nend\ncoffee",
+    "expected": "coffee: not stocked",
+    "message": "An item with no price is not stocked.",
+    "hint": "Check whether the name is a key before you read its price."
+  },
+  {
+    "id": "redefined",
+    "type": "output",
+    "stdin": "tea 250\ntea 300\nend\ntea",
+    "expected": "tea: 300p",
+    "message": "A later price for tea replaces the earlier one.",
+    "hint": "put replaces the value for a key that is already there."
+  },
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "tea 250\ncake 300\nend\nbread\ncake\ntea",
+    "expected": "bread: not stocked\ncake: 300p\ntea: 250p",
+    "message": "A mix of stocked and unknown names prints each line in order.",
+    "hint": "Check each name on its own line, the same way for every name."
+  }
+]

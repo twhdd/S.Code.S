@@ -1,0 +1,34 @@
+[
+  {
+    "id": "two-shelves",
+    "type": "output",
+    "stdin": "red green blue\n4 5 6",
+    "expected": "Words: 3\nLast word: blue\nTotal: 15",
+    "message": "Three words, the last of them blue, and the numbers add up to 15.",
+    "hint": "The last word is at position size minus 1, counting from 0."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "tea\n7",
+    "expected": "Words: 1\nLast word: tea\nTotal: 7",
+    "message": "With one word and one number, both are the only value on their shelf.",
+    "hint": "Every number on the shelf goes into the total, starting from the first."
+  },
+  {
+    "id": "negatives",
+    "type": "output",
+    "stdin": "ant bee\n-3 10",
+    "expected": "Words: 2\nLast word: bee\nTotal: 7",
+    "message": "Two words, and -3 plus 10 is 7.",
+    "hint": "The count of words is the size of the shelf, not one less."
+  },
+  {
+    "id": "bigger",
+    "type": "output",
+    "stdin": "x y z w\n100 200 300",
+    "expected": "Words: 4\nLast word: w\nTotal: 600",
+    "message": "Four words, the last is w, and 100 plus 200 plus 300 is 600.",
+    "hint": "The total is the sum of the values, not how many there are."
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add-and-remove",
+    "type": "output",
+    "stdin": "add milk\nadd eggs\nremove milk",
+    "expected": "eggs\nCount: 1",
+    "message": "After adding milk and eggs and removing milk, only eggs is left.",
+    "hint": "Remove only the first matching name, and keep the rest of the list."
+  },
+  {
+    "id": "duplicates",
+    "type": "output",
+    "stdin": "add tea\nadd tea\nremove tea",
+    "expected": "tea\nCount: 1",
+    "message": "Two teas and one remove leave one tea, because remove takes out only one.",
+    "hint": "remove takes out one match each time it is called."
+  },
+  {
+    "id": "missing",
+    "type": "output",
+    "stdin": "add jam\nremove bread",
+    "expected": "jam\nCount: 1",
+    "message": "Removing a name that is not in the list changes nothing.",
+    "hint": "Count the names that are left in the list, not the commands."
+  },
+  {
+    "id": "empty",
+    "type": "output",
+    "stdin": "",
+    "expected": "Count: 0",
+    "message": "With no input, the list is empty and the count is 0.",
+    "hint": "Print the count of the list after the loop, even when the loop never runs."
+  }
+]
