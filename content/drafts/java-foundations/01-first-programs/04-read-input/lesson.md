@@ -15,8 +15,8 @@ By the end you can:
 
 ## Reading a line
 
-Three lines set up the reader. The first two `import` lines say which classes to use, and lesson 20 explains
-them. Read the rest as "make a reader for the input, then ask it for one line":
+Three lines set up the reader. The first two `import` lines say which classes to use, and the packages lesson
+in chapter 4 explains them. Read the rest as "make a reader for the input, then ask it for one line":
 
 ```java fragment
 BufferedReader input = new BufferedReader(new InputStreamReader(System.in));

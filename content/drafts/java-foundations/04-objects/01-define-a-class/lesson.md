@@ -37,7 +37,7 @@ class Runner {
 `Runner sam = new Runner();` makes a new `Runner`, stores it in `sam`, and gives it its own `name` and `totalKm`.
 A second `new Runner()` makes a separate object. You change the fields with a dot: `sam.name = "Sam";`.
 
-This class has no constructor yet, so Java gives it a plain one that takes no values. Lesson 14 writes one of its own.
+This class has no constructor yet, so Java gives it a plain one that takes no values. Lesson 2 of this chapter writes one of its own.
 
 ## A whole example
 

@@ -30,5 +30,6 @@
     "expected": "Unknown size",
     "message": "A size with no price, such as XL, prints Unknown size.",
     "hint": "The default case handles any value that no other case matched."
-  }
+  },
+  {"id": "lower-case", "type": "output", "stdin": "s", "expected": "Unknown size", "message": "A small s is not the size S, so it has no price.", "hint": "The task says to use exactly the text on the line."}
 ]

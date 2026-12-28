@@ -13,7 +13,7 @@
     "stdin": "60",
     "expected": "Fee: 100",
     "message": "Exactly one hour costs one hour's fee, not two.",
-    "hint": "A full hour is not an extra hour. Add 59 minutes before dividing by 60."
+    "hint": "A full hour is one started hour, not two. Any part of an hour starts another hour, so count the hours that are started."
   },
   {
     "id": "just-over",

@@ -20,8 +20,8 @@ not rounded. `7 / 2` is `3`. `%` gives what is left over: `7 % 2` is `1`.
 ```java fragment
 int eggs = 29;
 int perBox = 12;
-eggs / perBox;   // 2, the full boxes
-eggs % perBox;   // 5, the eggs left over
+System.out.println(eggs / perBox);   // 2, the full boxes
+System.out.println(eggs % perBox);   // 5, the eggs left over
 ```
 
 To count boxes for every egg, you need one more box for the leftovers. Add one less than the box size before you

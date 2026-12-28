@@ -5,7 +5,7 @@
     "stdin": "fern 5",
     "expected": "fern: water now",
     "message": "A plant watered 5 days ago needs water now.",
-    "hint": "Five days is the point where it is due, so the test is 5 or more."
+    "hint": "Think about whether a plant watered exactly 5 days ago is due yet."
   },
   {
     "id": "just-watered",

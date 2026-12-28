@@ -86,7 +86,7 @@ not a number: forty
 
 ## Your task
 
-Read lines until the input ends. Each line should hold a whole number. Trim the spaces round it first, so `  5 ` counts. A line that is not a whole
+Read lines until the input ends. Each line should hold a whole number. Trim the spaces round it first, so `  5 ` counts. The method `trim()` on a `String` removes spaces from both ends. A line that is not a whole
 number (including an empty line) is skipped and counted. Print two lines:
 
 - `Total: N`, the sum of the whole numbers

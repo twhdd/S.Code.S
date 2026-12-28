@@ -30,5 +30,6 @@
     "expected": "helmet for 10 days: 3000",
     "message": "Ten days of a helmet at 300 a day is 3000.",
     "hint": "Only the bike name should give a Bike object."
-  }
+  },
+  {"id": "capital-bike", "type": "output", "stdin": "Bike 2", "expected": "Bike for 2 days: 600", "message": "Only the exact word bike gives a Bike. Bike with a capital B is a plain item at 300 a day.", "hint": "The task says the name must be exactly bike."}
 ]

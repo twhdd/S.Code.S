@@ -120,7 +120,7 @@ prices.getOrDefault("cake", 0);      // a fallback value
 ## Classes
 
 ```java
-public class Loan {
+class Loan {
     private final int days;          // hidden from other classes
 
     public Loan(int days) {          // constructor: same name as the class
@@ -139,20 +139,20 @@ loan.getDays();                      // call a method on an object
 ## Inheritance and interfaces
 
 ```java
-public class Item {                  // a normal class
+class Item {                  // a normal class
     public int cost(int days) {
         return days * 100;
     }
 }
 
-public class Bike extends Item {     // Bike gets Item's fields and methods
+class Bike extends Item {     // Bike gets Item's fields and methods
     @Override
     public int cost(int days) {
         return super.cost(days) + 100;   // reuse the parent's version
     }
 }
 
-public abstract class Shape {        // cannot be made with new
+abstract class Shape {        // cannot be made with new
     public abstract int sides();     // every subclass must write this
 }
 
@@ -179,7 +179,7 @@ try {
 }
 
 FileWriter writer = new FileWriter("sheet.txt");   // needs IOException handling
-writer.write("line" + System.lineSeparator());
+writer.write("line\n");
 writer.close();
 ```
 

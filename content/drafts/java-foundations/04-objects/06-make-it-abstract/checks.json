@@ -21,7 +21,7 @@
     "stdin": "helmet 5",
     "expected": "Helmet for 5 days: 300",
     "message": "A helmet is a flat 300, however many days it is hired for.",
-    "hint": "The helmet's cost method does not use the days at all."
+    "hint": "A helmet's price does not depend on how many days it is hired for."
   },
   {
     "id": "unknown",
@@ -29,6 +29,6 @@
     "stdin": "kayak 2",
     "expected": "Unknown item",
     "message": "A kayak is not one of the items, so the program prints Unknown item.",
-    "hint": "Add a final else that prints Unknown item."
+    "hint": "Decide what to print when the name matches none of the three items."
   }
 ]

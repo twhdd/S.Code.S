@@ -18,6 +18,8 @@ bands.put("light", bands.get("light") + 1);
 
 A map gives no order when you look at its keys, so print the counts by asking for each band name in turn.
 
+The starter uses `trim()`, which removes spaces from both ends of a `String`.
+
 ## Your task
 
 The first line holds how many parcels there are (at least 1). Each of the next lines holds one parcel: an ID with no

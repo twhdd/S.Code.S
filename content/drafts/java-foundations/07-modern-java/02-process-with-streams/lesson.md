@@ -16,7 +16,7 @@ By the end you can:
 ## Steps and results
 
 `Arrays.stream(numbers)` starts a stream of the values in an array. `filter` keeps only the values where its lambda is `true`.
-`count()` gives how many are left, as a `long`. `sum()` adds them all.
+`count()` gives how many are left, as a `long`, a whole-number type larger than `int`. `sum()` adds them all.
 
 ```java fragment
 int[] values = {4, 9, 12};

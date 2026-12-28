@@ -3,8 +3,7 @@ slug: steps-to-reach
 title: Steps to reach a distance
 minutes: 10
 ---
-Integer division drops the remainder, so `10 / 3` is `3`. To round up instead, add one less than the divisor before you
-divide: `(distance + 2) / 3` rounds a distance up to the next whole number of steps.
+Integer division drops the remainder, so `10 / 3` is `3`. To round up instead, remember that a part step must still count as a whole step.
 
 ## Your task
 

@@ -15,7 +15,7 @@ By the end you can:
 
 ## Writing and implementing an interface
 
-An interface has no fields and no bodies. It lists method signatures, each ending in a semicolon.
+An interface has no instance fields and no method bodies. It lists method signatures, each ending in a semicolon.
 
 ```java fragment
 interface Discount {

@@ -4,7 +4,7 @@ title: Bundle price
 minutes: 10
 ---
 A shop gives every third item free. To find what to pay, count how many items are paid for: the number of items minus the
-number of free ones. Integer division gives the free items, so `items / 3` is how many are free.
+number of free ones. Integer division drops the remainder, which helps you count the free items.
 
 ## Your task
 

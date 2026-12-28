@@ -30,5 +30,6 @@
     "expected": "Level: 60%",
     "message": "With no charge and no use, the level stays at the starting value.",
     "hint": "The getter returns the stored level, without adding anything."
-  }
+  },
+  {"id": "charge-then-use", "type": "output", "stdin": "95 10 20", "expected": "Level: 80%", "message": "A battery at 95 is charged by 10 to 100, then used by 20, which leaves 80.", "hint": "Charge first, then use, in the order the task gives."}
 ]

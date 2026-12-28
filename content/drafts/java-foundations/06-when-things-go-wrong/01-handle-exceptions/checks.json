@@ -5,7 +5,7 @@
     "stdin": "4\nabc\n6",
     "expected": "Total: 10\nSkipped: 1",
     "message": "4 and 6 add up to 10, and abc is skipped and counted once.",
-    "hint": "Add one to the skipped count inside the catch block."
+    "hint": "Count each line that cannot be read as a whole number."
   },
   {
     "id": "spaces",

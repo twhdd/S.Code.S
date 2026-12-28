@@ -19,6 +19,8 @@ static int priceFor(int age) {
 }
 ```
 
+The starter uses `trim()`, which removes spaces from both ends of a `String`.
+
 ## Your task
 
 The input starts with how many people there are (at least 1). The second line holds that many ages, each a whole
