@@ -4,7 +4,7 @@ Each milestone ends with passing tests and a commit.
 
 ## Status
 
-M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ runs in the browser ([design](specs/2026-12-27-cpp-runner-design.md)); C# and Java do not yet.
+M1 to M7 are complete, apart from M2b. M2b and the rest of M8 are next. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet.
 
 Four courses are written. Each has two projects, eight challenges and a cheat sheet.
 
@@ -55,7 +55,7 @@ All lessons, examples and projects are written for S.Code.S.
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C++, SQL, and HTML and CSS are written. C# and Java are drafted in `content/drafts/`, unpublished until they have runners ([design](specs/2026-12-28-csharp-java-courses-design.md), [runners](specs/2026-12-28-csharp-java-runners.md)).
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C#, C++, SQL, and HTML and CSS are written. Java is drafted in `content/drafts/`, unpublished until it has a runner ([design](specs/2026-12-28-csharp-java-courses-design.md), [runners](specs/2026-12-28-csharp-java-runners.md)).
 
 Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
 
@@ -72,10 +72,10 @@ Registration, login and certificate tests from the brief no longer apply.
 
 | Risk | Response |
 |---|---|
-| Runtimes inside a sandboxed iframe | Python, JavaScript, SQL, web and C++ run in all three engines. C# passed as a prototype; Java is proved in M2b |
+| Runtimes inside a sandboxed iframe | Python, JavaScript, SQL, web, C++ and C# run in all three engines. Java is proved in M2b |
 | Java compiler licence is unclear | Settle with the author before any release that includes it |
 | C++ compiler repository is archived | Pin the version; `browsercc` is the fallback |
-| C# needs our own .NET build | Prove keyboard input and the full library first in M2b |
+| C# needs our own .NET build | Done: `runtimes/csharp`, built with the .NET 10 SDK. Learner code compiles against a short list of libraries |
 | Download grows by about 170 MB | Load per language; consider optional language packs in M9 |
 | Python download size and start time | Measured in [M2a](RUNTIME_EVALUATION.md#m2a-results); loads on the first Python run |
 | Learners losing progress by clearing data | Persistent storage request, export prompts |

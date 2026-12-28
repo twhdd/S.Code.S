@@ -1,18 +1,20 @@
 /**
- * Proves a web course's checks, as courses.test.ts does for the other languages. A web page needs a
- * real browser, so this runs here, in the frame and at the size the app checks with.
+ * Proves the checks of web and C# courses, as courses.test.ts does for the other languages. A web
+ * page needs a real browser and C# the built runner, so these run here, as the app runs them.
  */
 import { expect, test } from "@playwright/test";
 import { build } from "esbuild";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { brokenExamples } from "../src/features/content/examples";
 import { loadCourse } from "../src/features/content/load";
+import { strictProblems } from "../src/features/content/strict";
 import { validateCourse } from "../src/features/content/validate";
 import type { Job, RunResult } from "../src/runner/protocol";
 
 const shipped = readdirSync("content/courses")
   .map((name) => path.join("content/courses", name))
-  .filter((folder) => JSON.parse(readFileSync(path.join(folder, "course.json"), "utf8")).language === "web");
+  .filter((folder) => ["web", "csharp"].includes(JSON.parse(readFileSync(path.join(folder, "course.json"), "utf8")).language));
 
 let app: string;
 
@@ -42,5 +44,8 @@ for (const folder of ["e2e/fixtures/web-course", ...shipped]) {
         job,
       );
     expect(await validateCourse(course, run)).toEqual([]);
+    if (course.language !== "csharp") return;
+    expect(await brokenExamples(course, run)).toEqual([]);
+    expect(await strictProblems(course, run)).toEqual([]);
   });
 }

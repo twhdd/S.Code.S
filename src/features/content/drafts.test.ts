@@ -15,6 +15,7 @@ import { type Job, mainFile, type RunResult } from "../../runner/protocol";
 import { brokenExamples } from "./examples";
 import { loadCourse } from "./load";
 import { nativeCSharp, nativeJava } from "./native";
+import { strictProblems } from "./strict";
 import { validateCourse } from "./validate";
 
 const ROOT = path.resolve("content/drafts");
@@ -74,20 +75,6 @@ describe.skipIf(!drafts.length)("draft courses", () => {
     if (!adapters[course.language as keyof typeof adapters]) return;
     expect(await validateCourse(course, run)).toEqual([]);
     expect(await brokenExamples(course, run)).toEqual([]);
-    // Stricter than the validator, as the course design asks.
-    const lessons = [...course.chapters.flatMap((chapter) => chapter.lessons), ...course.projects, ...course.challenges];
-    const untested = lessons.flatMap((lesson) =>
-      lesson.checks
-        .filter((check) => !lesson.wrong.some((wrong) => wrong.name.split("--")[0] === check.id))
-        .map((check) => `${lesson.slug}: no wrong answer aims at "${check.id}".`),
-    );
-    const unbuilt: string[] = [];
-    for (const lesson of lessons) {
-      const { status, stderr } = await run({ language: course.language, files: lesson.starter, stdin: "" });
-      // A C# starter of comments alone has nothing to run (CS5001); any other error is a fault in it.
-      const onlyEmpty = /error CS5001/.test(stderr) && !/error (?!CS5001)/.test(stderr);
-      if (status === "compile-error" && !onlyEmpty) unbuilt.push(`${lesson.slug}: the starter does not compile.`);
-    }
-    expect([...untested, ...unbuilt]).toEqual([]);
+    expect(await strictProblems(course, run)).toEqual([]);
   }, 1_800_000);
 });

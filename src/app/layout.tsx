@@ -38,6 +38,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <a href="/licenses/cpp.txt" className="inline-flex min-h-11 items-center underline">
             C++ compiler notices
           </a>
+          <a href="/licenses/dotnet.txt" className="inline-flex min-h-11 items-center underline">
+            .NET notices
+          </a>
         </footer>
       </body>
     </html>

@@ -13,7 +13,8 @@ const cpp = await read("public/licenses/cpp.txt");
 
 // A section is a title between two bars of "=". cpp.txt also numbers its titles.
 const BAR = "=".repeat(80);
-const titles = [thirdParty, cpp].flatMap((text) =>
+const dotnet = await read("public/licenses/dotnet.txt");
+const titles = [thirdParty, cpp, dotnet].flatMap((text) =>
   [...text.matchAll(new RegExp(`^${BAR}\\n(?:\\d+\\. )?(.+)\\n${BAR}$`, "gm"))].map((match) => match[1]),
 );
 const section = (name) => titles.find((title) => title === name || title.startsWith(`${name} `));
@@ -62,6 +63,8 @@ const OTHERS = [
   "HACL*",
   "stackframe",
   "error-stack-parser",
+  ".NET runtime",
+  "Roslyn",
 ];
 
 // Used only while the pages are built.

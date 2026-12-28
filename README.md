@@ -2,11 +2,11 @@
 
 A free app for learning to program by writing and running real code. It works offline, needs no account, and keeps your work on your device.
 
-Python, JavaScript, C++, SQL, and HTML and CSS courses are written, each with lessons, projects, challenges and a cheat sheet. C# and Java are planned.
+Python, JavaScript, C#, C++, SQL, and HTML and CSS courses are written, each with lessons, projects, challenges and a cheat sheet. Java is planned.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22 or later.
+You need [Node.js](https://nodejs.org) 22 or later, and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the C# runner.
 
 ```
 npm ci
@@ -22,7 +22,7 @@ Then open http://127.0.0.1:4173/. Your progress belongs to that exact address. I
 |---|---|
 | `npm run dev` | Starts a development server that reloads as you edit |
 | `npm test` | Runs unit tests |
-| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web courses need a browser: `npx playwright test web-courses` |
+| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web and C# courses need a browser: `npm run build`, then `npx playwright test web-courses` |
 | `npm run test:e2e` | Tests the built app in three browsers; build first, and run `npx playwright install` once |
 | `npm run lint` | Checks code style |
 | `npm run typecheck` | Checks types |

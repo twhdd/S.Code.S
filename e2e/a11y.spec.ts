@@ -42,6 +42,7 @@ test("every page links to the licence notices", async ({ page }) => {
   const notices = [
     { name: "Licence notices", heading: "Licences for the third-party software this app ships" },
     { name: "C++ compiler notices", heading: "Licences for the parts that compile and run C++" },
+    { name: ".NET notices", heading: "Licences for the parts that compile and run C#" },
   ];
   for (const address of ["/", "/progress/", LESSON]) {
     await page.goto(address);
