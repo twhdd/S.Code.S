@@ -184,6 +184,14 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
       throw error;
     }));
 
+  let asked = false;
+  /** Asks the browser not to clear progress when space runs low. Not awaited: it may show a prompt. */
+  function keepOnDevice() {
+    if (asked) return;
+    asked = true;
+    globalThis.navigator?.storage?.persist?.().catch(() => {});
+  }
+
   async function write<T>(work: (tx: Write) => Promise<T>) {
     const tx = (await db()).transaction([...STORES], "readwrite");
     // Without a handler the abort below would also surface as an unhandled rejection.
@@ -244,8 +252,9 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
      * A finished Submit, or for a project the finished review. XP is paid once, ever. A project
      * passes "projects/<name>" as the lesson, and what it is worth.
      */
-    recordAttempt: (course: string, lesson: string, report: CheckReport, xp = LESSON_XP): Promise<RewardSummary> =>
-      write(async (tx) => {
+    recordAttempt: (course: string, lesson: string, report: CheckReport, xp = LESSON_XP): Promise<RewardSummary> => {
+      keepOnDevice();
+      return write(async (tx) => {
         const lessonSlug = id(course, lesson);
         const time = now();
         const stamp = time.toISOString();
@@ -284,7 +293,8 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
           await days.put({ localDate: today, passes: passes + 1 });
         }
         return { gained, unlocked: await unlock(tx, stamp) };
-      }),
+      });
+    },
 
     setWeeklyTarget: (weeklyTargetDays: number) =>
       write(async (tx) => {

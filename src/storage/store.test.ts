@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { createStore, ImportError } from "./store";
 
 let databases = 0;
@@ -386,5 +386,27 @@ describe("export and import", () => {
     data.achievements.push(data.achievements[0]);
     await expect(store.importAll(file(data), "replace")).rejects.toThrow();
     expect(await exported(store)).toEqual(before);
+  });
+});
+
+describe("keeping progress on the device", () => {
+  test("asks the browser to keep it, at the first Submit and only once", async () => {
+    // Never answered, as when a permission prompt is ignored: saving must not wait for it.
+    const persist = vi.fn(() => new Promise<boolean>(() => {}));
+    vi.stubGlobal("navigator", { storage: { persist } });
+    const { store } = fresh();
+    await store.saveFiles(COURSE, "a", FILES);
+    expect(persist).not.toHaveBeenCalled();
+    await store.recordAttempt(COURSE, "a", FAIL);
+    await store.recordAttempt(COURSE, "a", PASS);
+    expect(persist).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
+  test("still records the attempt when the browser refuses", async () => {
+    vi.stubGlobal("navigator", { storage: { persist: () => Promise.reject(new Error("no")) } });
+    const { store } = fresh();
+    expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(10);
+    vi.unstubAllGlobals();
   });
 });
