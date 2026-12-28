@@ -28,7 +28,7 @@ if (temperature < 0) {
 }
 ```
 
-There is no `yes` or `no` in a whole number, so this lesson uses `1` for yes and `0` for no.
+The rain flag is a whole number, not a `true` or `false` value, so this lesson uses `1` to mean yes and `0` to mean no.
 
 ## Order matters
 

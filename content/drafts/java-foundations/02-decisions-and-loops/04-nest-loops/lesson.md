@@ -76,7 +76,7 @@ It prints:
 
 - Leaving out `System.out.println()` at the end of each row. All the rows then run together on one line.
 - Using the outer counter's name in the inner loop, or reusing `row` as both counters. Each loop needs its own counter name.
-- Writing `row <= height` when you want `row < height` for a count of rows from 0. Check the first and last values.
+- Writing `row < height` when the rows should run from 1 up to `height`. With `<`, the last row is missing: a height of 3 gives only two rows. Check the first and last values.
 - Putting `println()` inside the inner loop. Each star then gets its own line.
 
 ## Your task
