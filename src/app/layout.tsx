@@ -30,10 +30,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-12 outline-none sm:px-6 md:py-16">
           {children}
         </main>
-        <footer className="mx-auto max-w-6xl px-4 pb-4 text-sm sm:px-6 print:hidden">
-          {/* A plain link: the notices are a text file, not a page of the app. */}
+        <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-6 px-4 pb-4 text-sm sm:px-6 print:hidden">
+          {/* Plain links: the notices are text files, not pages of the app. */}
+          <a href="/licenses/third-party.txt" className="inline-flex min-h-11 items-center underline">
+            Licence notices
+          </a>
           <a href="/licenses/cpp.txt" className="inline-flex min-h-11 items-center underline">
-            Licence notices for the C++ compiler
+            C++ compiler notices
           </a>
         </footer>
       </body>

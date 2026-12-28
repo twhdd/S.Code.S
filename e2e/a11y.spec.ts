@@ -38,13 +38,20 @@ test("every phone tab has the lesson's name as its one main heading", async ({ p
 });
 
 test("every page links to the licence notices", async ({ page }) => {
-  const link = page.getByRole("contentinfo").getByRole("link", { name: "Licence notices" });
+  const footer = page.getByRole("contentinfo");
+  const notices = [
+    { name: "Licence notices", heading: "Licences for the third-party software this app ships" },
+    { name: "C++ compiler notices", heading: "Licences for the parts that compile and run C++" },
+  ];
   for (const address of ["/", "/progress/", LESSON]) {
     await page.goto(address);
-    await expect(link).toBeVisible();
+    for (const { name } of notices) await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  await link.click();
-  await expect(page.locator("body")).toContainText("Licences for the parts that compile and run C++");
+  for (const { name, heading } of notices) {
+    await page.goto("/");
+    await footer.getByRole("link", { name, exact: true }).click();
+    await expect(page.locator("body")).toContainText(heading);
+  }
 });
 
 test("a lesson's table scrolls by itself on the narrowest phone", async ({ page }) => {

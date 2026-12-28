@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { runLLVM } from "@yowasp/clang";
 import { build } from "esbuild";
 import { buildHeaders } from "./cpp-headers.mjs";
+import { RUNNER_ENTRIES } from "./entries.mjs";
 
 const root = path.resolve(fileURLToPath(import.meta.url), "../..");
 const out = path.join(root, "public", "runner");
@@ -14,13 +15,7 @@ await mkdir(out, { recursive: true });
 
 await build({
   absWorkingDir: root,
-  entryPoints: {
-    frame: "src/runner/frame.ts",
-    "javascript.worker": "src/runner/workers/javascript.ts",
-    "python.worker": "src/runner/workers/python.ts",
-    "sql.worker": "src/runner/workers/sql.ts",
-    "cpp.worker": "src/runner/workers/cpp.ts",
-  },
+  entryPoints: RUNNER_ENTRIES,
   outdir: out,
   bundle: true,
   format: "iife",
