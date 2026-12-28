@@ -1,0 +1,34 @@
+[
+  {
+    "id": "canoe-three",
+    "type": "output",
+    "stdin": "canoe 3",
+    "expected": "Canoe for 3 days: 2200",
+    "message": "Three days of a canoe is 3 times 400, plus the deposit of 1000, which is 2200.",
+    "hint": "A canoe's cost adds the deposit to the daily price times the days."
+  },
+  {
+    "id": "canoe-week",
+    "type": "output",
+    "stdin": "canoe 7",
+    "expected": "Canoe for 7 days: 3800",
+    "message": "Seven days of a canoe is 2800 for the days, plus one deposit of 1000, which is 3800.",
+    "hint": "The deposit is charged once, not once for each day."
+  },
+  {
+    "id": "bike-plain",
+    "type": "output",
+    "stdin": "bike 3",
+    "expected": "Bike for 3 days: 1500",
+    "message": "A bike has no deposit, so three days at 500 is 1500.",
+    "hint": "Only the canoe class should change the cost. Bike keeps the cost it inherits."
+  },
+  {
+    "id": "helmet-plain",
+    "type": "output",
+    "stdin": "helmet 2",
+    "expected": "helmet for 2 days: 600",
+    "message": "A plain item costs 300 a day, so two days is 600.",
+    "hint": "Any name that is not bike or canoe is a plain item at 300 a day."
+  }
+]

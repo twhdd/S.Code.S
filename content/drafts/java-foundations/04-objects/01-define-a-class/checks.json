@@ -1,0 +1,26 @@
+[
+  {
+    "id": "three-runs",
+    "type": "output",
+    "stdin": "Sam 3 5 4",
+    "expected": "Sam ran 12 km",
+    "message": "Three runs of 3, 5 and 4 km add up to 12 km for Sam.",
+    "hint": "Make the Runner once, before the loop. Each run should add to the same object."
+  },
+  {
+    "id": "one-run",
+    "type": "output",
+    "stdin": "Ana 10",
+    "expected": "Ana ran 10 km",
+    "message": "A single 10 km run gives Ana ran 10 km.",
+    "hint": "The line ends with the unit km, after the total."
+  },
+  {
+    "id": "zero-runs",
+    "type": "output",
+    "stdin": "Lee 0 0",
+    "expected": "Lee ran 0 km",
+    "message": "Two runs of 0 km mean Lee ran 0 km.",
+    "hint": "A new Runner starts with 0 kilometres, so do not start the total at another number."
+  }
+]

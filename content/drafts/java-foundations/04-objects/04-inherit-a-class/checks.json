@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bike-three",
+    "type": "output",
+    "stdin": "bike 3",
+    "expected": "Bike for 3 days: 1500",
+    "message": "Three days of a bike at 500 a day is 1500.",
+    "hint": "A Bike should have the daily price 500, and its cost comes from the superclass."
+  },
+  {
+    "id": "other-item",
+    "type": "output",
+    "stdin": "helmet 2",
+    "expected": "helmet for 2 days: 600",
+    "message": "Two days of an item that is not a bike, at 300 a day, is 600, and the name stays as typed.",
+    "hint": "Use an Item for any name other than bike, and set its daily price to 300."
+  },
+  {
+    "id": "bike-long",
+    "type": "output",
+    "stdin": "bike 10",
+    "expected": "Bike for 10 days: 5000",
+    "message": "Ten days of a bike at 500 a day is 5000.",
+    "hint": "Pass the full number of days to cost."
+  },
+  {
+    "id": "other-long",
+    "type": "output",
+    "stdin": "helmet 10",
+    "expected": "helmet for 10 days: 3000",
+    "message": "Ten days of a helmet at 300 a day is 3000.",
+    "hint": "Only the bike name should give a Bike object."
+  }
+]

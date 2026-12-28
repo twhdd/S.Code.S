@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bike-three",
+    "type": "output",
+    "stdin": "bike 3",
+    "expected": "Bike for 3 days: 1500",
+    "message": "Three days of a bike at 500 a day is 1500.",
+    "hint": "The Bike class's cost method should multiply 500 by the days."
+  },
+  {
+    "id": "canoe-three",
+    "type": "output",
+    "stdin": "canoe 3",
+    "expected": "Canoe for 3 days: 2200",
+    "message": "Three days of a canoe is 1200 for the days, plus the 1000 deposit.",
+    "hint": "A canoe's cost method adds the deposit once, not per day."
+  },
+  {
+    "id": "helmet-five",
+    "type": "output",
+    "stdin": "helmet 5",
+    "expected": "Helmet for 5 days: 300",
+    "message": "A helmet is a flat 300, however many days it is hired for.",
+    "hint": "The helmet's cost method does not use the days at all."
+  },
+  {
+    "id": "unknown",
+    "type": "output",
+    "stdin": "kayak 2",
+    "expected": "Unknown item",
+    "message": "A kayak is not one of the items, so the program prints Unknown item.",
+    "hint": "Add a final else that prints Unknown item."
+  }
+]

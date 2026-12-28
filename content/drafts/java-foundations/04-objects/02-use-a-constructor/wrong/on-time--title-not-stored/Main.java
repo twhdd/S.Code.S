@@ -1,0 +1,30 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+
+class Loan {
+    String name;
+    int daysLate;
+
+    Loan(String name, int daysLate) {
+        if (daysLate < 0) {
+            this.daysLate = 0;
+        } else {
+            this.daysLate = daysLate;
+        }
+    }
+
+    int fineInPence() {
+        return daysLate * 50;
+    }
+}
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in));
+        String[] parts = input.readLine().split(" ");
+
+        Loan loan = new Loan(parts[0], Integer.parseInt(parts[1]));
+        System.out.println(loan.name + ": fine " + loan.fineInPence());
+    }
+}

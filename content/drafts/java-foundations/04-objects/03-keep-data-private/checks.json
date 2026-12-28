@@ -1,0 +1,34 @@
+[
+  {
+    "id": "normal",
+    "type": "output",
+    "stdin": "40 25 30",
+    "expected": "Level: 35%",
+    "message": "Starting at 40, charging 25 and using 30 leaves 35.",
+    "hint": "Charge adds to the level, and use takes away from it, in that order."
+  },
+  {
+    "id": "full",
+    "type": "output",
+    "stdin": "90 25 0",
+    "expected": "Level: 100%",
+    "message": "A battery cannot go above 100, even when charged past it.",
+    "hint": "Use Math.min with 100 when you charge."
+  },
+  {
+    "id": "empty",
+    "type": "output",
+    "stdin": "10 0 50",
+    "expected": "Level: 0%",
+    "message": "A battery cannot go below 0, even when used past empty.",
+    "hint": "Use Math.max with 0 when you use the battery."
+  },
+  {
+    "id": "untouched",
+    "type": "output",
+    "stdin": "60 0 0",
+    "expected": "Level: 60%",
+    "message": "With no charge and no use, the level stays at the starting value.",
+    "hint": "The getter returns the stored level, without adding anything."
+  }
+]

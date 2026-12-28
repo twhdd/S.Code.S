@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "3 8 1",
+    "expected": "Sorted: [1, 3, 8]\nGap: 7",
+    "message": "Sorted, 3 8 1 is 1 3 8, and the gap is 8 minus 1, which is 7.",
+    "hint": "Sort first, then take the last number minus the first."
+  },
+  {
+    "id": "negatives",
+    "type": "output",
+    "stdin": "-2 -9",
+    "expected": "Sorted: [-9, -2]\nGap: 7",
+    "message": "Sorted, -2 and -9 are -9 then -2, and the gap is -2 minus -9, which is 7.",
+    "hint": "Sort the numbers before you print them, including when they are negative."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "4",
+    "expected": "Sorted: [4]\nGap: 0",
+    "message": "With one number, the largest and the smallest are the same, so the gap is 0.",
+    "hint": "The largest and the smallest are both the only number."
+  },
+  {
+    "id": "repeats",
+    "type": "output",
+    "stdin": "5 5 2",
+    "expected": "Sorted: [2, 5, 5]\nGap: 3",
+    "message": "Repeated numbers stay in the list, so 2 5 5 has the gap 3.",
+    "hint": "Sorting keeps every value, including repeats."
+  }
+]
