@@ -183,7 +183,7 @@ Nothing is downloaded. Hashes were not published for teavm-javac; the commit SHA
 |---|---|---|---|---|
 | 1 | teavm-javac source | Commit **`b89345ad7448692ca06fc5e77dfef96eccdbea88`** (2026-11-22) | https://api.github.com/repos/konsoletyper/teavm-javac/commits?per_page=1 | Only after the licence and input blockers are settled. Record the SHA-256 of the built `dist.zip` |
 | 2 | Gradle wrapper | As pinned in the repo | Included in the repo | Build time only |
-| 3 | Java 21 JDK | 21, version to be pinned | README | Build time only |
+| 3 | Java 25 JDK (the README says 21, but `settings.gradle` sets 25) | 25, version to be pinned | `settings.gradle` | Build time only |
 | 4 | TeaVM | Version named in the Gradle build (**unverified**; not in `gradle.properties`) | https://github.com/konsoletyper/teavm/releases (0.17.0 latest) | Apache-2.0 |
 
 No runtime download from teavm.org or any CDN. Build from source, verify the hash, and ship from `public/runner/`.
