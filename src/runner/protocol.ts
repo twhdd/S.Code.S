@@ -2,9 +2,14 @@
 export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp";
 /** The file a lesson's learner writes; for a web page, the first of several. */
 export const mainFile = (language: Language) =>
-  ({ javascript: "main.js", sql: "query.sql", cpp: "main.cpp", web: "index.html" })[
-    language as "javascript" | "sql" | "cpp" | "web"
-  ] ?? "main.py";
+  ({
+    javascript: "main.js",
+    sql: "query.sql",
+    cpp: "main.cpp",
+    web: "index.html",
+    csharp: "Program.cs",
+    java: "Main.java",
+  })[language as Exclude<Language, "python">] ?? "main.py";
 
 export type Files = Record<string, string>;
 

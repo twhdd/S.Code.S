@@ -8,3 +8,8 @@ test("each language's learner file is the one its runner reads", () => {
   expect(mainFile("cpp")).toBe("main.cpp");
   expect(mainFile("web")).toBe("index.html");
 });
+
+test("names the file a C# or Java learner writes", () => {
+  expect(mainFile("csharp")).toBe("Program.cs");
+  expect(mainFile("java")).toBe("Main.java");
+});

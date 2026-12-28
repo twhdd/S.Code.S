@@ -3,7 +3,7 @@ import { runChecks } from "../../runner/checks";
 import type { Files, Job, RunResult } from "../../runner/protocol";
 import type { Course, Lesson } from "./load";
 
-type Run = (job: Job) => Promise<RunResult>;
+export type Run = (job: Job) => Promise<RunResult>;
 
 /** The learner has a tab for each starter file and no way to add one. */
 function pageProblems({ starter, solution, wrong }: Lesson): string[] {
