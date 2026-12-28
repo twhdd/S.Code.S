@@ -67,7 +67,7 @@ The class keeps its items in a `List<T>`, which is why the file starts with `usi
 ## Common mistakes
 
 - Using a type name in place of `T` inside the class: the class then works for one type only.
-- Popping from an empty pile: the item lookup fails. Check `Count` before you pop.
+- Popping from an empty pile: the program stops with an exception. Check `Count` before you pop.
 - Forgetting `using System.Collections.Generic;`: the compiler does not know `List`.
 
 ## Your task

@@ -65,6 +65,8 @@ True
 4. `var label` makes a string. C# reads the `$"..."` text on the right and fills in `Ana` and `3`.
 5. `WriteLine(label)` prints the finished sentence. `WriteLine(ready)` prints `True`.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Leaving out the `$`: the output shows `{owner}` instead of `Ana`.

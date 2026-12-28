@@ -49,6 +49,8 @@ Try 2
 3. `tries` starts at 0. The `while` test `tries < 2` is checked before each round.
 4. Each round adds 1 to `tries` and prints it. When `tries` reaches 2 the test is false and the loop ends.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Using `<` where you meant `<=`: the last value is left out. Test the first and the last value by hand.

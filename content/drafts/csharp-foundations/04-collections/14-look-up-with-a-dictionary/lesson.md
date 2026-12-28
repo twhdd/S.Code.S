@@ -46,7 +46,7 @@ Ben is 27
 1. `new Dictionary<string, int>()` makes an empty dictionary with text keys and whole-number values.
 2. The first `Ana` line stores 31. The later `Ana` line replaces it with 32.
 3. `ages["Ana"]` gives back 32.
-4. `ContainsKey("Cy")` is `False`, because nobody called `Cy` was stored.
+4. `ContainsKey("Cy")` is `False`, because `Cy` was never stored.
 5. The last line reads `Ben` and fills it into the text with `$`.
 
 ## Common mistakes

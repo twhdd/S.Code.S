@@ -42,6 +42,8 @@ It prints:
 4. `row` becomes 2, and the whole inner loop runs again to make the second row.
 5. In total the inner block runs 2 times 4, which is 8 times.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Putting `WriteLine` inside the inner loop: each character then sits on its own line.

@@ -56,6 +56,8 @@ Saturday
 3. `break;` leaves the switch, so the `default` block does not run.
 4. The switch expression looks at `day` again and gives `"Saturday"` for 6. `_` catches any other number.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Leaving out `break;`: the compiler says `Control cannot fall through from one case label`.

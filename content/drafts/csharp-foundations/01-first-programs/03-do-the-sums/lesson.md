@@ -4,8 +4,8 @@ title: Add, share and find the rest
 minutes: 9
 ---
 C# works with numbers using the same signs as a calculator. `+` adds, `-` takes away, `*` multiplies and
-`/` divides. A `=` sign does not mean "equals" here: `total = total + 1` means "put the new value in
-`total`". Use `+=` to add a number to a variable, as in `cups += 2`.
+`/` divides. In C#, `=` puts a value into a variable. Use `+=` to add a number to a variable, as in
+`cups += 2`.
 
 By the end you can:
 
@@ -51,6 +51,8 @@ It prints:
 3. `17 / 5` gives 3, because the 2 left over is dropped.
 4. `17 % 5` gives the 2 that is left over.
 5. `7 / 2.0` is 3.5, and `half * 2` gives 7. A double 7.0 prints as `7`.
+
+As in lesson 1, C# wraps these statements in an entry point for you.
 
 ## Common mistakes
 

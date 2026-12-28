@@ -54,6 +54,8 @@ Child, with card
 2. The second test is `age < 18 && hasCard`. Both parts are true, so this block runs.
 3. The rest of the `else if` chain is skipped. Only one block ever runs.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Writing `if (age = 5)` for a test: a single `=` stores a value. The compiler says it cannot convert an `int`

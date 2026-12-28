@@ -52,7 +52,7 @@ tea 250
 
 - Forgetting to store the parameter: the field keeps its starting value, 0 or an empty text.
 - Writing a return type such as `void` before the constructor: it is then an ordinary method, not a constructor.
-- Calling `new Mug()` without the values: the compiler says no constructor takes no values.
+- Calling `new Mug()` without the values: the compiler says the class has no constructor that takes no values.
 
 ## Your task
 

@@ -55,6 +55,8 @@ pen: 10
 4. `int.Parse(parts[1])` turns `"2"` into the whole number 2, and the price into 5.
 5. The line prints the name, then the count times the price.
 
+As in lesson 1, C# wraps these statements in an entry point for you.
+
 ## Common mistakes
 
 - Starting at `parts[1]` for the name: the numbering starts at 0, so the first piece is `parts[0]`.
