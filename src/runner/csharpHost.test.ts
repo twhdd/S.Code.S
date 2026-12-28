@@ -88,6 +88,12 @@ describe.skipIf(!SCS_CSC || !SCS_DOTNET_REFS)("the C# host", () => {
     expect(result.stdout).toBe("2.5\n5\n\n");
   }, 60_000);
 
+  test("gives each run an empty folder, so no file is left for the next", () => {
+    const source = 'using System;\nusing System.IO;\nConsole.WriteLine(File.Exists("notes.txt"));\nFile.WriteAllText("notes.txt", "x");';
+    const results = run({ source }, { source });
+    expect(results.map((result) => result.stdout)).toEqual(["False\n", "False\n"]);
+  }, 60_000);
+
   test("gives a non-zero exit code as an error", () => {
     const [result] = run({ source: "return 3;" });
     expect(result).toMatchObject({ status: "error", stderr: "The program ended with code 3.\n" });

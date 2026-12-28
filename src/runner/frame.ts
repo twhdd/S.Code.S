@@ -24,6 +24,7 @@ const WORKERS: Partial<Record<Language, string>> = {
   python: "python.worker.js",
   sql: "sql.worker.js",
   cpp: "cpp.worker.js",
+  csharp: "csharp.worker.js",
 };
 /** These start afresh for every run, so nothing carries over. */
 const SINGLE_USE: Language[] = ["javascript"];
@@ -114,7 +115,7 @@ function run(id: number, job: Job) {
   };
   const finish = (status: RunResult["status"], outcome?: Outcome) => {
     end();
-    if (!outcome || SINGLE_USE.includes(job.language)) discard(job.language);
+    if (!outcome || outcome.restart || SINGLE_USE.includes(job.language)) discard(job.language);
     const printed = output.read();
     const result: RunResult = {
       diagnostics: [],

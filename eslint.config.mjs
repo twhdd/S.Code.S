@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "public/runner/**",
     "public/editor/**",
     ".prototypes/**",
+    "runtimes/**",
   ]),
 ]);
 

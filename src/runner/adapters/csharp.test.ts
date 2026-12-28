@@ -36,3 +36,13 @@ test("gives each diagnostic the learner's file name", async () => {
   expect(outcome.diagnostics).toEqual([{ file: "Program.cs", line: 2, column: 9, severity: "error", message: "CS0029: no" }]);
   expect(createCSharp(host).compiles).toBe(true);
 });
+
+test("asks for a fresh worker when the program takes the runtime down with it", async () => {
+  const host: CSharpHost = async () => {
+    throw new Error("memory access out of bounds");
+  };
+  const output = createOutput();
+  const outcome = await createCSharp(host).execute(job, output.write);
+  expect(outcome).toEqual({ status: "error", diagnostics: [], restart: true });
+  expect(output.read().stderr).toBe("The program crashed: memory access out of bounds\n");
+});

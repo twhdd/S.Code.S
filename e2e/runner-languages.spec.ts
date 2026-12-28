@@ -65,7 +65,7 @@ const cppHello = `#include <iostream>
 #include <string>
 int main() { std::string name; std::cin >> name; std::cout << "hi " << name << "\\n"; }`;
 
-const programs: Record<"javascript" | "python" | "sql" | "cpp", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
+const programs: Record<"javascript" | "python" | "sql" | "cpp" | "csharp", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
   javascript: {
     ok: { "main.js": "console.log('hi ' + input())" },
     loop: { "main.js": "while (true) {}" },
@@ -84,6 +84,11 @@ const programs: Record<"javascript" | "python" | "sql" | "cpp", { ok: Files; loo
   cpp: {
     ok: { "main.cpp": cppHello },
     loop: { "main.cpp": "int main() { volatile int x = 1; while (x) {} }" },
+    printed: (result) => result.stdout,
+  },
+  csharp: {
+    ok: { "Program.cs": 'System.Console.WriteLine("hi " + System.Console.ReadLine());' },
+    loop: { "Program.cs": "while (true) { }" },
     printed: (result) => result.stdout,
   },
 };
@@ -323,3 +328,22 @@ for (const host of ["launcher", "static host without headers"] as const) {
     expect(other.hits.filter((hit) => hit.startsWith(`/${tag}-`))).toEqual([]);
   });
 }
+
+test("csharp: reports a compile error on its line", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page);
+  const result = await run(page, "csharp", { "Program.cs": 'int a = 1;\nint b = "two";' });
+  expect(result.status, result.stderr).toBe("compile-error");
+  expect(result.diagnostics[0]).toMatchObject({ file: "Program.cs", line: 2, severity: "error" });
+});
+
+// Either of these ends .NET itself, so the runner has to start a new worker.
+test("csharp: recovers after recursion and Environment.Exit end the runtime", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page);
+  const hello = { "Program.cs": 'System.Console.WriteLine("ok");' };
+  for (const fatal of ["int F(int n) => F(n + 1) + 1;\nSystem.Console.WriteLine(F(0));", "System.Environment.Exit(1);"]) {
+    expect((await run(page, "csharp", { "Program.cs": fatal })).status).toBe("error");
+    expect((await run(page, "csharp", hello)).stdout).toBe("ok\n");
+  }
+});

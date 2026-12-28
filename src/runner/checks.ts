@@ -38,7 +38,7 @@ const SUPPORTED: Record<Language, CheckType[]> = {
   web: ["dom", "source"],
   java: ["output", "call"],
   cpp: ["output"],
-  csharp: ["output", "call"],
+  csharp: ["output"],
 };
 
 function sameValue(a: unknown, b: unknown): boolean {

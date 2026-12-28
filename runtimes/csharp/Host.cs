@@ -58,7 +58,11 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
 
     private static Outcome Run(Assembly program, string stdin, Action<string, string> write)
     {
-        var (input, output, error) = (Console.In, Console.Out, Console.Error);
+        // Console.In is never read: asking for it throws in a browser.
+        var (output, error) = (Console.Out, Console.Error);
+        var folder = Directory.GetCurrentDirectory();
+        var scratch = Directory.CreateTempSubdirectory("run");
+        Directory.SetCurrentDirectory(scratch.FullName);
         Console.SetIn(new StringReader(stdin));
         Console.SetOut(new Forward("stdout", write));
         Console.SetError(new Forward("stderr", write));
@@ -82,7 +86,9 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
         }
         finally
         {
-            Console.SetIn(input);
+            Console.SetIn(TextReader.Null);
+            Directory.SetCurrentDirectory(folder);
+            scratch.Delete(recursive: true);
             Console.SetOut(output);
             Console.SetError(error);
             Environment.ExitCode = 0;

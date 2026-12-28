@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runLLVM } from "@yowasp/clang";
 import { build } from "esbuild";
+import { buildCSharp } from "./build-csharp.mjs";
 import { buildHeaders } from "./cpp-headers.mjs";
 import { RUNNER_ENTRIES } from "./entries.mjs";
 
@@ -37,6 +38,9 @@ for (const [folder, [source, files]] of Object.entries(RUNTIMES)) {
     await cp(path.join(root, "node_modules", source, file), path.join(out, folder, file));
   }
 }
+
+// .NET and the C# compiler, built from runtimes/csharp.
+await buildCSharp(path.join(out, "csharp"));
 
 // The C++ toolchain, and the standard headers compiled once here so learners don't wait for them.
 await cp(path.join(root, "node_modules/@yowasp/clang/gen"), path.join(out, "cpp"), { recursive: true });

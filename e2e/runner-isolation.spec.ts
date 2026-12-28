@@ -111,6 +111,21 @@ test("cpp: a program cannot open files or call the page", async ({ page }) => {
   expect(call, call.stderr).toMatchObject({ status: "error", stdout: "" });
 });
 
+// HttpClient is not among the references a learner compiles against, but reflection still finds it.
+test("csharp: a program cannot reach the network", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(`${bare.url}/`);
+  const tag = `csharp-${test.info().project.name}`;
+  const source = `var type = System.Type.GetType("System.Net.Http.HttpClient, System.Net.Http", true)!;
+var client = System.Activator.CreateInstance(type);
+type.GetMethod("GetAsync", new[] { typeof(string) })!.Invoke(client, new object[] { "${other.url}/${tag}" });
+System.Console.Write("asked");`;
+  const result = await runInFrame(page, source, "csharp", "Program.cs");
+  expect(result, result.stderr).toMatchObject({ status: "ok", stdout: "asked" });
+  await page.waitForTimeout(1000);
+  expect(other.hits).not.toContain(`/${tag}`);
+});
+
 test("the probes do get out of an unprotected page", async ({ page }) => {
   await page.goto(`${bare.url}/blank`);
   const tag = `control-${test.info().project.name}`;

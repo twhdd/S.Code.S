@@ -5,6 +5,7 @@ export const RUNNER_ENTRIES = {
   "python.worker": "src/runner/workers/python.ts",
   "sql.worker": "src/runner/workers/sql.ts",
   "cpp.worker": "src/runner/workers/cpp.ts",
+  "csharp.worker": "src/runner/workers/csharp.ts",
 };
 export const EDITOR_ENTRIES = { editor: "src/features/editor/monaco.ts" };
 export const EDITOR_WORKER_ENTRIES = { "editor.worker": "node_modules/monaco-editor/esm/vs/editor/editor.worker.js" };

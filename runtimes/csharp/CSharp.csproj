@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- The browser build of the C# runner. tools/build-csharp.mjs publishes it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>host</AssemblyName>
+    <!-- Learner code is loaded at run time, so the trimmer cannot see which methods it needs. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <Compile Remove="DesktopHarness.cs" />
+  </ItemGroup>
+  <!-- The parts of .NET a learner's program compiles against. -->
+  <Target Name="CopyLearnerReferences" AfterTargets="Publish">
+    <ItemGroup>
+      <LearnerReference Include="@(ReferencePath)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^System\.(Runtime|Console|Collections|Collections\.Concurrent|Linq|Memory|Text\.RegularExpressions)$'))" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LearnerReference)" DestinationFolder="$(PublishDir)wwwroot/ref" />
+  </Target>
+</Project>

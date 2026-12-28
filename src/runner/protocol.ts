@@ -47,6 +47,8 @@ export type Outcome = {
   value?: unknown;
   constructs?: string[];
   truncated?: boolean;
+  /** The language's runtime is gone, so the worker must be replaced. */
+  restart?: boolean;
 };
 
 export type RunResult = Omit<Outcome, "status"> & {

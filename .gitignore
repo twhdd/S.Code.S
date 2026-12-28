@@ -11,3 +11,5 @@ next-env.d.ts
 .prototypes/
 /public/runner/
 /public/editor/
+/runtimes/csharp/bin/
+/runtimes/csharp/obj/
