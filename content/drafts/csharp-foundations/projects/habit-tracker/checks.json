@@ -1,0 +1,58 @@
+[
+  {
+    "id": "basic",
+    "type": "output",
+    "stdin": "add water\ndone water 1\ndone water 2\ndone water 3\nstreak water",
+    "expected": "Streak water: 3",
+    "message": "Days 1, 2 and 3 are done in a row, so the streak is 3.",
+    "hint": "Count back from the highest day marked, one day at a time, while the day is done."
+  },
+  {
+    "id": "gap",
+    "type": "output",
+    "stdin": "add water\ndone water 1\ndone water 2\ndone water 4\nstreak water",
+    "expected": "Streak water: 1",
+    "message": "Day 3 was missed, so counting back from day 4 gives a streak of 1.",
+    "hint": "Stop counting at the first day that is not done."
+  },
+  {
+    "id": "order",
+    "type": "output",
+    "stdin": "add read\ndone read 3\ndone read 1\ndone read 2\nstreak read",
+    "expected": "Streak read: 3",
+    "message": "The days were given out of order, but days 1, 2 and 3 are still a run of 3.",
+    "hint": "Use the highest day number, not the day given last."
+  },
+  {
+    "id": "duplicate",
+    "type": "output",
+    "stdin": "add water\ndone water 1\ndone water 1\nstreak water",
+    "expected": "Streak water: 1",
+    "message": "Marking day 1 twice still counts it once.",
+    "hint": "A set keeps each value once. Counting done commands would count day 1 twice."
+  },
+  {
+    "id": "empty",
+    "type": "output",
+    "stdin": "add cycle\nstreak cycle",
+    "expected": "Streak cycle: 0",
+    "message": "A habit with no days marked has a streak of 0.",
+    "hint": "Start counting only when the highest marked day is a day that is done."
+  },
+  {
+    "id": "unknown",
+    "type": "output",
+    "stdin": "done rest 1\nstreak rest",
+    "expected": "Unknown habit: rest\nUnknown habit: rest",
+    "message": "A habit that was never added is reported as unknown, for both done and streak.",
+    "hint": "Check the dictionary for the name before you use the habit."
+  },
+  {
+    "id": "two-habits",
+    "type": "output",
+    "stdin": "add water\nadd read\ndone water 1\ndone read 1\ndone read 2\nstreak water\nstreak read",
+    "expected": "Streak water: 1\nStreak read: 2",
+    "message": "Each habit keeps its own days, so water has a streak of 1 and read has 2.",
+    "hint": "Give every habit its own set of days, not one set shared by all."
+  }
+]

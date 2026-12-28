@@ -1,0 +1,42 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "4\n18 22 25 19",
+    "expected": "Lowest: 18\nHighest: 25\nAverage: 21\nWarm days: 2",
+    "message": "For 18, 22, 25 and 19 the lowest is 18, the highest 25, the average 21 and two readings are warm.",
+    "hint": "The average is the sum divided by the count, using integer division. Every reading counts, including the last."
+  },
+  {
+    "id": "single",
+    "type": "output",
+    "stdin": "1\n20",
+    "expected": "Lowest: 20\nHighest: 20\nAverage: 20\nWarm days: 1",
+    "message": "A single reading is the lowest, the highest and the average, and 20 counts as warm.",
+    "hint": "Start Lowest and Highest from the first reading, so one reading sets both."
+  },
+  {
+    "id": "negatives",
+    "type": "output",
+    "stdin": "3\n-5 -2 -9",
+    "expected": "Lowest: -9\nHighest: -2\nAverage: -5\nWarm days: 0",
+    "message": "With every reading below zero, the average is -16 divided by 3, which drops to -5.",
+    "hint": "Integer division in C# drops the part after the point, rounding toward zero, so use it directly."
+  },
+  {
+    "id": "rounding",
+    "type": "output",
+    "stdin": "2\n10 11",
+    "expected": "Lowest: 10\nHighest: 11\nAverage: 10\nWarm days: 0",
+    "message": "The average of 10 and 11 is 10 with the part after the point dropped, not 11.",
+    "hint": "Do not add the count to the sum before dividing. Divide the plain sum."
+  },
+  {
+    "id": "warm-edge",
+    "type": "output",
+    "stdin": "3\n19 20 21",
+    "expected": "Lowest: 19\nHighest: 21\nAverage: 20\nWarm days: 2",
+    "message": "20 is warm, so 20 and 21 are the two warm readings.",
+    "hint": "Warm means 20 or more, so test with >= 20."
+  }
+]
