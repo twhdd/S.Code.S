@@ -2,7 +2,7 @@
 import { openDB, type DBSchema, type IDBPTransaction } from "idb";
 import type { CheckReport } from "../runner/checks";
 import type { Files } from "../runner/protocol";
-import { ACHIEVEMENTS, isLesson, kindOf, LESSON_XP, levelFor, localDate, streak } from "./rules";
+import { ACHIEVEMENTS, isLesson, kindOf, LESSON_XP, localDate } from "./rules";
 import {
   APP_ID,
   exportFile,
@@ -285,13 +285,6 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         }
         return { gained, unlocked: await unlock(tx, stamp) };
       }),
-
-    async getSummary() {
-      const { rewards, activityDays } = await getState();
-      const xp = rewards.reduce((total, reward) => total + reward.amount, 0);
-      const dates = activityDays.map((day) => day.localDate);
-      return { xp, level: levelFor(xp), streak: streak(dates, localDate(now())) };
-    },
 
     setWeeklyTarget: (weeklyTargetDays: number) =>
       write(async (tx) => {

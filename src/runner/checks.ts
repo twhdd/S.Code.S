@@ -118,13 +118,18 @@ export async function runChecks(
   const results: CheckReport["results"] = [];
   let diagnostics: Diagnostic[] = [];
 
+  // A program that never ends or cannot be read will not do better on another check.
+  let hopeless: RunResult | undefined;
+
   const pageChecks = checks.filter((check) => check.type === "dom");
   for (const check of checks) {
     const job = jobFor(check, language, files, pageChecks);
     const key = JSON.stringify(job);
-    const result = runs.get(key) ?? (await run(job));
+    const skipped = !job.inspect && !runs.has(key) ? hopeless : undefined;
+    const result = runs.get(key) ?? skipped ?? (await run(job));
     if (result.status === "stopped") return { passed: false, stopped: true, results: [], diagnostics };
-    runs.set(key, result);
+    if (!skipped) runs.set(key, result);
+    if (!job.inspect && (result.status === "timeout" || result.status === "compile-error")) hopeless = result;
     if (!diagnostics.length) diagnostics = result.diagnostics;
     const passed = result.status === "ok" && holds(check, result, pageChecks);
     results.push(
@@ -135,7 +140,11 @@ export async function runChecks(
             passed,
             message: check.message,
             hint:
-              result.status === "timeout" ? "Your program ran too long. Look for a loop that never ends." : check.hint,
+              result.status !== "timeout"
+                ? check.hint
+                : skipped
+                  ? "This check was not run, because your program ran too long on an earlier one."
+                  : "Your program ran too long. Look for a loop that never ends.",
           },
     );
   }

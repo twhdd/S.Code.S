@@ -111,12 +111,21 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   }
   if (job.inspect) return { status: "ok", diagnostics: [], constructs: [...constructsIn(tree)] };
 
+  // Inside a block "use strict" would do nothing, so it has to go in front.
+  const strict = (tree as { body: { directive?: string }[] }).body.some((node) => node.directive === "use strict")
+    ? '"use strict";'
+    : "";
+
   const diagnostics: Diagnostic[] = [];
   const fail = (error: unknown) => {
     write("stderr", `${show(error)}\n`);
     const { stack, line, sourceURL } = (error ?? {}) as { stack?: string; line?: number; sourceURL?: string };
     const frame = /main\.js:(\d+):(\d+)/.exec(stack ?? "");
-    if (frame) diagnostics.push(errorAt(Number(frame[1]) - WRAPPER_LINES, show(error), Number(frame[2])));
+    if (frame) {
+      const at = Number(frame[1]) - WRAPPER_LINES;
+      // What goes in front of the program shifts its first line along.
+      diagnostics.push(errorAt(at, show(error), Number(frame[2]) - (at === 1 ? strict.length + 1 : 0)));
+    }
     // WebKit leaves the stack blank for this code but still records the line.
     else if (line && (!sourceURL || sourceURL === FILE)) diagnostics.push(errorAt(line - WRAPPER_LINES, show(error)));
     else diagnostics.push(errorAt(1, show(error)));
@@ -151,7 +160,8 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   let value: unknown;
   globalThis.addEventListener?.("unhandledrejection", rejected);
   try {
-    const body = `${source}${lookup}\n//# sourceURL=${FILE}`;
+    // A block of its own, so the program may declare "input" or "console" itself.
+    const body = `${strict}{${source}${lookup}\n}\n//# sourceURL=${FILE}`;
     const program = new AsyncFunction("console", "input", "prompt", body);
     const found = await program(consoleForLearner, input, input);
     if (job.call) {

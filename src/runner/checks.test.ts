@@ -135,3 +135,27 @@ describe("a program that runs too long", () => {
     expect(report.results[0].hint).toMatch(/loop that never ends/);
   });
 });
+
+describe("a program that cannot succeed", () => {
+  const checks: Check[] = [
+    { id: "a", type: "call", function: "f", args: [1], expected: 1, ...base },
+    { id: "b", type: "call", function: "f", args: [2], expected: 2, ...base },
+    { id: "c", type: "source", construct: "For", ...base },
+  ];
+
+  test.each(["timeout", "compile-error"] as const)("is not run again after a %s, but its source is still read", async (status) => {
+    const { run, jobs } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status }));
+    const report = await runChecks(run, { language: "python", files: {}, checks });
+    expect(jobs.map((job) => Boolean(job.inspect))).toEqual([false, true]);
+    expect(report.results.map((result) => result.passed)).toEqual([false, false, true]);
+  });
+
+  test("says that a check after a timeout was not run", async () => {
+    const { run } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status: "timeout" }));
+    const report = await runChecks(run, { language: "python", files: {}, checks });
+    expect(report.results[0].hint).toMatch(/loop that never ends/);
+    expect(report.results[1].hint).toMatch(/not run/);
+    const twice = await runChecks(run, { language: "python", files: {}, checks: [checks[0], checks[1], { ...checks[1], id: "d" }] });
+    expect(twice.results[2].hint).toMatch(/not run/);
+  });
+});

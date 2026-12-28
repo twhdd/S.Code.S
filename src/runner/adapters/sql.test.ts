@@ -47,6 +47,13 @@ describe("running SQL", () => {
     expect(result.truncated).toBe(true);
   });
 
+  test.each(["first", "last"])("reads a query that orders NULLS %s", async (place) => {
+    const query = `select name from pets order by age desc nulls ${place}`;
+    const result = await run(query, { inspect: true }, PETS);
+    expect(result).toMatchObject({ status: "ok" });
+    expect(result.constructs).toContain("orderby");
+  });
+
   test.each(["count", "read", "show", "call"])("reads a query that names a column %s, as SQLite does", async (name) => {
     const result = await run(`-- it's mine\nselect count(*) as ${name} from pets where name <> '${name}' order by ${name}`, {
       inspect: true,

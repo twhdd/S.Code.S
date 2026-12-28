@@ -280,6 +280,12 @@ test("web: a link to another page leaves the learner's page on show", async ({ p
   await expect(shown.getByRole("heading", { name: "Here" })).toBeVisible();
 });
 
+test("web: a closing script tag inside a string does not end the script", async ({ page }) => {
+  await open(page);
+  const files = { "index.html": "<p></p>", "script.js": "const tag = '</SCRIPT>';\ndocument.querySelector('p').textContent = tag.length;\nconsole.log(tag)" };
+  expect(await run(page, "web", files)).toMatchObject({ status: "ok", stdout: "</SCRIPT>\n" });
+});
+
 test("web: an endless loop is stopped and the next run works", async ({ page }) => {
   await open(page);
   const looping = await run(page, "web", { "index.html": "<p>a</p>", "script.js": "while (true) {}" });

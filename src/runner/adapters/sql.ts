@@ -8,11 +8,17 @@ const CLAUSES = ["where", "groupby", "having", "orderby", "distinct"];
 /** Names SQLite accepts but the parser does not. Comments and quoted text are matched so they stay as they are. */
 const KEPT = /(--[^\n]*|\/\*[\s\S]*?\*\/|'[^']*'|"[^"]*")/.source;
 const AWKWARD = /\b(?:count|read|show|call)\b(?!\s*\()/.source;
+/** Valid in SQLite but unknown to the parser, and no check asks about it. */
+const NULLS = /\bnulls\s+(?:first|last)\b/.source;
 
 /** `end` closes a CASE, so in a query that has one only `AS end` is surely a name. */
 function quoteAwkward(source: string) {
   const end = /\bcase\b/i.test(source) ? /(?<=\bas\s+)end\b/.source : /\bend\b/.source;
-  return source.replace(new RegExp(`${KEPT}|${AWKWARD}|${end}`, "gi"), (match, kept: string | undefined) => kept ?? `"${match}"`);
+  return source.replace(
+    new RegExp(`${KEPT}|(${NULLS})|${AWKWARD}|${end}`, "gi"),
+    // Blanked rather than removed, so that error positions do not move.
+    (match, kept: string | undefined, nulls: string | undefined) => kept ?? (nulls ? match.replace(/\S/g, " ") : `"${match}"`),
+  );
 }
 
 function constructsIn(node: unknown, found: Set<string>): Set<string> {

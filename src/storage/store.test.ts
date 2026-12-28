@@ -19,6 +19,8 @@ const exported = async (store: ReturnType<typeof createStore>) => {
   expect(exportedAt).toBeTruthy();
   return rest;
 };
+const xpOf = async (store: ReturnType<typeof createStore>) =>
+  (await store.getState()).rewards.reduce((total, reward) => total + reward.amount, 0);
 const file = (value: unknown) => new Blob([typeof value === "string" ? value : JSON.stringify(value)]);
 
 describe("saving work", () => {
@@ -37,7 +39,8 @@ describe("rewards", () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(10);
     expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(0);
-    expect(await store.getSummary()).toEqual({ xp: 10, level: 1, streak: 1 });
+    expect(await xpOf(store)).toBe(10);
+    expect((await store.getState()).activityDays).toMatchObject([{ localDate: "2026-03-01", passes: 2 }]);
   });
 
   test("pays once when two passes arrive together", async () => {
@@ -52,13 +55,13 @@ describe("rewards", () => {
     await store.resetCourse(COURSE);
     expect(await store.getLesson(COURSE, "a")).toBeNull();
     expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(0);
-    expect((await store.getSummary()).xp).toBe(10);
+    expect(await xpOf(store)).toBe(10);
   });
 
   test("gives nothing for a failed attempt", async () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, "a", FAIL)).gained).toBe(0);
-    expect(await store.getSummary()).toEqual({ xp: 0, level: 1, streak: 0 });
+    expect(await store.getState()).toMatchObject({ rewards: [], activityDays: [] });
   });
 
   test("keeps only the newest 20 attempts at a lesson", async () => {
@@ -131,7 +134,8 @@ describe("projects", () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).gained).toBe(40);
     expect((await store.recordAttempt(COURSE, PROJECT, PASS, 40)).gained).toBe(0);
-    expect(await store.getSummary()).toMatchObject({ xp: 40, streak: 1 });
+    expect(await xpOf(store)).toBe(40);
+    expect((await store.getState()).activityDays).toHaveLength(1);
     expect((await store.getState()).rewards[0].key).toBe(`project:${COURSE}/${PROJECT}`);
   });
 
@@ -188,7 +192,7 @@ describe("export and import", () => {
     await laptop.saveFiles(COURSE, "a", { "main.py": "newer" });
     await laptop.importAll(await phone.exportAll(), "merge");
     expect(await laptop.getLesson(COURSE, "a")).toMatchObject({ status: "completed", files: { "main.py": "newer" } });
-    expect((await laptop.getSummary()).xp).toBe(10);
+    expect(await xpOf(laptop)).toBe(10);
   });
 
   test.each(["the empty record", "the real code"])(
@@ -260,7 +264,7 @@ describe("export and import", () => {
     const { store: empty } = fresh();
     await store.importAll(await empty.exportAll(), "replace");
     expect((await store.getState()).lessons).toEqual([]);
-    expect((await store.getSummary()).xp).toBe(0);
+    expect(await xpOf(store)).toBe(0);
   });
 
   test.each([
@@ -286,7 +290,7 @@ describe("export and import", () => {
     await store.importAll(file(data), "replace");
     await store.recordAttempt(COURSE, "c", PASS);
     await store.recordAttempt(COURSE, "d", PASS);
-    expect((await store.getSummary()).xp).toBe(30);
+    expect(await xpOf(store)).toBe(30);
   });
 
   test("refuses to save a file so large that its backup could not be imported", async () => {

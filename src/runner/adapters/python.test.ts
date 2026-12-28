@@ -36,6 +36,31 @@ describe("running Python", () => {
     expect(again.stdout).toBe("2\n");
   });
 
+  test.each(["import sys, io\nsys.stdout = io.StringIO()", "import sys\nsys.stdout.close()"])(
+    "prints again after a run that broke printing: %j",
+    async (code) => {
+      await run(code);
+      expect(await run("print('hello')")).toMatchObject({ status: "ok", stdout: "hello\n" });
+    },
+  );
+
+  test("still reports the error of a program that closed stderr", async () => {
+    const result = await run("import sys\nsys.stderr.close()\nraise ValueError('boom')");
+    expect(result).toMatchObject({ status: "error", diagnostics: [{ line: 3 }] });
+    expect(result.stderr).toContain("boom");
+  });
+
+  test("does not keep a file that an earlier run wrote", async () => {
+    await run("open('notes.txt', 'w').write('old')\nopen('made.py', 'w').write('x = 1')\nimport made");
+    expect((await run("open('notes.txt')")).stderr).toContain("FileNotFoundError");
+    expect((await run("import made")).stderr).toContain("ModuleNotFoundError");
+  });
+
+  test("lets a program delete the lesson's data file", async () => {
+    const code = "import os\nos.remove('data.txt')\nprint('removed')";
+    expect(await run(code, {}, { "data.txt": "x" })).toMatchObject({ status: "ok", stdout: "removed\n" });
+  });
+
   test("reports a syntax error with its line", async () => {
     const result = await run("x = 1\nif x\n  pass");
     expect(result.status).toBe("compile-error");

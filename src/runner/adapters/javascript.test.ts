@@ -23,6 +23,24 @@ describe("running JavaScript", () => {
     expect(result.stdout).toBe("Sam\n");
   });
 
+  test.each(["let input = 5;\nconsole.log(input);", "const input = prompt();\nconsole.log(input);", "const prompt = 5, console2 = console;\nconsole2.log(prompt);"])(
+    "lets a program use the names it is given for its own: %j",
+    async (code) => {
+      expect(await run(code, { stdin: "5\n" })).toMatchObject({ status: "ok", stdout: "5\n" });
+    },
+  );
+
+  test("counts columns on the first line as the learner sees them", async () => {
+    expect((await run("missing();")).diagnostics[0]).toMatchObject({ line: 1, column: 1 });
+  });
+
+  test('keeps a program that asks for "use strict" strict', async () => {
+    const result = await run('"use strict";\nmissing = 1;');
+    expect(result).toMatchObject({ status: "error" });
+    expect(result.diagnostics[0]).toMatchObject({ line: 2 });
+    expect((await run('"use strict"; missing();')).diagnostics[0]).toMatchObject({ line: 1, column: 15 });
+  });
+
   test("waits for timers before finishing", async () => {
     const result = await run('setTimeout(() => console.log("later"), 10);');
     expect(result.stdout).toBe("later\n");

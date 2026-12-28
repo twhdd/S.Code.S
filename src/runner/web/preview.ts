@@ -102,7 +102,9 @@ function buildPage(job: Job): string {
   else page.head.append(style);
 
   const tag = page.querySelector('script[src="script.js"], script[src="./script.js"]');
-  const script = element("script", guardLoops(job.files["script.js"] ?? ""));
+  // A "</script>" inside a string would otherwise end the pasted script early.
+  const code = guardLoops(job.files["script.js"] ?? "").replace(/<\/(script)/gi, "<\\/$1");
+  const script = element("script", code);
   script.setAttribute("data-from", "script.js:1");
   // Inline scripts cannot be deferred, so a deferred one goes to the end of the page.
   const deferred = tag?.hasAttribute("defer") || tag?.getAttribute("type") === "module";

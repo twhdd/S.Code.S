@@ -5,7 +5,33 @@ const MAIN = "main.py";
 
 /** Runs inside Python. Returns the outcome as JSON so nothing has to be converted by hand. */
 const HARNESS = `
-import ast, json, sys, traceback
+import ast, importlib, io, json, os, shutil, sys, tempfile, traceback
+
+sys.path.insert(0, "")  # Lets "import helper" find the lesson's other files.
+_scodes_path = list(sys.path)
+_scodes_streams = [(fd, mode, old.encoding, old.errors, old.line_buffering)
+    for fd, mode, old in ((0, "r", sys.stdin), (1, "w", sys.stdout), (2, "w", sys.stderr))]
+_scodes_folder = _scodes_out = _scodes_err = None
+
+def _scodes_reset():
+    """Undoes what the last run left behind, and returns a new empty folder for the next one."""
+    global _scodes_folder, _scodes_out, _scodes_err
+    old, _scodes_folder = _scodes_folder, tempfile.mkdtemp()
+    os.chdir(_scodes_folder)
+    if old:
+        for name, module in list(sys.modules.items()):
+            if str(getattr(module, "__file__", "")).startswith(old + "/"):
+                del sys.modules[name]
+        shutil.rmtree(old, ignore_errors=True)
+    sys.path[:] = _scodes_path
+    importlib.invalidate_caches()
+    # New objects, because a run may have closed the old ones.
+    sys.stdin, sys.stdout, sys.stderr = [
+        io.TextIOWrapper(open(fd, mode + "b", closefd=False), encoding, errors, line_buffering=buffered)
+        for fd, mode, encoding, errors, buffered in _scodes_streams]
+    sys.__stdin__, sys.__stdout__, sys.__stderr__ = sys.stdin, sys.stdout, sys.stderr
+    _scodes_out, _scodes_err = sys.stdout, sys.stderr
+    return _scodes_folder
 
 def _scodes_failed(status, line, message):
     return {"status": status, "diagnostics": [
@@ -44,19 +70,22 @@ def _scodes_run(source, inspect, name, args):
         lines = [frame.lineno for frame in frames if frame.filename == "main.py"]
         summary = "".join(traceback.format_exception_only(error)).strip()
         report = ["Traceback (most recent call last):\\n", *traceback.format_list(frames)] if frames else []
-        print("".join(report) + summary, file=sys.stderr)
+        # The program may have closed stderr.
+        err = open(2, "w", closefd=False) if _scodes_err.closed else _scodes_err
+        print("".join(report) + summary, file=err, flush=True)
         outcome = _scodes_failed("error", lines[-1] if lines else 1, summary)
     finally:
-        sys.stdout.flush()
-        sys.stderr.flush()
+        for stream in (sys.stdout, sys.stderr, _scodes_out, _scodes_err):
+            try:
+                stream.flush()
+            except Exception:
+                pass  # The program closed or replaced it.
     return json.dumps(outcome)
 `;
 
 export function createPython(pyodide: PyodideAPI): Adapter {
   const globals = pyodide.toPy({});
   pyodide.runPython(HARNESS, { globals });
-  // Lets "import helper" find the lesson's other files.
-  pyodide.runPython("import sys\nsys.path.insert(0, '.')", { globals: pyodide.toPy({}) });
 
   return {
     async execute(job: Job, write: Write): Promise<Outcome> {
@@ -72,8 +101,12 @@ export function createPython(pyodide: PyodideAPI): Adapter {
       const lines = job.stdin ? job.stdin.replace(/\n$/, "").split("\n") : [];
       pyodide.setStdin({ stdin: () => lines.shift() });
 
+      const reset = globals.get("_scodes_reset");
+      const folder: string = reset();
+      reset.destroy();
+
       const others = Object.entries(job.files).filter(([name]) => name !== MAIN && /^\w+\.\w+$/.test(name));
-      for (const [name, text] of others) pyodide.FS.writeFile(name, text);
+      for (const [name, text] of others) pyodide.FS.writeFile(`${folder}/${name}`, text);
 
       const run = globals.get("_scodes_run");
       try {
@@ -82,13 +115,6 @@ export function createPython(pyodide: PyodideAPI): Adapter {
         return JSON.parse(run(source, Boolean(job.inspect), job.call?.function ?? "", args));
       } finally {
         run.destroy();
-        for (const [name] of others) {
-          pyodide.FS.unlink(name);
-          pyodide.runPython(
-            `import sys, importlib\nsys.modules.pop(${JSON.stringify(name.split(".")[0])}, None)\nimportlib.invalidate_caches()`,
-            { globals: pyodide.toPy({}) },
-          );
-        }
       }
     },
   };
