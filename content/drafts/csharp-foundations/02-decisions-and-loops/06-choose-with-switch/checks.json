@@ -1,0 +1,34 @@
+[
+  {
+    "id": "add",
+    "type": "output",
+    "stdin": "add",
+    "expected": "Adding a habit",
+    "message": "The word add should print Adding a habit.",
+    "hint": "Give the word add its own case label, with its own message."
+  },
+  {
+    "id": "done",
+    "type": "output",
+    "stdin": "done",
+    "expected": "Marking today as done",
+    "message": "The word done should print Marking today as done.",
+    "hint": "Each command needs its own case and its own break or result."
+  },
+  {
+    "id": "list",
+    "type": "output",
+    "stdin": "list",
+    "expected": "Listing habits",
+    "message": "The word list should print Listing habits.",
+    "hint": "Add a case for list, next to the others."
+  },
+  {
+    "id": "shout",
+    "type": "output",
+    "stdin": "ADD",
+    "expected": "Unknown command",
+    "message": "Commands are case-sensitive, so ADD is an unknown command.",
+    "hint": "Compare the word exactly, without changing its capitals."
+  }
+]

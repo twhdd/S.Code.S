@@ -1,0 +1,34 @@
+[
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1",
+    "expected": "*",
+    "message": "A triangle with one row is one star.",
+    "hint": "The inner loop must run once for row 1, so test with <= row."
+  },
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "*\n**\n***",
+    "message": "A triangle with three rows is one, two and three stars.",
+    "hint": "Row 1 has one star. Make the inner loop run up to the number of the row."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "5",
+    "expected": "*\n**\n***\n****\n*****",
+    "message": "A triangle with five rows needs five lines, the last with five stars.",
+    "hint": "The outer loop must reach n, so test with <= n."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "",
+    "message": "With no rows there is nothing to print.",
+    "hint": "Both loops should start at 1 and stop before anything is printed when n is 0."
+  }
+]

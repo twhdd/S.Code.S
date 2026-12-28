@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "3\n6\n9",
+    "message": "The multiples of 3 up to 10 are 3, 6 and 9.",
+    "hint": "Start the count at 3 and add 3 each time round."
+  },
+  {
+    "id": "nine",
+    "type": "output",
+    "stdin": "9",
+    "expected": "3\n6\n9",
+    "message": "9 is itself a multiple of 3, so it must be printed.",
+    "hint": "Keep the loop while the number is at most n, with <=."
+  },
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "3",
+    "message": "With n as 3, the only multiple to print is 3.",
+    "hint": "Print the value before you move past it, so the first multiple is included."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "",
+    "message": "With n as 0 there is nothing to print.",
+    "hint": "Test before the first round. A loop that starts at 0 prints 0 here."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "four",
+    "type": "output",
+    "stdin": "4",
+    "expected": "free",
+    "message": "An age of 4 is under 5, so it is free.",
+    "hint": "The free band stops before 5. Check the number with < 5."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "5",
+    "expected": "child",
+    "message": "An age of 5 starts the child band.",
+    "hint": "Use < 5 for free, so 5 falls to the next test."
+  },
+  {
+    "id": "seventeen",
+    "type": "output",
+    "stdin": "17",
+    "expected": "child",
+    "message": "An age of 17 is still a child.",
+    "hint": "The child band includes 17. Test for under 18."
+  },
+  {
+    "id": "eighteen",
+    "type": "output",
+    "stdin": "18",
+    "expected": "adult",
+    "message": "An age of 18 is an adult.",
+    "hint": "Under 18 is a child, so 18 must not be a child."
+  },
+  {
+    "id": "sixty-five",
+    "type": "output",
+    "stdin": "65",
+    "expected": "senior",
+    "message": "An age of 65 is a senior.",
+    "hint": "Test for 65 or more with >= 65, after the adult band."
+  }
+]
