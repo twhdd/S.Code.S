@@ -13,6 +13,13 @@ vi.mock("node:fs", async (original) => {
   return { ...fs, createReadStream: vi.fn(fs.createReadStream) };
 });
 
+// Lets a test hold a file lookup until the browser has gone.
+const lookup = vi.hoisted(() => ({ wait: async () => {} }));
+vi.mock("node:fs/promises", async (original) => {
+  const fs = await original();
+  return { ...fs, stat: async (target) => (await lookup.wait(target), fs.stat(target)) };
+});
+
 let workspace;
 let app;
 
@@ -179,6 +186,33 @@ test("closes the file when the browser stops a download halfway", async () => {
   });
   const file = vi.mocked(createReadStream).mock.results.at(-1).value;
   await vi.waitFor(() => expect(file.closed).toBe(true));
+});
+
+test("opens no file for a browser that left before sending started", async () => {
+  let looking;
+  const asked = new Promise((resolve) => (looking = resolve));
+  let release;
+  const gone = new Promise((resolve) => (release = resolve));
+  lookup.wait = async (target) => {
+    if (!target.endsWith("runtime.wasm")) return;
+    looking();
+    await gone;
+  };
+  const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+  const opened = vi.mocked(createReadStream).mock.calls.length;
+  const req = request({ host: "127.0.0.1", port: app.port, path: "/runtime.wasm" });
+  req.on("error", () => {});
+  req.end();
+  await asked;
+  req.destroy();
+  // Gives the server time to notice.
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  release();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  expect(vi.mocked(createReadStream).mock.calls).toHaveLength(opened);
+  expect(errors).not.toHaveBeenCalled();
+  errors.mockRestore();
+  lookup.wait = async () => {};
 });
 
 test("reports a busy port instead of moving, because progress is tied to the address", async () => {

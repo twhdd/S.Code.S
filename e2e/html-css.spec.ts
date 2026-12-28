@@ -78,3 +78,13 @@ test("a web page logs special values as they are", async ({ page }) => {
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByRole("region", { name: "Output" })).toContainText("NaN [[Infinity]]", { timeout: 30_000 });
 });
+
+// The preview shares one page with the learner's scripts, so their names must not reach our printing.
+test("a web page can reuse built-in names and still log", async ({ page }) => {
+  await page.goto("/courses/html-and-css/add-a-stylesheet/");
+  await openTab(page, "Code");
+  await expect(panel(page, "index.html").locator(".view-lines")).toBeVisible({ timeout: 30_000 });
+  await type(page, "index.html", "<script>const Error = (m) => m; const Map = {}; const Set = 1; const parent = 1; console.log({ a: 1 })</script>");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByRole("region", { name: "Output" })).toContainText('{"a":1}', { timeout: 30_000 });
+});

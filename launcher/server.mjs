@@ -104,7 +104,8 @@ function runnerHeaders(root, host, file) {
 function sendFile(req, res, status, file, headers = {}) {
   const type = CONTENT_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
   res.writeHead(status, { ...SECURITY_HEADERS, "Content-Type": type, "Cache-Control": "no-cache", ...headers });
-  if (req.method === "HEAD") {
+  // A browser that has already left gets nothing, so no file is opened for it.
+  if (req.method === "HEAD" || res.destroyed) {
     res.end();
     return;
   }

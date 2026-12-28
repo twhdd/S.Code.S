@@ -8,6 +8,8 @@ import { guardLoops } from "./loopGuard";
 
 /** Runs inside the learner's page before any of its scripts. */
 const HARNESS = `(() => {
+  // Taken before the learner's scripts run, which may reuse these names.
+  const { parent, performance, setTimeout, getComputedStyle, Error, Set, Map, Number, JSON, String } = window;
   const up = (message) => parent.postMessage({ preview: true, ...message }, "*");
   const show = ${show};
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
