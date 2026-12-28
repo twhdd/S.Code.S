@@ -56,13 +56,16 @@ const OTHERS = [
   "SQLite",
   "LLVM:",
   "wasi-libc",
+  "codicons",
+  "hiwire",
+  "liblzma",
+  "HACL*",
+  "stackframe",
+  "error-stack-parser",
 ];
 
 // Used only while the pages are built.
 const BUILD_ONLY = ["react-markdown", "remark-gfm"];
-
-// The owner has to approve fetching these texts. Nothing else may be missing.
-const MISSING = ["HACL*", "codicons", "error-stack-parser", "hiwire", "liblzma", "stackframe"];
 
 async function bundled(entryPoints, format) {
   const { metafile } = await build({
@@ -109,8 +112,8 @@ describe("licence notices", () => {
     }
   });
 
-  test("list exactly the texts that are still missing", () => {
-    const missing = titles.filter((title) => title.endsWith("(text missing)")).map((title) => title.split(" ")[0]);
-    expect(missing.sort()).toEqual(MISSING);
+  test("have the text of every section", () => {
+    expect(titles.filter((title) => title.includes("missing"))).toEqual([]);
+    expect(thirdParty).not.toContain("TEXT NOT AVAILABLE");
   });
 });
