@@ -14,7 +14,7 @@ export async function buildCSharp(out) {
       stdio: "inherit",
     });
   } catch (error) {
-    throw new Error("Could not build the C# runner. It needs the .NET 10 SDK: https://dot.net", { cause: error });
+    throw new Error("Could not build the C# runner. It needs the .NET 10 SDK (https://dot.net) and `dotnet workload install wasm-tools`.", { cause: error });
   }
   await cp(path.join(published, "wwwroot"), out, { recursive: true });
   // The worker cannot list a folder, so it is told the names.

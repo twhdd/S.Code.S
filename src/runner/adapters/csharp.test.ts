@@ -46,3 +46,13 @@ test("asks for a fresh worker when the program takes the runtime down with it", 
   expect(outcome).toEqual({ status: "error", diagnostics: [], restart: true });
   expect(output.read().stderr).toBe("The program crashed: memory access out of bounds\n");
 });
+
+// .NET keeps the memory it grabbed, and a later, harmless program can then crash.
+test("asks for a fresh worker after the program runs out of memory", async () => {
+  const host: CSharpHost = async (_source, _stdin, write) => {
+    write("stderr", "Unhandled exception. System.OutOfMemoryException: Out of memory\n");
+    return { status: "error", diagnostics: [] };
+  };
+  const outcome = await createCSharp(host).execute(job, createOutput().write);
+  expect(outcome).toEqual({ status: "error", diagnostics: [], restart: true });
+});

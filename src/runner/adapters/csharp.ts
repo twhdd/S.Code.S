@@ -14,9 +14,16 @@ export function createCSharp(host: CSharpHost): Adapter {
   return {
     compiles: true,
     async execute(job: Job, write: Write, started?: () => void): Promise<Outcome> {
+      // .NET keeps the memory it grabbed, so after running out it needs a new worker.
+      let full = false;
+      const watch: typeof write = (stream, text) => {
+        full ||= stream === "stderr" && text.includes("System.OutOfMemoryException");
+        write(stream, text);
+      };
       try {
-        const { status, diagnostics } = await host(job.files[MAIN] ?? "", job.stdin, write, () => started?.());
-        return { status, diagnostics: diagnostics.map((item) => ({ file: MAIN, ...item })) };
+        const { status, diagnostics } = await host(job.files[MAIN] ?? "", job.stdin, watch, () => started?.());
+        const outcome = { status, diagnostics: diagnostics.map((item) => ({ file: MAIN, ...item })) };
+        return full ? { ...outcome, restart: true } : outcome;
       } catch (error) {
         // Endless recursion or Environment.Exit ends .NET itself, so this worker cannot run again.
         write("stderr", `The program crashed: ${(error as Error).message}\n`);

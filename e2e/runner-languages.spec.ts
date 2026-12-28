@@ -347,3 +347,14 @@ test("csharp: recovers after recursion and Environment.Exit end the runtime", as
     expect((await run(page, "csharp", hello)).stdout).toBe("ok\n");
   }
 });
+
+test("csharp: running out of memory ends with an error, and later runs work", async ({ page }) => {
+  test.setTimeout(180_000);
+  await open(page);
+  const eat = "var list = new System.Collections.Generic.List<int[]>();\nwhile (true) list.Add(new int[100000]);";
+  for (let round = 0; round < 2; round++) {
+    const full = await run(page, "csharp", { "Program.cs": eat });
+    expect(full.stderr).toContain("OutOfMemoryException");
+    expect((await run(page, "csharp", { "Program.cs": 'System.Console.WriteLine("ok");' })).stdout).toBe("ok\n");
+  }
+});

@@ -7,6 +7,8 @@ A program can keep its results in a file, so they are still there after the prog
 has simple methods for this. `File.WriteAllLines` writes an array of text, one item to a line. `File.ReadAllLines`
 reads the lines back into an array. Both need `using System.IO;`.
 
+In this app every run starts in an empty folder, so a file lasts only while the program runs.
+
 By the end you can:
 
 - write lines of text to a file and read them back

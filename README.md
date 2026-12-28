@@ -6,7 +6,7 @@ Python, JavaScript, C#, C++, SQL, and HTML and CSS courses are written, each wit
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22 or later, and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build the C# runner.
+You need [Node.js](https://nodejs.org) 22 or later, and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) with its WebAssembly tools (`dotnet workload install wasm-tools`) to build the C# runner.
 
 ```
 npm ci

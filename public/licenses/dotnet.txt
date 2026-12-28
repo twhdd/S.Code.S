@@ -1565,7 +1565,7 @@ Roslyn 5.13.0 (the C# compiler)
 
 The MIT License (MIT)
 
-© Microsoft Corporation. All rights reserved.
+Copyright (c) .NET Foundation and Contributors
 
 All rights reserved.
 
