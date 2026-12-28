@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "4\nabc\n6",
+    "expected": "Total: 10\nSkipped: 1",
+    "message": "4 and 6 add up to 10, and abc is skipped and counted once.",
+    "hint": "Add one to the skipped count inside the catch block."
+  },
+  {
+    "id": "spaces",
+    "type": "output",
+    "stdin": "  5 \n\n-2",
+    "expected": "Total: 3\nSkipped: 1",
+    "message": "5 with spaces around it counts, -2 counts, and the empty line is skipped.",
+    "hint": "Trim the line before you parse it. An empty line is not a whole number."
+  },
+  {
+    "id": "letters",
+    "type": "output",
+    "stdin": "x",
+    "expected": "Total: 0\nSkipped: 1",
+    "message": "A line of letters adds nothing to the total, and is counted as skipped.",
+    "hint": "Start the total at 0, so nothing is added before the first number."
+  },
+  {
+    "id": "clean",
+    "type": "output",
+    "stdin": "7\n8",
+    "expected": "Total: 15\nSkipped: 0",
+    "message": "With no bad lines, nothing is skipped.",
+    "hint": "Start the skipped count at 0 and only add to it in the catch block."
+  }
+]
