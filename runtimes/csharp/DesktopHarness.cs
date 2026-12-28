@@ -2,6 +2,7 @@
 // {source, stdin} from standard input and prints a JSON list of results.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -19,10 +20,12 @@ var host = new Host(references);
 var results = jobs.Select(job =>
 {
     var streams = new Dictionary<string, StringBuilder> { ["stdout"] = new(), ["stderr"] = new() };
-    var outcome = host.Execute(job.Source, job.Stdin ?? "", (stream, text) => streams[stream].Append(text));
-    return new { outcome.Status, outcome.Diagnostics, Stdout = streams["stdout"].ToString(), Stderr = streams["stderr"].ToString() };
+    CultureInfo.CurrentCulture = new CultureInfo(job.Culture ?? "en-US");
+    var started = false;
+    var outcome = host.Execute(job.Source, job.Stdin ?? "", (stream, text) => streams[stream].Append(text), () => started = true);
+    return new { outcome.Status, outcome.Diagnostics, Started = started, Stdout = streams["stdout"].ToString(), Stderr = streams["stderr"].ToString() };
 }).ToList();
 
 Console.Write(JsonSerializer.Serialize(results, json));
 
-internal sealed record Request(string Source, string? Stdin);
+internal sealed record Request(string Source, string? Stdin, string? Culture);

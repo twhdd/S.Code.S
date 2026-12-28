@@ -45,9 +45,9 @@ describe.skipIf(!SCS_CSC || !SCS_DOTNET_REFS)("the C# host", () => {
   }, 120_000);
 
   /** Runs each program in turn in one process, as a worker that stays alive would. */
-  function run(...jobs: { source: string; stdin?: string }[]) {
+  function run(...jobs: { source: string; stdin?: string; culture?: string }[]) {
     const printed = execFileSync("dotnet", ["host.dll"], { cwd: directory, input: JSON.stringify(jobs), encoding: "utf8" });
-    return JSON.parse(printed) as { status: string; stdout: string; stderr: string; diagnostics: { line: number; column: number; message: string }[] }[];
+    return JSON.parse(printed) as { status: string; stdout: string; stderr: string; started: boolean; diagnostics: { line: number; column: number; message: string }[] }[];
   }
 
   test("compiles in memory, feeds input and captures output", () => {
@@ -76,6 +76,16 @@ describe.skipIf(!SCS_CSC || !SCS_DOTNET_REFS)("the C# host", () => {
     const [result] = run({ source: "using System;\n// Write here." });
     expect(result.status).toBe("compile-error");
     expect(result.diagnostics[0].message).toBe("CS5001: There is nothing to run yet. Add a statement.");
+  }, 60_000);
+
+  test("says when compiling is over, so each step gets its own time limit", () => {
+    const results = run({ source: "return 0;" }, { source: "return 0;" }, { source: "int x = y;" });
+    expect(results.map((result) => result.started)).toEqual([true, true, false]);
+  }, 60_000);
+
+  test("prints numbers the same way whatever the machine's language, ending lines with \\n", () => {
+    const [result] = run({ source: "using System;\nConsole.WriteLine(2.5);\nConsole.WriteLine(5);\nConsole.WriteLine();", culture: "de-DE" });
+    expect(result.stdout).toBe("2.5\n5\n\n");
   }, 60_000);
 
   test("gives a non-zero exit code as an error", () => {

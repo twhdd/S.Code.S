@@ -2,6 +2,7 @@
 // build will call it from a worker; DesktopHarness.cs calls it from the tests.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -25,7 +26,8 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
     private byte[]? lastProgram;
 
     /// <param name="write">Called with "stdout" or "stderr" as the program prints.</param>
-    public Outcome Execute(string source, string stdin, Action<string, string> write)
+    /// <param name="started">Called once compiling is over, just before the program runs.</param>
+    public Outcome Execute(string source, string stdin, Action<string, string> write, Action started)
     {
         if (source != lastSource)
         {
@@ -41,6 +43,7 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
             }
             (lastSource, lastProgram) = (source, image.ToArray());
         }
+        started();
         // Loaded anew each time, so static fields start afresh.
         return Run(Assembly.Load(lastProgram!), stdin, write);
     }
@@ -60,6 +63,9 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
         Console.SetOut(new Forward("stdout", write));
         Console.SetError(new Forward("stderr", write));
         Environment.ExitCode = 0;
+        // Otherwise a learner's language settings would change how a number prints, and fail the check.
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         try
         {
             var main = program.EntryPoint!;
@@ -80,15 +86,25 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
             Console.SetOut(output);
             Console.SetError(error);
             Environment.ExitCode = 0;
+            CultureInfo.CurrentCulture = culture;
         }
         return new("error", []);
     }
 
     /// <summary>Passes each write straight on, so output is not lost if the program is stopped.</summary>
-    private sealed class Forward(string stream, Action<string, string> write) : TextWriter
+    private sealed class Forward : TextWriter
     {
+        private readonly string stream;
+        private readonly Action<string, string> write;
+
+        public Forward(string stream, Action<string, string> write)
+        {
+            (this.stream, this.write) = (stream, write);
+            // Every WriteLine overload ends its line with this.
+            NewLine = "\n";
+        }
+
         public override Encoding Encoding => Encoding.UTF8;
-        public override string NewLine => "\n";
         public override void Write(char value) => write(stream, value.ToString());
         public override void Write(string? value)
         {
