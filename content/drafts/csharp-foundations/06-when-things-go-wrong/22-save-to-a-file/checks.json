@@ -1,0 +1,26 @@
+[
+  {
+    "id": "basic",
+    "type": "output",
+    "stdin": "2\nmilk\neggs",
+    "expected": "1: milk\n2: eggs",
+    "message": "The two notes should come back numbered 1 and 2.",
+    "hint": "Number the lines from 1, not from 0."
+  },
+  {
+    "id": "one",
+    "type": "output",
+    "stdin": "1\nsunny",
+    "expected": "1: sunny",
+    "message": "A file with one note has one numbered line.",
+    "hint": "Write every note, including the first and the last, before you read the file back."
+  },
+  {
+    "id": "spaces",
+    "type": "output",
+    "stdin": "2\nbuy bread\nring Sam",
+    "expected": "1: buy bread\n2: ring Sam",
+    "message": "A note with spaces in it must be kept whole.",
+    "hint": "Do not split the note at its spaces. Store the whole line."
+  }
+]

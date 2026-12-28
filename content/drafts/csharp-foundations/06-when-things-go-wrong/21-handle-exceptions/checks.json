@@ -1,0 +1,42 @@
+[
+  {
+    "id": "number",
+    "type": "output",
+    "stdin": "21",
+    "expected": "Double: 42",
+    "message": "Twice 21 is 42.",
+    "hint": "Read the line, turn it into a whole number, then print twice that number."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-4",
+    "expected": "Double: -8",
+    "message": "Negative numbers are whole numbers too, so -4 doubles to -8.",
+    "hint": "Only text that cannot be read as a whole number is 'Not a number'."
+  },
+  {
+    "id": "word",
+    "type": "output",
+    "stdin": "twelve",
+    "expected": "Not a number",
+    "message": "twelve is not a number, so the program must print Not a number, not an error.",
+    "hint": "Put the step that reads the number inside try, and print Not a number in the catch."
+  },
+  {
+    "id": "decimal",
+    "type": "output",
+    "stdin": "2.5",
+    "expected": "Not a number",
+    "message": "2.5 has a decimal point, so it is not a whole number.",
+    "hint": "int.Parse also fails on 2.5, so catch the failure the same way."
+  },
+  {
+    "id": "blank",
+    "type": "output",
+    "stdin": "\n",
+    "expected": "Not a number",
+    "message": "An empty line is not a whole number.",
+    "hint": "An empty line also makes int.Parse fail, so the same catch handles it."
+  }
+]
