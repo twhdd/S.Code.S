@@ -10,6 +10,10 @@ describe("the editor", () => {
     expect(source).toContain(`import "monaco-editor/languages/definitions/${language}/register.js";`);
   });
 
+  test.each(["csharp", "java"])("registers %s highlighting, ready for its runner", (language) => {
+    expect(source).toContain(`import "monaco-editor/languages/definitions/${language}/register.js";`);
+  });
+
   test("registers SQL highlighting, as it does for the other languages", () => {
     expect(source).toContain('import "monaco-editor/languages/definitions/sql/register.js";');
   });
