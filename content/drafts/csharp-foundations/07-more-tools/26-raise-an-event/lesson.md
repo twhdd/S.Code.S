@@ -45,6 +45,9 @@ Now 5
 Now 3
 ```
 
+An `EventHandler` passes two things to each subscriber: who raised the event (`this`) and any extra details.
+There are none here, so the class passes `EventArgs.Empty`, which stands for "no details".
+
 ## How it runs
 
 1. `counter.Changed += ...` adds a lambda to the list of subscribers. Nothing runs yet.

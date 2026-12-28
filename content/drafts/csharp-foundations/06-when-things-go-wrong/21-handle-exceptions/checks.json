@@ -38,5 +38,13 @@
     "expected": "Not a number",
     "message": "An empty line is not a whole number.",
     "hint": "An empty line also makes int.Parse fail, so the same catch handles it."
+  },
+  {
+    "id": "no-input",
+    "type": "output",
+    "stdin": "",
+    "expected": "Not a number",
+    "message": "With no input at all, the program should still say Not a number.",
+    "hint": "ReadLine gives null when there is nothing to read. Give it empty text to use instead."
   }
 ]

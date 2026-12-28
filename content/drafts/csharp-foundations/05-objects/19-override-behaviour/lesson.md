@@ -57,6 +57,8 @@ It prints:
 Woof
 ```
 
+The braces after `Animal[] animals =` list the items the new array starts with. A list can be started the same way.
+
 ## How it runs
 
 1. The array holds an `Animal` and a `Dog`. The loop variable has the base type `Animal` for both.

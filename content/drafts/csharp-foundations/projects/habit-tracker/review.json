@@ -1,5 +1,5 @@
 [
-  "Each command is handled in one place, and the unknown habit case is checked before the habit is used.",
+  "The Habit class keeps its own days, and the unknown habit case is checked before the habit is used.",
   "Streaks count back from the highest day, and I tried a gap, an out-of-order list and a repeated day.",
   "I tried it on a habit with no days, two habits at once, and a name that was never added."
 ]

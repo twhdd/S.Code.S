@@ -70,6 +70,8 @@ It prints:
 115
 ```
 
+`new List<IPriced> { new Book(100), new Pen(5) }` makes a list that already holds the two items in the braces.
+
 ## How it runs
 
 1. The list holds two items, both typed as `IPriced`. The list does not care what class each one is.

@@ -1,6 +1,6 @@
 using System;
 
-string text = Console.ReadLine();
+string text = Console.ReadLine() ?? "";
 try
 {
     int number = int.Parse(text);

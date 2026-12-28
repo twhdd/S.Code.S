@@ -48,6 +48,8 @@ fair
 fair
 ```
 
+`static` before a method says it uses none of the variables around it, only what is passed in.
+
 ## How it runs
 
 1. `new Sale("shirt", 20)` makes a record with `Item` set to `shirt` and `Price` set to 20.

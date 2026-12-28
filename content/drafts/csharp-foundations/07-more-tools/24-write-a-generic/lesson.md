@@ -57,6 +57,9 @@ a
 
 The class keeps its items in a `List<T>`, which is why the file starts with `using System.Collections.Generic;`.
 
+Two shorthands appear here. `readonly` means the field is given its list once and never points at another.
+`public int Count => items.Count;` is a property that only returns what follows `=>`.
+
 ## How it runs
 
 1. `new Pile<string>()` makes a pile whose items are text.

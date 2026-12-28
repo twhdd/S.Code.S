@@ -41,6 +41,9 @@ catch (FormatException)
 Number: 42
 ```
 
+When there is no line left to read, `ReadLine()` gives `null`, which means "nothing here". Writing
+`Console.ReadLine() ?? ""` uses empty text instead, so `int.Parse` throws the `FormatException` you catch.
+
 ## How it runs
 
 1. `ReadLine()` gives `42`, which is stored in `text`.
@@ -60,7 +63,7 @@ Read one line of text.
 - If it is a whole number, print `Double: N`, where N is twice the number. Negative numbers count too.
 - If it is not a whole number, print `Not a number`.
 
-Text such as `twelve`, `2.5` and an empty line are not whole numbers. For the input `21`, print:
+Text such as `twelve`, `2.5` and an empty line are not whole numbers. No input at all counts as not a number too. For the input `21`, print:
 
 ```text
 Double: 42

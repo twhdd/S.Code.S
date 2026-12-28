@@ -24,7 +24,8 @@ This proves the lessons as C# and Java. It does **not** prove them in a browser:
 
 Folders: `NN-chapter/chapter.json` and `NN-chapter/NN-slug/` holding `lesson.md`, `checks.json`,
 `starter/`, `solution/`, `wrong/<check-id>--<what-is-wrong>/`, each with `Program.cs` or `Main.java`.
-Lesson numbers restart at 01 in each chapter. Projects also have `review.json`. The pilot lesson
+Folder numbers restart in each chapter (Java) or run through the course (C#);
+learners see one numbering across the course. Projects also have `review.json`. The pilot lesson
 `01-first-programs/01-print-a-message` in each draft is the model.
 
 `lesson.md`, in this order:
