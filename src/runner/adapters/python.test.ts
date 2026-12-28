@@ -50,6 +50,22 @@ describe("running Python", () => {
     expect(result.stderr).toContain("boom");
   });
 
+  test.each(["print = lambda *a, **k: None", "open = None", "isinstance = None"])(
+    "is not affected by a run that replaced a built-in: %s",
+    async (change) => {
+      expect(await run(`import builtins\nbuiltins.${change}`)).toMatchObject({ status: "ok" });
+      expect(await run("print(isinstance(1, int), callable(open))")).toMatchObject({ status: "ok", stdout: "True True\n" });
+    },
+  );
+
+  test("still reports the error of a program that detached stderr or broke open", async () => {
+    for (const code of ["import sys\nsys.stderr.detach()", "import builtins, sys\nsys.stderr.close()\nbuiltins.open = None"]) {
+      const result = await run(`${code}\nraise ValueError('boom')`);
+      expect(result).toMatchObject({ status: "error" });
+      expect(result.stderr).toContain("boom");
+    }
+  });
+
   test("does not keep a file that an earlier run wrote", async () => {
     await run("open('notes.txt', 'w').write('old')\nopen('made.py', 'w').write('x = 1')\nimport made");
     expect((await run("open('notes.txt')")).stderr).toContain("FileNotFoundError");

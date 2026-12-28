@@ -111,6 +111,8 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   }
   if (job.inspect) return { status: "ok", diagnostics: [], constructs: [...constructsIn(tree)] };
 
+  // What the block below adds in front of the program's first line.
+  let shift = 0;
   // Inside a block "use strict" would do nothing, so it has to go in front.
   const strict = (tree as { body: { directive?: string }[] }).body.some((node) => node.directive === "use strict")
     ? '"use strict";'
@@ -124,7 +126,7 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
     if (frame) {
       const at = Number(frame[1]) - WRAPPER_LINES;
       // What goes in front of the program shifts its first line along.
-      diagnostics.push(errorAt(at, show(error), Number(frame[2]) - (at === 1 ? strict.length + 1 : 0)));
+      diagnostics.push(errorAt(at, show(error), Number(frame[2]) - (at === 1 ? shift : 0)));
     }
     // WebKit leaves the stack blank for this code but still records the line.
     else if (line && (!sourceURL || sourceURL === FILE)) diagnostics.push(errorAt(line - WRAPPER_LINES, show(error)));
@@ -160,9 +162,17 @@ async function execute(job: Job, write: Write): Promise<Outcome> {
   let value: unknown;
   globalThis.addEventListener?.("unhandledrejection", rejected);
   try {
-    // A block of its own, so the program may declare "input" or "console" itself.
-    const body = `${strict}{${source}${lookup}\n}\n//# sourceURL=${FILE}`;
-    const program = new AsyncFunction("console", "input", "prompt", body);
+    const build = (open: string, close: string) =>
+      new AsyncFunction("console", "input", "prompt", `${open}${source}${lookup}${close}\n//# sourceURL=${FILE}`);
+    let program;
+    try {
+      program = build("", "");
+    } catch {
+      // The program declares "input" or another given name itself, which only a block allows. A block
+      // is not the first choice because it rejects declaring one name twice.
+      shift = strict.length + 1;
+      program = build(`${strict}{`, "\n}");
+    }
     const found = await program(consoleForLearner, input, input);
     if (job.call) {
       if (typeof found !== "function") throw new Error(`There is no function called "${name}".`);

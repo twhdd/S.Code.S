@@ -41,6 +41,20 @@ describe("running JavaScript", () => {
     expect((await run('"use strict"; missing();')).diagnostics[0]).toMatchObject({ line: 1, column: 15 });
   });
 
+  test.each([
+    "var total = 1;\nfunction total() {}\nconsole.log(total);",
+    '"use strict";\nfunction a() {}\nfunction a() {}\nconsole.log(1);',
+    "async function go() {}\nasync function go() { return 1 }\ngo().then(console.log);",
+  ])("runs a program that declares one name twice: %j", async (code) => {
+    expect(await run(code)).toMatchObject({ status: "ok", stdout: "1\n" });
+  });
+
+  test('keeps "use strict", lines and columns when a program declares a given name', async () => {
+    const strict = await run('"use strict";\nlet input = 1;\nmissing = input;');
+    expect(strict.diagnostics[0]).toMatchObject({ line: 3 });
+    expect((await run("let input = 1; missing();")).diagnostics[0]).toMatchObject({ line: 1, column: 16 });
+  });
+
   test("waits for timers before finishing", async () => {
     const result = await run('setTimeout(() => console.log("later"), 10);');
     expect(result.stdout).toBe("later\n");

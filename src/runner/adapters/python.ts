@@ -5,7 +5,9 @@ const MAIN = "main.py";
 
 /** Runs inside Python. Returns the outcome as JSON so nothing has to be converted by hand. */
 const HARNESS = `
-import ast, importlib, io, json, os, shutil, sys, tempfile, traceback
+import ast, builtins, importlib, io, json, os, shutil, sys, tempfile, traceback
+
+_scodes_builtins = dict(builtins.__dict__)
 
 sys.path.insert(0, "")  # Lets "import helper" find the lesson's other files.
 _scodes_path = list(sys.path)
@@ -66,15 +68,20 @@ def _scodes_run(source, inspect, name, args):
     except SystemExit:
         pass
     except BaseException as error:
+        builtins.__dict__.update(_scodes_builtins)  # The report needs the real ones.
         frames = traceback.extract_tb(error.__traceback__)[1:]
         lines = [frame.lineno for frame in frames if frame.filename == "main.py"]
         summary = "".join(traceback.format_exception_only(error)).strip()
         report = ["Traceback (most recent call last):\\n", *traceback.format_list(frames)] if frames else []
-        # The program may have closed stderr.
-        err = open(2, "w", closefd=False) if _scodes_err.closed else _scodes_err
-        print("".join(report) + summary, file=err, flush=True)
+        report = "".join(report) + summary
+        try:
+            print(report, file=_scodes_err, flush=True)
+        except ValueError:  # The program closed or detached stderr.
+            print(report, file=open(2, "w", closefd=False), flush=True)
         outcome = _scodes_failed("error", lines[-1] if lines else 1, summary)
     finally:
+        # A replaced built-in such as print must not reach the next run.
+        builtins.__dict__.update(_scodes_builtins)
         for stream in (sys.stdout, sys.stderr, _scodes_out, _scodes_err):
             try:
                 stream.flush()
