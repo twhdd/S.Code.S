@@ -1,14 +1,15 @@
 @import "tailwindcss";
+@import "./retro.css";
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#e9ecea, #171b1a);
-  --panel: light-dark(#f8faf9, #212726);
-  --ink: light-dark(#1b2321, #edf1ef);
-  --ink-muted: light-dark(#51605b, #a3b1ac);
-  --line: light-dark(#7c8984, #6f7f79);
-  --accent: light-dark(#0b6b57, #5fd0b1);
-  --on-accent: light-dark(#ffffff, #0e1f1a);
+  --bg: light-dark(#efe4cc, #1c1613);
+  --panel: light-dark(#fbf5e6, #2a211c);
+  --ink: light-dark(#2a1f18, #f6e8cc);
+  --ink-muted: light-dark(#5e4c3d, #c4ae8d);
+  --line: light-dark(#7d6750, #8f7a62);
+  --accent: light-dark(#9c3a10, #f5ad3d);
+  --on-accent: light-dark(#fff6e5, #24170a);
   --pass: light-dark(#2c6a1e, #8fd07a);
   --fail: light-dark(#a8321f, #ff9c87);
 }
@@ -34,7 +35,7 @@
   --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --font-mono: "Commit Mono", ui-monospace, monospace;
-  --radius-panel: 4px;
+  --radius-panel: 10px;
   --breakpoint-*: initial;
   --breakpoint-sm: 640px;
   --breakpoint-md: 960px;

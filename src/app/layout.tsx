@@ -1,4 +1,4 @@
-import "@fontsource-variable/bricolage-grotesque/wght.css";
+import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "@fontsource/commit-mono/400.css";
 import "./globals.css";

@@ -36,7 +36,7 @@ test("remembers the chosen theme after a reload", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 27, 26)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(28, 22, 19)");
 });
 
 test("loads without contacting another site or logging errors", async ({ page, baseURL }) => {
