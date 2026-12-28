@@ -1,0 +1,98 @@
+// The part of the C# runner that compiles a learner's program in memory and runs it. The browser
+// build will call it from a worker; DesktopHarness.cs calls it from the tests.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+namespace SCodeS;
+
+public sealed record Problem(int Line, int Column, string Severity, string Message);
+
+public sealed record Outcome(string Status, IReadOnlyList<Problem> Diagnostics);
+
+public sealed class Host(IReadOnlyList<MetadataReference> references)
+{
+    private static readonly CSharpParseOptions Parsing = new(LanguageVersion.CSharp12);
+    private static readonly CSharpCompilationOptions Building =
+        new(OutputKind.ConsoleApplication, nullableContextOptions: NullableContextOptions.Enable, concurrentBuild: false);
+
+    private string? lastSource;
+    private byte[]? lastProgram;
+
+    /// <param name="write">Called with "stdout" or "stderr" as the program prints.</param>
+    public Outcome Execute(string source, string stdin, Action<string, string> write)
+    {
+        if (source != lastSource)
+        {
+            var compilation = CSharpCompilation.Create(
+                "learner", [CSharpSyntaxTree.ParseText(source, Parsing)], references, Building);
+            using var image = new MemoryStream();
+            var built = compilation.Emit(image);
+            if (!built.Success)
+            {
+                var problems = built.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error).Select(Describe).ToList();
+                foreach (var item in problems) write("stderr", $"Program.cs({item.Line},{item.Column}): error {item.Message}\n");
+                return new("compile-error", problems);
+            }
+            (lastSource, lastProgram) = (source, image.ToArray());
+        }
+        // Loaded anew each time, so static fields start afresh.
+        return Run(Assembly.Load(lastProgram!), stdin, write);
+    }
+
+    private static Problem Describe(Diagnostic item)
+    {
+        var at = item.Location.GetLineSpan().StartLinePosition;
+        return new(at.Line + 1, at.Character + 1, "error", $"{item.Id}: {item.GetMessage()}");
+    }
+
+    private static Outcome Run(Assembly program, string stdin, Action<string, string> write)
+    {
+        var (input, output, error) = (Console.In, Console.Out, Console.Error);
+        Console.SetIn(new StringReader(stdin));
+        Console.SetOut(new Forward("stdout", write));
+        Console.SetError(new Forward("stderr", write));
+        Environment.ExitCode = 0;
+        try
+        {
+            var main = program.EntryPoint!;
+            var arguments = main.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };
+            var returned = main.Invoke(null, arguments);
+            var code = returned is int number ? number : Environment.ExitCode;
+            if (code == 0) return new("ok", []);
+            write("stderr", $"The program ended with code {code}.\n");
+        }
+        catch (TargetInvocationException thrown)
+        {
+            var cause = thrown.InnerException!;
+            write("stderr", $"Unhandled exception. {cause.GetType().FullName}: {cause.Message}\n");
+        }
+        finally
+        {
+            Console.SetIn(input);
+            Console.SetOut(output);
+            Console.SetError(error);
+            Environment.ExitCode = 0;
+        }
+        return new("error", []);
+    }
+
+    /// <summary>Passes each write straight on, so output is not lost if the program is stopped.</summary>
+    private sealed class Forward(string stream, Action<string, string> write) : TextWriter
+    {
+        public override Encoding Encoding => Encoding.UTF8;
+        public override string NewLine => "\n";
+        public override void Write(char value) => write(stream, value.ToString());
+        public override void Write(string? value)
+        {
+            if (!string.IsNullOrEmpty(value)) write(stream, value);
+        }
+        public override void Write(char[] buffer, int index, int count) => Write(new string(buffer, index, count));
+        public override void WriteLine(string? value) => Write(value + "\n");
+    }
+}
