@@ -1,0 +1,34 @@
+[
+  {
+    "id": "two-trails",
+    "type": "output",
+    "stdin": "Pine 5 EASY\nRidge 12 HARD",
+    "expected": "Pine 5 km: easy walk\nRidge 12 km: long day\nHard trails: 1",
+    "message": "Each trail gets its label, and one trail is hard.",
+    "hint": "A HARD trail gets the label long day, and an EASY trail gets easy walk."
+  },
+  {
+    "id": "all-medium",
+    "type": "output",
+    "stdin": "Lake 8 MEDIUM\nHill 9 MEDIUM",
+    "expected": "Lake 8 km: steady climb\nHill 9 km: steady climb\nHard trails: 0",
+    "message": "MEDIUM trails are not hard, so none are counted.",
+    "hint": "Only the HARD grade adds one to the count."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "",
+    "expected": "Hard trails: 0",
+    "message": "With no trails, the count of hard trails is 0.",
+    "hint": "Start the count at 0 before you read any line."
+  },
+  {
+    "id": "single-hard",
+    "type": "output",
+    "stdin": "Peak 3 HARD",
+    "expected": "Peak 3 km: long day\nHard trails: 1",
+    "message": "A single hard trail is labelled long day and counted once.",
+    "hint": "Print the length with km after it, the same as for every other trail."
+  }
+]

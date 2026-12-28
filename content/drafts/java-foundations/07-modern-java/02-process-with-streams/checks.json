@@ -1,0 +1,34 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "40 50 60 70",
+    "expected": "Passed: 3\nTotal: 220\nAverage: 55",
+    "message": "50, 60 and 70 pass, the total is 220, and the average is 55.",
+    "hint": "Keep the scores of 50 or more with filter, and divide the total by the number of scores."
+  },
+  {
+    "id": "boundary",
+    "type": "output",
+    "stdin": "49 50",
+    "expected": "Passed: 1\nTotal: 99\nAverage: 49",
+    "message": "50 passes, 49 does not, and the average of 99 over two scores is 49, rounded down.",
+    "hint": "A score of exactly 50 passes. The average is rounded down, not up."
+  },
+  {
+    "id": "perfect",
+    "type": "output",
+    "stdin": "100",
+    "expected": "Passed: 1\nTotal: 100\nAverage: 100",
+    "message": "A single score of 100 passes, and the total and average are both 100.",
+    "hint": "The total is the sum of the scores, not how many there are."
+  },
+  {
+    "id": "zeros",
+    "type": "output",
+    "stdin": "0 0 0",
+    "expected": "Passed: 0\nTotal: 0\nAverage: 0",
+    "message": "Scores of 0 do not pass, and they add up to 0.",
+    "hint": "A score must be 50 or more to pass, so 0 does not."
+  }
+]
