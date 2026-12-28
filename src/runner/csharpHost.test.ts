@@ -72,6 +72,12 @@ describe.skipIf(!SCS_CSC || !SCS_DOTNET_REFS)("the C# host", () => {
     expect(results.map((result) => result.stdout)).toEqual(["1 a\n", "1 none\n"]);
   }, 60_000);
 
+  test("says plainly that there is nothing to run, as in an untouched starter", () => {
+    const [result] = run({ source: "using System;\n// Write here." });
+    expect(result.status).toBe("compile-error");
+    expect(result.diagnostics[0].message).toBe("CS5001: There is nothing to run yet. Add a statement.");
+  }, 60_000);
+
   test("gives a non-zero exit code as an error", () => {
     const [result] = run({ source: "return 3;" });
     expect(result).toMatchObject({ status: "error", stderr: "The program ended with code 3.\n" });

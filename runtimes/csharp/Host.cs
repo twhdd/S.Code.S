@@ -48,7 +48,9 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
     private static Problem Describe(Diagnostic item)
     {
         var at = item.Location.GetLineSpan().StartLinePosition;
-        return new(at.Line + 1, at.Character + 1, "error", $"{item.Id}: {item.GetMessage()}");
+        // Real C#'s wording for this one speaks of a Main method, which no beginner lesson has shown.
+        var message = item.Id == "CS5001" ? "There is nothing to run yet. Add a statement." : item.GetMessage();
+        return new(at.Line + 1, at.Character + 1, "error", $"{item.Id}: {message}");
     }
 
     private static Outcome Run(Assembly program, string stdin, Action<string, string> write)
