@@ -39,7 +39,19 @@ test("remembers the chosen theme after a reload", async ({ page }) => {
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(28, 22, 19)");
 });
 
-test("loads without contacting another site or logging errors", async ({ page, baseURL }) => {
+// Orange #ee8f2f is too faint on the cream background; icons need 3:1.
+for (const [colorScheme, color] of [["light", "rgb(179, 92, 10)"], ["dark", "rgb(238, 143, 47)"]] as const) {
+  test(`header icons stand out in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const name of ["Home", "Courses", "Paths", "Progress"]) {
+      await expect(nav.getByRole("link", { name })).toHaveCSS("color", color);
+    }
+  });
+}
+
+test("loads without contacting another site or logging errors",async ({ page, baseURL }) => {
   const outside: string[] = [];
   const errors: string[] = [];
   page.on("request", (request) => {
