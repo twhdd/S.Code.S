@@ -1,5 +1,6 @@
 import { parse } from "acorn";
 import type { Adapter, Diagnostic, Job, Outcome, Write } from "../protocol";
+import { show } from "../show";
 
 const FILE = "main.js";
 /** `new Function` puts two lines of its own above the body. */
@@ -9,16 +10,6 @@ const AsyncFunction = async function () {}.constructor as FunctionConstructor;
 
 function errorAt(line: number, message: string, column?: number): Diagnostic {
   return { file: FILE, line, column, severity: "error", message };
-}
-
-function show(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (value instanceof Error) return `${value.name}: ${value.message}`;
-  try {
-    return JSON.stringify(value) ?? String(value);
-  } catch {
-    return String(value);
-  }
 }
 
 function constructsIn(node: unknown, found = new Set<string>()): Set<string> {

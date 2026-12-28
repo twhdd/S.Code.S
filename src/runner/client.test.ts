@@ -57,6 +57,20 @@ describe("talking to the runner frame", () => {
     await expect(createRunner(channel).run(input)).rejects.toBeInstanceOf(RunnerUnavailableError);
   });
 
+  // Leaving a web lesson throws the preview away while it may still be running.
+  test("ends waiting and queued jobs as stopped when the frame is thrown away", async () => {
+    vi.useFakeTimers();
+    const { channel, sent } = fakeChannel(() => null);
+    const runner = createRunner(channel);
+    const jobs = Promise.all([runner.run(input), runner.run(input)]);
+    await vi.advanceTimersByTimeAsync(0);
+    runner.dispose();
+    await expect(jobs).resolves.toMatchObject([{ status: "stopped" }, { status: "stopped" }]);
+    expect(sent).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
+  });
+
   // The frame may take 60 s to load, 30 s to compile and 5 s to run.
   test("waits longer than the frame's limits together before giving up", async () => {
     vi.useFakeTimers();

@@ -65,6 +65,9 @@ type RunInput = { language: Language; files: Files; stdin?: string };
 export function createRunner(channel: Channel) {
   let lastId = 0;
   let stops = 0;
+  let disposed = false;
+  /** Ends the job in hand, for when no answer can arrive. */
+  let abandon = () => {};
   let queue: Promise<unknown> = Promise.resolve();
   let answer: ((message: z.infer<typeof frameMessage>) => void) | null = null;
   let markReady = () => {};
@@ -79,18 +82,26 @@ export function createRunner(channel: Channel) {
 
   function send(job: Job, stopsBefore: number): Promise<RunResult> {
     const id = ++lastId;
+    const stopped = { status: "stopped" as const, stdout: "", stderr: "", diagnostics: [], truncated: false, durationMs: 0 };
     return new Promise((resolve, reject) => {
+      if (disposed) return resolve(stopped);
       const refuse = (reason: string) => {
         clearTimeout(timer);
         answer = null;
         reject(new RunnerUnavailableError(reason));
       };
       const timer = setTimeout(() => refuse("The code runner did not answer."), ANSWER_LIMIT_MS);
+      abandon = () => {
+        clearTimeout(timer);
+        answer = null;
+        resolve(stopped);
+      };
       ready.then(() => {
+        if (disposed) return;
         // Stop was pressed while this job waited, and the frame never heard of it.
         if (stops !== stopsBefore) {
           clearTimeout(timer);
-          return resolve({ status: "stopped", stdout: "", stderr: "", diagnostics: [], truncated: false, durationMs: 0 });
+          return resolve(stopped);
         }
         answer = (message) => {
           if (message.type === "ready" || message.id !== id) return;
@@ -122,6 +133,10 @@ export function createRunner(channel: Channel) {
       channel.post({ type: "stop" });
     },
     /** For a frame that is being thrown away. */
-    dispose: () => unsubscribe?.(),
+    dispose: () => {
+      disposed = true;
+      abandon();
+      unsubscribe?.();
+    },
   };
 }

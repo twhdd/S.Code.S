@@ -69,3 +69,12 @@ test("the event page project checks both files and then asks for a review", asyn
   await expect(page.getByRole("button", { name: "Finish project" })).toBeVisible({ timeout: 60_000 });
   await expect(shown(page).getByRole("link", { name: "Skip to content" })).toBeVisible();
 });
+
+test("a web page logs special values as they are", async ({ page }) => {
+  await page.goto("/courses/html-and-css/add-a-stylesheet/");
+  await openTab(page, "Code");
+  await expect(panel(page, "index.html").locator(".view-lines")).toBeVisible({ timeout: 30_000 });
+  await type(page, "index.html", "<script>console.log(NaN, [new Set([1 / 0])])</script>");
+  await page.getByRole("button", { name: "Run" }).click();
+  await expect(page.getByRole("region", { name: "Output" })).toContainText("NaN [[Infinity]]", { timeout: 30_000 });
+});

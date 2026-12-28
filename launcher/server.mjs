@@ -2,6 +2,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
+import { pipeline } from "node:stream";
 import { runnerPolicy } from "./policy.mjs";
 
 const HOST = "127.0.0.1";
@@ -107,9 +108,10 @@ function sendFile(req, res, status, file, headers = {}) {
     res.end();
     return;
   }
-  createReadStream(file)
-    .on("error", (error) => res.destroy(error))
-    .pipe(res);
+  // pipeline, not pipe: it also closes the file when the browser stops halfway.
+  pipeline(createReadStream(file), res, (error) => {
+    if (error && error.code !== "ERR_STREAM_PREMATURE_CLOSE") console.error("Could not send a file:", error);
+  });
 }
 
 async function handle(root, req, res) {

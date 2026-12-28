@@ -3,12 +3,13 @@
  * The runner's policy (frame-src 'none') stops that page from navigating anywhere.
  */
 import type { Job, Outcome, Write } from "../protocol";
+import { show } from "../show";
 import { guardLoops } from "./loopGuard";
 
 /** Runs inside the learner's page before any of its scripts. */
 const HARNESS = `(() => {
   const up = (message) => parent.postMessage({ preview: true, ...message }, "*");
-  const show = (value) => { try { return typeof value === "string" ? value : JSON.stringify(value) ?? String(value); } catch { return String(value); } };
+  const show = ${show};
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
     console[name] = (...values) => up({ type: "out", stream, text: values.map(show).join(" ") + "\\n" });
   }

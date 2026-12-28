@@ -1,10 +1,17 @@
+import { createReadStream } from "node:fs";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import { runnerPolicy } from "./policy.mjs";
 import { PortInUseError, startServer } from "./server.mjs";
+
+// Lets a test see whether the files the server opened were closed again.
+vi.mock("node:fs", async (original) => {
+  const fs = await original();
+  return { ...fs, createReadStream: vi.fn(fs.createReadStream) };
+});
 
 let workspace;
 let app;
@@ -156,6 +163,22 @@ describe("protecting the learner's computer", () => {
     expect(policy).toContain("connect-src 'self'");
     expect(policy).not.toContain("http");
   });
+});
+
+test("closes the file when the browser stops a download halfway", async () => {
+  await writeFile(path.join(workspace, "out", "big.bin"), Buffer.alloc(20_000_000));
+  await new Promise((resolve) => {
+    const req = request({ host: "127.0.0.1", port: app.port, path: "/big.bin" }, (res) =>
+      res.once("data", () => {
+        req.destroy();
+        resolve();
+      }),
+    );
+    req.on("error", () => {});
+    req.end();
+  });
+  const file = vi.mocked(createReadStream).mock.results.at(-1).value;
+  await vi.waitFor(() => expect(file.closed).toBe(true));
 });
 
 test("reports a busy port instead of moving, because progress is tied to the address", async () => {

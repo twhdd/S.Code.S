@@ -123,8 +123,6 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
       const reward = await progress.recordAttempt(course, lesson, report, xp);
       if (report.passed) {
         saved.setPassed(true);
-        // Asks the browser not to clear progress when space runs short. Not awaited: it may prompt.
-        void navigator.storage?.persist?.();
       }
       return reward;
     } catch (error) {
