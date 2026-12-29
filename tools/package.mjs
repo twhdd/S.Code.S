@@ -20,13 +20,17 @@ const READ_ME = `S.Code.S
 
 Your progress is saved in that browser, at that address. Licence notices are linked at the foot of every page.
 
-Native compilers (Windows): if this PC has a C++, C# or Java compiler, S.Code.S can use it instead of the
+Native compilers (Windows): if this PC has a C++ or C# compiler, S.Code.S can use it instead of the
 browser. It asks before reading the compiler's folder. Without one, each language's page shows where to download it.
 `;
 
-export async function packageRelease({ root = repo, out = path.join(root, "out"), dist = path.join(root, "dist") } = {}) {
+export async function packageRelease({
+  root = repo,
+  out = path.join(root, "out"),
+  dist = path.join(root, "dist"),
+  native = process.platform === "win32",
+} = {}) {
   if (!existsSync(path.join(out, "index.html"))) throw new Error('Nothing to package. Run "npm run build" first.');
-  const native = process.platform === "win32";
   // Checked before anything is written, so a release never ships without the sandbox.
   const missing = native ? NATIVE_FILES.filter((file) => !existsSync(path.join(root, file))) : [];
   if (missing.length) {
@@ -45,7 +49,10 @@ export async function packageRelease({ root = repo, out = path.join(root, "out")
     await cp(path.join(root, "launcher", file), path.join(folder, "launcher", file));
   }
   if (native) {
-    for (const dir of NATIVE_FOLDERS) await cp(path.join(root, dir), path.join(folder, dir), { recursive: true });
+    // Debug symbols are not needed to run, and their paths name the build machine.
+    for (const dir of NATIVE_FOLDERS) {
+      await cp(path.join(root, dir), path.join(folder, dir), { recursive: true, filter: (from) => !from.endsWith(".pdb") });
+    }
   }
   await writeFile(path.join(folder, "READ ME.txt"), READ_ME.replaceAll("\n", "\r\n"));
   await writeFile(path.join(folder, "Start.cmd"), '@echo off\r\nnode "%~dp0launcher\\start.mjs"\r\npause\r\n');

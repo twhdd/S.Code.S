@@ -12,7 +12,8 @@ test("the unpacked release serves the app with nothing else installed", async ()
     const out = path.join(work, "out");
     await mkdir(out);
     await writeFile(path.join(out, "index.html"), "<h1>built app</h1>");
-    const { folder, archive } = await packageRelease({ out, dist: path.join(work, "dist") });
+    // Serving needs no native helper, so this test does not depend on the helper having been built.
+    const { folder, archive } = await packageRelease({ out, dist: path.join(work, "dist"), native: false });
     expect(existsSync(archive)).toBe(true);
     for (const file of ["Start.cmd", "start.sh", "READ ME.txt"]) expect(existsSync(path.join(folder, file)), file).toBe(true);
 
@@ -49,6 +50,7 @@ test.skipIf(process.platform !== "win32")("the release carries the sandbox helpe
     await writeFile(path.join(out, "index.html"), "<h1>built app</h1>");
     const { folder } = await packageRelease({ out, dist: path.join(work, "dist") });
     for (const file of NATIVE_FILES) expect(existsSync(path.join(folder, file)), file).toBe(true);
+    expect(existsSync(path.join(folder, "runtimes", "csharp-native", "bin", "host.pdb"))).toBe(false);
   } finally {
     await rm(work, { recursive: true, force: true, maxRetries: 3 });
   }
