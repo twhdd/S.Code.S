@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { allowCompiler, chooseRunner } from "../src/runner/choice.ts";
 import { buildSandbox } from "../tools/build-sandbox.mjs";
 import { createDotnet } from "./dotnet.mjs";
+import { createJava } from "./java.mjs";
 import { createGcc } from "./gcc.mjs";
 import { createNative } from "./native.mjs";
 import { startServer } from "./server.mjs";
@@ -92,6 +93,15 @@ describe.skipIf(!HAS_GCC)("choosing the runner", { timeout: 120_000 }, () => {
     await expect(chooseRunner("csharp", send)).resolves.toEqual({
       via: "browser",
       compiler: expect.objectContaining({ language: "csharp", found: false, reason: expect.stringMatching(/\.NET/) }),
+    });
+  });
+
+  test("asks about a JDK for Java, and with none the code cannot run in the browser either", async () => {
+    const send = await serve({ java: createJava({ folders: [empty] }) });
+
+    await expect(chooseRunner("java", send)).resolves.toEqual({
+      via: "browser",
+      compiler: expect.objectContaining({ language: "java", found: false, reason: expect.stringMatching(/JDK/) }),
     });
   });
 
