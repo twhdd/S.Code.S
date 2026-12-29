@@ -37,8 +37,13 @@ afterAll(async () => {
 });
 
 /** The validator's job is the app's job: the learner's main file, its input, and a result. */
-const run = ({ language, files, stdin = "" }) =>
-  native.run({ language, code: files["Program.cs"] ?? "", input: stdin, id: `course-run-${++lastId}`.padEnd(12, "0") });
+const run = async ({ language, files, stdin = "" }) => {
+  const id = `course-run-${++lastId}`.padEnd(12, "0");
+  const result = await native.run({ language, code: files["Program.cs"] ?? "", input: stdin, id });
+  // A wrong answer may fail, but none takes this long: said here, as the validator only names the check.
+  if (result.status === "timeout") console.warn(`${id} ran out of time after ${result.durationMs} ms`, result.stderr);
+  return result;
+};
 
 describe.skipIf(!HAS_DOTNET)("the C# course with .NET in the sandbox", { timeout: 1_800_000 }, () => {
   test("every solution passes and every wrong answer fails", async () => {
