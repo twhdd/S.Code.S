@@ -204,12 +204,12 @@ describe("reading the JDK folder only after the learner agrees", () => {
 
     expect(java.compile(work)).toEqual({
       program: path.join(folder, "bin", "javac.exe"),
-      args: ["-J-Duser.language=en", "-encoding", "UTF-8", "-proc:none", "-classpath", work, "--release", "17", "-d", work, "Main.java"],
+      args: ["-J-Duser.language=en", "-J-XX:+UseSerialGC", "-J-Xms16m", "-J-Xmx512m", "-encoding", "UTF-8", "-proc:none", "-classpath", work, "-source", "17", "-target", "17", "-Xlint:-options", "-d", work, "Main.java"],
       read: [folder],
     });
     expect(java.run(work)).toEqual({
       program: path.join(folder, "bin", "java.exe"),
-      args: ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstdin.encoding=UTF-8", "-cp", work, "Main"],
+      args: ["-XX:+UseSerialGC", "-Xms16m", "-Xmx128m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstdin.encoding=UTF-8", "-cp", work, "Main"],
       read: [folder],
     });
   });

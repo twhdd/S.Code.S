@@ -19,7 +19,7 @@ flowchart LR
   C[Course files] -->|build time| A
 ```
 
-Java has no runner in the browser. On Windows, a compiler already on the PC can run C, C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows). Java is built but has never run here, since this PC has no JDK.
+Java has no runner in the browser. On Windows, a compiler already on the PC can run C, C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows). Java is verified with Temurin 25.
 
 ## Decisions
 
@@ -94,7 +94,7 @@ Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run f
 
 Not verified:
 
-- Java: this PC has no JDK, so `javac` and `java` have never run in the sandbox.
+- Java: verified in the sandbox with Temurin 25 only; JDK 17 to 24 are accepted but untested. javac gets `-source 17`, not `--release 17` (closing `lib\ct.sym` needs to list the drive root), so newer library methods are not refused. Heaps are capped at 128 MB for a program and 512 MB for javac. `File.createTempFile` is refused; `Files.createTempFile` works.
 - A PC with .NET outside Program Files, or with only the runtime.
 - "Remove permission" clicked in a browser; it is tested through `/api/revoke` only.
 - Firefox and WebKit for native runs; Smart App Control, since the helper is unsigned.
