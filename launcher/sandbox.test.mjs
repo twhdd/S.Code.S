@@ -244,6 +244,22 @@ describe.skipIf(process.platform !== "win32")("the Windows sandbox", { timeout: 
     ]);
   });
 
+  test("does not run the program or write through a report that already exists", async () => {
+    const report = path.join(await folder("report-"), "report.txt");
+    const marker = path.join(await folder("work-"), "ran");
+    await writeFile(report, "someone else's file");
+
+    const result = await run(built.helper, [
+      ...["--report", report, "--work", path.dirname(marker), "--read", path.dirname(probe)],
+      ...["--timeout-ms", "5000", "--memory-mb", "256", "--processes", "1"],
+      ...["--", probe, "write", marker],
+    ]);
+
+    expect(result.status).toBe(2);
+    expect(await readFile(report, "utf8")).toBe("someone else's file");
+    expect(existsSync(marker)).toBe(false);
+  });
+
   test("does not run the program when the sandbox cannot be set up", async () => {
     const marker = path.join(await folder("outside-"), "ran");
 

@@ -58,14 +58,32 @@ internal static class Sandbox
             Console.Error.WriteLine("error --report <file> must come first");
             return 2;
         }
+        // Created new and held open before anything runs: an existing file or link is never
+        // written through, and nothing can replace the report while the program runs.
         try
         {
-            File.WriteAllText(args[1], Container.Run(Options.Parse(args)));
-            return 0;
+            using (var report = new StreamWriter(new FileStream(args[1], FileMode.CreateNew, FileAccess.Write, FileShare.None)))
+            {
+                try
+                {
+                    report.Write(Container.Run(Options.Parse(args)));
+                    return 0;
+                }
+                catch (Exception error)
+                {
+                    report.Write("error " + error.Message.Replace('\r', ' ').Replace('\n', ' '));
+                    return 2;
+                }
+            }
         }
-        catch (Exception error)
+        catch (IOException error)
         {
-            File.WriteAllText(args[1], "error " + error.Message.Replace('\r', ' ').Replace('\n', ' '));
+            Console.Error.WriteLine("error " + error.Message);
+            return 2;
+        }
+        catch (UnauthorizedAccessException error)
+        {
+            Console.Error.WriteLine("error " + error.Message);
             return 2;
         }
     }
