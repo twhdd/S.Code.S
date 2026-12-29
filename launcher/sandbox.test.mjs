@@ -30,12 +30,13 @@ const folder = (prefix) => mkdtemp(path.join(root, prefix));
 
 async function sandbox(args, options = {}) {
   const { input, read = [], timeoutMs = 5000, memoryMb = 256, processes = 1 } = options;
+  const program = options.program ?? probe;
   const work = options.work ?? (await folder("work-"));
   const report = path.join(await folder("report-"), "report.txt");
   const helperArgs = ["--report", report, "--work", work];
-  for (const dir of [path.dirname(probe), ...read]) helperArgs.push("--read", dir);
+  for (const dir of [path.dirname(program), ...read]) helperArgs.push("--read", dir);
   helperArgs.push("--timeout-ms", String(timeoutMs), "--memory-mb", String(memoryMb));
-  helperArgs.push("--processes", String(processes), "--", probe, ...args);
+  helperArgs.push("--processes", String(processes), "--", program, ...args);
   const result = await run(built.helper, helperArgs, input);
   const text = existsSync(report) ? (await readFile(report, "utf8")).trim() : "";
   return { ...result, report: text };
@@ -207,6 +208,40 @@ describe.skipIf(process.platform !== "win32")("the Windows sandbox", { timeout: 
     expect(result.report).toBe("exit 0");
     expect(result.stdout).not.toContain("do-not-pass");
     expect(result.stdout).not.toMatch(/^USERPROFILE=/im);
+  });
+
+  test("works from folders with spaces and non-English letters", async () => {
+    const parent = await folder("my code \u0645-");
+    const program = path.join(parent, "probe.exe");
+    await copyFile(built.probe, program);
+    const work = await mkdtemp(path.join(parent, "my work \u0645-"));
+
+    const result = await sandbox(["echo"], { program, work, input: "hi\n" });
+
+    expect(result).toMatchObject({ report: "exit 0", stdout: "hi\n" });
+  });
+
+  test("passes arguments unchanged", async () => {
+    const args = ["a b", 'say "hi"', "C:\\dir\\", 'ends \\"', ""];
+
+    const result = await sandbox(["args", ...args]);
+
+    expect(result.report).toBe("exit 0");
+    expect(result.stdout).toBe(args.map((argument) => `${argument}\n`).join(""));
+  });
+
+  test("runs two programs at once", async () => {
+    // A folder neither has permission for yet, so both change it at the same moment.
+    const shared = await folder("shared-");
+
+    const results = await Promise.all(
+      ["one", "two"].map((input) => sandbox(["echo"], { input, read: [shared] })),
+    );
+
+    expect(results.map((result) => [result.report, result.stdout])).toEqual([
+      ["exit 0", "one"],
+      ["exit 0", "two"],
+    ]);
   });
 
   test("does not run the program when the sandbox cannot be set up", async () => {

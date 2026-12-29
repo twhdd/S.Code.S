@@ -75,7 +75,7 @@ internal static class Container
         foreach (string argument in options.Command)
         {
             if (commandLine.Length > 0) commandLine.Append(' ');
-            commandLine.Append('"').Append(argument).Append('"');
+            Quote(commandLine, argument);
         }
 
         Win32.ProcessInformation process;
@@ -94,6 +94,20 @@ internal static class Container
         uint code;
         Win32.Check(Win32.GetExitCodeProcess(process.process, out code), "exit code");
         return "exit " + code;
+    }
+
+    // Windows rules: backslashes are doubled only before a quote, and a quote is escaped.
+    private static void Quote(StringBuilder line, string argument)
+    {
+        line.Append('"');
+        int backslashes = 0;
+        foreach (char letter in argument)
+        {
+            if (letter == '"') line.Append('\\', backslashes + 1);
+            backslashes = letter == '\\' ? backslashes + 1 : 0;
+            line.Append(letter);
+        }
+        line.Append('\\', backslashes).Append('"');
     }
 
     // The job is closed when the helper ends, however it ends, and that ends everything in it.
