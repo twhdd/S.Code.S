@@ -11,8 +11,8 @@ test("the app's page gets through to the launcher", async ({ page }) => {
     return { status: response.status, ...(await response.json()) };
   }, BODY);
 
-  // Past the Origin check: it is the language that is refused.
-  expect(answer).toEqual({ status: 503, message: "Not supported yet." });
+  // Past the Origin check: whatever the PC's compilers say, the page's Origin was accepted.
+  expect(answer.message).not.toBe("This origin is not allowed.");
 });
 
 test("a sandboxed frame cannot ask it to run anything", async ({ page }) => {

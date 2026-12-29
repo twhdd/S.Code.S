@@ -20,6 +20,8 @@ internal static class Container
         var identity = new SecurityIdentifier(sid);
         Allow(work, identity, FileSystemRights.Modify);
         foreach (string folder in options.Read) Allow(Existing(folder), identity, FileSystemRights.ReadAndExecute);
+        // The AppContainer's own temp folder: GCC writes there, and Windows does not create it.
+        Directory.CreateDirectory(Path.Combine(work, "Packages", Name, "AC", "Temp"));
         return Start(options, work, sid);
     }
 
@@ -81,7 +83,7 @@ internal static class Container
         Win32.ProcessInformation process;
         uint flags = Win32.ExtendedStartupInfoPresent | Win32.CreateUnicodeEnvironment | Win32.CreateNoWindow;
         Win32.Check(Win32.CreateProcessW(options.Command[0], commandLine, IntPtr.Zero, IntPtr.Zero, true, flags,
-            Environment(work), work, ref startup, out process), "cannot start the program");
+            Environment(work, options.Tools), work, ref startup, out process), "cannot start the program");
 
         uint waited = Win32.WaitForSingleObject(process.process, (uint)options.TimeoutMs);
         if (waited == Win32.WaitTimeout)
@@ -179,13 +181,15 @@ internal static class Container
     }
 
     // Only these variables, sorted by name as Windows expects.
-    private static IntPtr Environment(string work)
+    private static IntPtr Environment(string work, List<string> tools)
     {
         string windows = System.Environment.GetEnvironmentVariable("SystemRoot");
+        string path = System.Environment.SystemDirectory;
+        foreach (string tool in tools) path += ";" + tool;
         string[] block =
         {
             "LOCALAPPDATA=" + work,
-            "PATH=" + System.Environment.SystemDirectory,
+            "PATH=" + path,
             "SystemDrive=" + System.Environment.GetEnvironmentVariable("SystemDrive"),
             "SystemRoot=" + windows,
             "TEMP=" + work,

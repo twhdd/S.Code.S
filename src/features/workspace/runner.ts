@@ -1,4 +1,6 @@
-import { createRunner, frameChannel } from "../../runner/client";
+import { chooseRunner, NATIVE_LANGUAGES, type Choice } from "../../runner/choice";
+import { createRunner, frameChannel, localChannel } from "../../runner/client";
+import type { Language } from "../../runner/protocol";
 
 type Runner = ReturnType<typeof createRunner>;
 
@@ -11,6 +13,10 @@ const OFF_SCREEN = "position:fixed;left:-10000px;top:0;width:1024px;height:768px
 let runner: Runner | undefined;
 let frame: HTMLIFrameElement | undefined;
 let preview: { runner: Runner; frame: HTMLIFrameElement } | undefined;
+/** The launcher's runner for the PC's compilers. It has no frame of its own. */
+let native: Runner | undefined;
+/** Each language's choice, looked up once per visit until someone asks again. */
+const choices = new Map<Language, Promise<Choice>>();
 
 function create(host: HTMLElement, prepare: (frame: HTMLIFrameElement) => void) {
   const frame = document.createElement("iframe");
@@ -36,6 +42,30 @@ export function getRunner() {
   return runner;
 }
 
+/** What this language runs with: the PC's compiler when the learner has one usable, else the browser. */
+export function choiceFor(language: Language): Promise<Choice> {
+  let choice = choices.get(language);
+  if (!choice) {
+    choice = chooseRunner(language);
+    choices.set(language, choice);
+  }
+  return choice;
+}
+
+/** Looks again, for after the learner allows a folder or installs a compiler. */
+export function recheckRunner(language: Language): Promise<Choice> {
+  choices.delete(language);
+  return choiceFor(language);
+}
+
+/** The runner for this language, as `choiceFor` picks it. */
+export async function runnerFor(language: Language): Promise<Runner> {
+  if (!NATIVE_LANGUAGES.includes(language)) return getRunner();
+  if ((await choiceFor(language)).via === "browser") return getRunner();
+  native ??= createRunner(localChannel());
+  return native;
+}
+
 /** A second runner whose frame the learner sees: it shows their web page inside `host`. */
 export function getPreview(host: HTMLElement) {
   if (preview && preview.frame.parentElement === host) return preview.runner;
@@ -56,6 +86,7 @@ export function removePreview() {
 /** Stops what is running, without starting a runner just to do so. */
 export function stopRunner() {
   runner?.stop();
+  native?.stop();
   preview?.runner.stop();
 }
 
@@ -64,5 +95,8 @@ export function resetRunner() {
   runner?.dispose();
   frame?.remove();
   runner = undefined;
+  native?.dispose();
+  native = undefined;
+  choices.clear();
   removePreview();
 }

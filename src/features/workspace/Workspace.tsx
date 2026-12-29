@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
+import type { Choice } from "../../runner/choice";
 import { mainFile, type Files, type Language } from "../../runner/protocol";
 import { progress } from "../../storage/app";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
@@ -11,7 +12,8 @@ import { Output, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
 import { editableFiles, sameFiles } from "./savedFiles";
 import { arrowKeys, FileTabs, filePanel } from "./FileTabs";
-import { getPreview, getRunner, removePreview, resetRunner, stopRunner } from "./runner";
+import { RunnerNotice } from "./RunnerNotice";
+import { choiceFor, getPreview, removePreview, resetRunner, runnerFor, stopRunner } from "./runner";
 import { readSetupTables } from "./setupTables";
 import { useSavedCode } from "./useSavedCode";
 
@@ -66,6 +68,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   const busy = outcome.kind === "busy";
   const showsSetupTables = language === "sql" && starter["setup.sql"] !== undefined;
+  const [choice, setChoice] = useState<Choice | null>(null);
 
   // Leaving the lesson ends anything still running.
   useEffect(
@@ -75,6 +78,15 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
     },
     [],
   );
+
+  // Which runner this language uses, looked up as the lesson opens.
+  useEffect(() => {
+    let current = true;
+    void choiceFor(language).then((found) => current && setChoice(found));
+    return () => {
+      current = false;
+    };
+  }, [language]);
 
   // Disabling or removing the button that had focus drops it to the page, so it is put back on
   // the button that started the work, or on the result when a project's review is gone.
@@ -111,11 +123,13 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
   const run = () =>
     start(async () => ({
       kind: "run",
-      result: web ? await show() : await getRunner().run({ language, files, stdin: input }),
+      result: web ? await show() : await (await runnerFor(language)).run({ language, files, stdin: input }),
     }));
   const showTables = () =>
     start(() =>
-      readSetupTables((query) => getRunner().run({ language, files: { ...starter, [mainFile(language)]: query }, stdin: "" })),
+      readSetupTables(async (query) =>
+        (await runnerFor(language)).run({ language, files: { ...starter, [mainFile(language)]: query }, stdin: "" }),
+      ),
     );
   /** Nothing comes back when it could not be saved. */
   async function record(report: CheckReport) {
@@ -136,7 +150,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
       void saved.flush();
       // The page on show is brought up to date with what is being checked. It does not decide anything.
       if (web) show().catch((error) => console.warn("The preview could not be shown.", error));
-      const report = await getRunner().check({ language, files, checks });
+      const report = await (await runnerFor(language)).check({ language, files, checks });
       if (report.stopped) return { kind: "check", report };
       // A project is not passed until its review is finished, so there is nothing to record yet.
       if (project && report.passed && !saved.passed) return { kind: "check", report, code };
@@ -232,6 +246,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
               </label>
             )}
           </div>
+          <RunnerNotice language={language} choice={choice} onChange={setChoice} />
           <div className="flex flex-wrap gap-2">
             <Button variant="quiet" onClick={run} disabled={busy || saved.code === null}>
               Run

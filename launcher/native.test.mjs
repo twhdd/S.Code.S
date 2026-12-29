@@ -98,6 +98,27 @@ describe.skipIf(process.platform !== "win32")("running natively", { timeout: 60_
     expect(list).toContainEqual(expect.objectContaining({ language: "java", found: false, usable: false }));
   });
 
+  test("runs nothing from a compiler folder until the learner has agreed", async () => {
+    let agreed = false;
+    const asking = {
+      ...toolchain,
+      detect: async () => ({ found: true, version: "1.0", path: compiler, needsAgreement: !agreed }),
+      allow: async () => {
+        agreed = true;
+      },
+    };
+    await start({ toolchains: { cpp: asking } });
+
+    expect(await native.compilers()).toContainEqual(
+      expect.objectContaining({ language: "cpp", found: true, usable: false, needsAgreement: true }),
+    );
+    await expect(run(script("echo"), { input: "hi" })).rejects.toMatchObject({ status: 403 });
+
+    await native.allow("cpp");
+
+    await expect(run(script("echo"), { input: "hi" })).resolves.toMatchObject({ status: "ok", stdout: "hi" });
+  });
+
   test("compiles once while the source is unchanged", async () => {
     let compiles = 0;
     const counting = { ...toolchain, compile: (folder) => (compiles++, toolchain.compile(folder)) };

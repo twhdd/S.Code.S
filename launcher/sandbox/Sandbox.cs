@@ -1,5 +1,5 @@
 // Runs one program in a Windows AppContainer and writes what happened to a report file.
-// scs-sandbox.exe --report <file> --work <dir> [--read <dir>]... --timeout-ms <n>
+// scs-sandbox.exe --report <file> --work <dir> [--read <dir>]... [--path <dir>]... --timeout-ms <n>
 //   --memory-mb <n> --processes <n> -- <program> [args...]
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,8 @@ internal sealed class Options
 {
     public string Work;
     public readonly List<string> Read = new List<string>();
+    /** Folders put after System32 on PATH, for a compiler's own DLLs. The program may not write them. */
+    public readonly List<string> Tools = new List<string>();
     public int TimeoutMs;
     public int MemoryMb;
     public int Processes;
@@ -26,6 +28,7 @@ internal sealed class Options
                 case "--report": break;
                 case "--work": options.Work = value; break;
                 case "--read": options.Read.Add(value); break;
+                case "--path": options.Tools.Add(value); break;
                 case "--timeout-ms": options.TimeoutMs = Positive(value); break;
                 case "--memory-mb": options.MemoryMb = Positive(value); break;
                 case "--processes": options.Processes = Positive(value); break;

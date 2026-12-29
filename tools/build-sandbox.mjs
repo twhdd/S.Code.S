@@ -24,3 +24,12 @@ export function buildSandbox(out = path.join(source, "bin")) {
     probe: compile("probe.exe", ["Probe.cs"]),
   };
 }
+
+// `npm start` runs this first. Without the helper the app still starts, with native compilers off.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.platform === "win32") {
+  try {
+    buildSandbox();
+  } catch (error) {
+    console.error(`The sandbox helper was not built, so native compilers stay off. ${error.message}`);
+  }
+}

@@ -29,12 +29,13 @@ const probeDirectly = (args) => run(probe, args);
 const folder = (prefix) => mkdtemp(path.join(root, prefix));
 
 async function sandbox(args, options = {}) {
-  const { input, read = [], timeoutMs = 5000, memoryMb = 256, processes = 1 } = options;
+  const { input, read = [], tools = [], timeoutMs = 5000, memoryMb = 256, processes = 1 } = options;
   const program = options.program ?? probe;
   const work = options.work ?? (await folder("work-"));
   const report = path.join(await folder("report-"), "report.txt");
   const helperArgs = ["--report", report, "--work", work];
   for (const dir of [path.dirname(program), ...read]) helperArgs.push("--read", dir);
+  for (const dir of tools) helperArgs.push("--path", dir);
   helperArgs.push("--timeout-ms", String(timeoutMs), "--memory-mb", String(memoryMb));
   helperArgs.push("--processes", String(processes), "--", program, ...args);
   const result = await run(built.helper, helperArgs, input);
@@ -65,6 +66,26 @@ describe.skipIf(process.platform !== "win32")("the Windows sandbox", { timeout: 
     const result = await sandbox(["echo"], { input: "hi\n" });
 
     expect(result).toMatchObject({ status: 0, report: "exit 0", stdout: "hi\n" });
+  });
+
+  // A compiler's own DLLs sit beside it, and the sandbox's PATH is System32 alone.
+  test("puts the tool folders it is given on PATH, after System32", async () => {
+    const tools = await folder("tools-");
+
+    const result = await sandbox(["env"], { tools: [tools] });
+
+    const pathLine = result.stdout.split(/\r?\n/).find((line) => line.startsWith("PATH="));
+    expect(pathLine).toMatch(/;.+$/);
+    expect(pathLine.endsWith(`;${tools}`)).toBe(true);
+  });
+
+  // GCC keeps its temporary files in the AppContainer's own temp folder, which must exist.
+  test("gives the program a temp folder inside its work folder", async () => {
+    const work = await folder("work-");
+
+    await sandbox(["env"], { work });
+
+    expect(existsSync(path.join(work, "Packages", "scodes.runner", "AC", "Temp"))).toBe(true);
   });
 
   test("cannot read a file outside its folders", async () => {

@@ -110,6 +110,12 @@ describe.skipIf(process.platform !== "win32")("the /api requests", { timeout: 60
     expect(compiles).toBe(before);
   });
 
+  test("does not answer a GET from another site, which would run the compiler", async () => {
+    const res = await send("/api/compilers", { method: "GET", headers: { Origin: undefined, "Sec-Fetch-Site": "cross-site" } });
+
+    expect(res.status).toBe(403);
+  });
+
   test("refuses the app's other address, even with a matching origin", async () => {
     const host = `localhost:${app.port}`;
 

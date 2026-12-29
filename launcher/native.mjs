@@ -168,12 +168,13 @@ export function createNative({
   /** Runs one program through the helper, with `work` as the only folder it may write. */
   async function sandboxed(
     work,
-    { program, args, read = [], input = "", timeoutMs, memoryMb, processes, signal, watched = true },
+    { program, args, read = [], tools = [], input = "", timeoutMs, memoryMb, processes, signal, watched = true },
   ) {
     const reports = await folder("report");
     const report = path.join(reports, "report.txt");
     const helperArgs = ["--report", report, "--work", work];
     for (const dir of read) helperArgs.push("--read", dir);
+    for (const dir of tools) helperArgs.push("--path", dir);
     helperArgs.push("--timeout-ms", String(timeoutMs), "--memory-mb", String(memoryMb));
     helperArgs.push("--processes", String(processes), "--", program, ...args);
 
@@ -307,6 +308,7 @@ export function createNative({
   async function usable(language) {
     const info = await detect(language);
     if (!info.found) throw new NativeError(503, info.reason ?? "No compiler was found.");
+    if (info.needsAgreement) throw new NativeError(403, "Agree before S.Code.S reads the compiler folder.");
     // Looked at again after, because starting up can be what finds a folder that will not go.
     const reason = broken ?? (await ready()) ?? broken;
     if (reason) throw new NativeError(503, reason);
@@ -419,14 +421,18 @@ export function createNative({
         NATIVE_LANGUAGES.map(async (language) => {
           const info = await detect(language);
           const reason = info.found ? (broken ?? (await ready())) : info.reason;
-          return { language, ...info, usable: info.found && !reason, ...(reason ? { reason } : {}) };
+          const usableNow = info.found && !info.needsAgreement && !reason;
+          return { language, ...info, usable: usableNow, ...(reason ? { reason } : {}) };
         }),
       );
     },
     /** The learner agreed that the sandbox may read this language's compiler folder. */
     async allow(language) {
-      const toolchain = await usable(language);
-      await toolchain.allow?.();
+      const info = await detect(language);
+      if (!info.found) throw new NativeError(503, info.reason ?? "No compiler was found.");
+      const reason = broken ?? (await ready());
+      if (reason) throw new NativeError(503, reason);
+      await toolchains[language].allow?.();
     },
     async close() {
       closed = true;

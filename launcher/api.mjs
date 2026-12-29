@@ -69,6 +69,11 @@ export async function handleApi(native, req, res) {
   try {
     const own = `127.0.0.1:${req.socket.localPort}`;
     if (req.headers.host !== own) throw new NativeError(403, "This address is not allowed.");
+    // A GET runs the compiler too, so a page from another site must not be able to make one.
+    const site = req.headers["sec-fetch-site"];
+    if (site !== undefined && site !== "same-origin" && site !== "none") {
+      throw new NativeError(403, "This origin is not allowed.");
+    }
     const method = Object.hasOwn(METHODS, pathname) ? METHODS[pathname] : null;
     if (!method) throw new NativeError(404, "Not found.");
     if (req.method !== method) return reply(res, 405, { message: "Not allowed." }, { Allow: method });
