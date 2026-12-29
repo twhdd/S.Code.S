@@ -78,6 +78,10 @@ internal static class Probe
                         Console.Error.Write(new string('e', 1024));
                     }
                     break;
+                case "many":
+                    for (int i = 0; i < int.Parse(args[1]); i++) File.Create("f" + i).Dispose();
+                    Thread.Sleep(60000);
+                    break;
                 case "fill":
                     var chunk = new byte[1024 * 1024];
                     using (var file = File.Create("big"))

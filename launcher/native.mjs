@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, rm, statfs, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -17,6 +17,9 @@ const DEFAULT_LIMITS = {
   memoryMb: 256,
   compileMemoryMb: 1024,
   diskMb: 64,
+  files: 10_000,
+  /** Free space kept on the disk. It also counts what a file's size does not show. */
+  freeMb: 1024,
   /** Jobs that may wait behind the one running. */
   waiting: 20,
 };
@@ -40,16 +43,36 @@ export function removeFolder(folder) {
   return rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }
 
-async function folderSize(folder) {
-  let size = 0;
-  // A file can go while we look; the next look is soon enough.
-  const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
-  for (const entry of entries) {
-    const target = path.join(folder, entry.name);
-    if (entry.isDirectory()) size += await folderSize(target);
-    else if (entry.isFile()) size += (await lstat(target).catch(() => null))?.size ?? 0;
+/**
+ * Whether a run folder holds too much. Counting stops at the first limit passed, and a folder that
+ * cannot be listed counts as over. Links are not followed.
+ */
+export async function overLimit(folder, { diskMb, files, freeMb }) {
+  let bytes = 0;
+  let entries = 0;
+  async function within(current) {
+    let list;
+    try {
+      list = await readdir(current, { withFileTypes: true });
+    } catch (error) {
+      // A folder can go while we look.
+      return error.code === "ENOENT";
+    }
+    for (const entry of list) {
+      if (++entries > files) return false;
+      const target = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        if (!(await within(target))) return false;
+      } else if (entry.isFile()) {
+        bytes += (await lstat(target).catch(() => null))?.size ?? 0;
+        if (bytes > diskMb * 1024 * 1024) return false;
+      }
+    }
+    return true;
   }
-  return size;
+  if (!(await within(folder))) return true;
+  const disk = await statfs(folder);
+  return disk.bavail * disk.bsize < freeMb * 1024 * 1024;
 }
 
 /** The first 64 KB of both streams together, as the browser runners keep it. */
@@ -132,7 +155,10 @@ export function createNative({
   }
 
   /** Runs one program through the helper, with `work` as the only folder it may write. */
-  async function sandboxed(work, { program, args, read = [], input = "", timeoutMs, memoryMb, processes, signal }) {
+  async function sandboxed(
+    work,
+    { program, args, read = [], input = "", timeoutMs, memoryMb, processes, signal, watched = true },
+  ) {
     const reports = await folder("report");
     const report = path.join(reports, "report.txt");
     const helperArgs = ["--report", report, "--work", work];
@@ -141,7 +167,6 @@ export function createNative({
     helperArgs.push("--processes", String(processes), "--", program, ...args);
 
     const output = createOutput();
-    const diskLimit = limits.diskMb * 1024 * 1024;
     let full = false;
     let exited = false;
     const started = Date.now();
@@ -155,15 +180,15 @@ export function createNative({
     let watch;
     const look = () => {
       watch = setTimeout(() => {
-        looking = folderSize(work).then((size) => {
-          if (size > diskLimit) {
+        looking = overLimit(work, limits).then((over) => {
+          if (over) {
             full = true;
             end();
           } else if (!exited) look();
         });
       }, DISK_POLL_MS);
     };
-    look();
+    if (watched) look();
 
     try {
       // A program need not read its input.
@@ -177,7 +202,7 @@ export function createNative({
       });
       const durationMs = Date.now() - started;
       const said = (await readFile(report, "utf8").catch(() => "")).trim();
-      full ||= (await folderSize(work)) > diskLimit;
+      full ||= watched && (await overLimit(work, limits));
       return { status, report: said, full, durationMs, stopped: Boolean(signal?.aborted), ...output.read() };
     } finally {
       exited = true;
@@ -194,7 +219,7 @@ export function createNative({
     const { stdout, stderr, truncated, durationMs } = run;
     const kept = { stdout, stderr, truncated, durationMs };
     if (run.stopped) return result("stopped", kept);
-    if (run.full) return result("error", { ...kept, stderr: `${stderr}The program wrote too much to disk.\n` });
+    if (run.full) return result("error", { ...kept, stderr: `${stderr}The program wrote too much to disk, or the disk is nearly full.\n` });
     const code = run.status === 0 && /^(?:exit (\d+)|timeout)$/.exec(run.report);
     if (!code) throw new NativeError(503, `The sandbox could not run the program. ${run.report || stderr}`.trim());
     if (run.report === "timeout") return result("timeout", kept);
@@ -223,7 +248,8 @@ export function createNative({
         listener.listen(0, "127.0.0.1", resolve);
       });
       const attempt = (...args) =>
-        sandboxed(work, { program, args, timeoutMs: 10_000, memoryMb: limits.memoryMb, processes: 1 });
+        // Our own program, so what it writes is not watched.
+        sandboxed(work, { program, args, timeoutMs: 10_000, memoryMb: limits.memoryMb, processes: 1, watched: false });
       const refused = (run) => run.status === 0 && run.report === "exit 1";
 
       const inside = await attempt("write", path.join(work, "inside"));
@@ -290,7 +316,8 @@ export function createNative({
       });
       const outcome = judge(run);
       if (outcome.status === "timeout") return { failed: { ...outcome, stderr: "Compiling took too long.\n" } };
-      if (outcome.status === "error") {
+      // Over the disk limit is not a mistake in the code.
+      if (outcome.status === "error" && !run.full) {
         const text = outcome.stderr + outcome.stdout;
         const diagnostics = toolchain.diagnostics?.(text) ?? [];
         return { failed: { ...outcome, status: "compile-error", stdout: "", stderr: text, diagnostics } };

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { buildSandbox } from "../tools/build-sandbox.mjs";
-import { createNative, removeFolder } from "./native.mjs";
+import { createNative, overLimit, removeFolder } from "./native.mjs";
 import { probeToolchain } from "./probeToolchain.fixture.mjs";
 
 let workspace;
@@ -163,6 +163,36 @@ describe.skipIf(process.platform !== "win32")("running natively", { timeout: 60_
     expect(result.status).toBe("error");
     expect(result.stderr).toContain("disk");
     expect(Date.now() - started).toBeLessThan(20_000);
+  });
+
+  test.each([
+    ["makes too many files", { files: 50 }, ["many", "200"]],
+    ["runs while the disk is nearly full", { freeMb: 1e12 }, ["hang", "x"]],
+  ])("ends a program that %s", async (_what, limits, lines) => {
+    await start({ limits: { ...limits, runMs: 30_000 } });
+    await native.ready();
+    const started = Date.now();
+
+    // The compiler step is inside the same limits, so it may be the one that is refused.
+    const result = await run(script(...lines));
+
+    expect(result.status).toBe("error");
+    expect(result.stderr).toContain("disk");
+    expect(Date.now() - started).toBeLessThan(20_000);
+  });
+
+  test("counts a folder it cannot list as over the limit", async () => {
+    const folder = await mkdtemp(path.join(workspace, "hidden-"));
+    const inner = path.join(folder, "inner");
+    await mkdir(inner);
+    const user = `${process.env.USERDOMAIN}\\${process.env.USERNAME}`;
+    execFileSync("icacls", [inner, "/deny", `${user}:(RD)`]);
+    try {
+      expect(await overLimit(folder, { diskMb: 64, files: 100, freeMb: 0 })).toBe(true);
+    } finally {
+      execFileSync("icacls", [inner, "/remove:d", user]);
+    }
+    expect(await overLimit(folder, { diskMb: 64, files: 100, freeMb: 0 })).toBe(false);
   });
 
   test("refuses more memory than the limit", async () => {
