@@ -4,7 +4,7 @@ Each milestone ends with passing tests and a commit.
 
 ## Status
 
-M1 to M7 are complete, apart from M2b. Java is what remains of M2b and M8. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet. Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
+M1 to M7 are complete, apart from M2b. Java is what remains of M2b and M8. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet. On Windows, native compilers (C++, C#, Java) are built, with the sandbox and the release package; the [architecture doc](SYSTEM_ARCHITECTURE.md#native-compilers-windows) says what is verified and what is not. Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
 
 Six courses are written. Each has two projects, eight challenges and a cheat sheet.
 
@@ -41,6 +41,10 @@ Known limit: if saving fails in one tab while another tab saves newer code for t
 | M9 | Accessibility and responsive review, release package | Full Playwright suite passes on the packaged build |
 
 M2a and M2b come early because they carry the most technical risk. If a runtime cannot work inside the sandbox, the architecture changes before anything depends on it. M3 can start after M2a. A language that fails M2b is held back without delaying the others.
+
+## Next: native compilers
+
+Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET), Java (the PC's JDK, never run here: this PC has no JDK), and the release package. The Java course stays in `content/drafts/`. Built 2026-12-30: C, with the PC's GCC in the sandbox and the browser's clang when GCC is missing or not agreed (queue row 8; its design is `docs/superpowers/specs/2026-12-29-c-runner-design.md`, not tracked). Held for the owner: the JDK and llvm-mingw downloads, push and merge, `README.md`, and the C course's own design. Open after this: the C course; the per-user JDK decision; the `g++ --version` check outside the sandbox, which C now also runs for `gcc.exe`.
 
 ## Content for version 1
 

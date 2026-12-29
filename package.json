@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node tools/build-runner.mjs && node tools/build-editor.mjs && next dev",
     "build": "node tools/build-runner.mjs && node tools/build-editor.mjs && next build && node tools/flatten-export.mjs",
-    "start": "node launcher/start.mjs",
+    "start": "node tools/build-sandbox.mjs && node tools/build-csharp-host.mjs && node launcher/start.mjs",
     "package": "node tools/package.mjs",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

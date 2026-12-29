@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The C# host for the PC's own .NET, run in the sandbox. tools/build-csharp-host.mjs builds it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AssemblyName>host</AssemblyName>
+    <!-- Named below: a build folder left beside this file holds generated sources. -->
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Started as "dotnet host.dll", so .NET itself is the only program. -->
+    <UseAppHost>false</UseAppHost>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RollForward>Major</RollForward>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- The audit asks the network on every build. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <Compile Include="Native.cs;../csharp/Host.cs" />
+  </ItemGroup>
+  <!-- The parts of .NET a learner's program compiles against: the same as in the browser. -->
+  <Target Name="CopyLearnerReferences" AfterTargets="Build">
+    <ItemGroup>
+      <LearnerReference Include="@(ReferencePath)"
+        Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '^System\.(Runtime|Console|Collections|Collections\.Concurrent|Linq|Memory|Text\.RegularExpressions)$'))" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LearnerReference)" DestinationFolder="$(OutDir)ref" />
+  </Target>
+</Project>

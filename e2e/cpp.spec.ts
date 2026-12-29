@@ -18,6 +18,12 @@ test("a C++ lesson runs and passes in its own language", async ({ page }) => {
   await expect(page.getByText("Lesson passed")).toBeVisible(LOADED);
 });
 
+test("a C++ lesson says where its code runs", async ({ page }) => {
+  await page.goto("/courses/cpp-foundations/print-a-message/");
+
+  await expect(page.getByRole("region", { name: "Where your code runs" })).toBeVisible();
+});
+
 test("a C++ challenge passes and the course has a cheat sheet", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto("/courses/cpp-foundations/challenges/receipt-line/");

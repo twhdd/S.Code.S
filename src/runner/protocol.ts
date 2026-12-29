@@ -1,11 +1,12 @@
 /** The messages and results passed between the app, the runner frame and its workers. */
-export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "csharp";
+export type Language = "python" | "javascript" | "sql" | "web" | "java" | "cpp" | "c" | "csharp";
 /** The file a lesson's learner writes; for a web page, the first of several. */
 export const mainFile = (language: Language) =>
   ({
     javascript: "main.js",
     sql: "query.sql",
     cpp: "main.cpp",
+    c: "main.c",
     web: "index.html",
     csharp: "Program.cs",
     java: "Main.java",
