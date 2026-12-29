@@ -1,7 +1,7 @@
 /** The app's side of the runner: sends jobs to the sandboxed frame and checks what comes back. */
 import { z } from "../lib/zod";
 import { runChecks, type Check, type CheckReport } from "./checks";
-import type { Files, Job, Language, RunResult } from "./protocol";
+import { mainFile, type Files, type Job, type Language, type RunResult } from "./protocol";
 
 /** How long to wait for an answer. The frame has its own, shorter limits. */
 const ANSWER_LIMIT_MS = 120_000;
@@ -56,6 +56,58 @@ export function frameChannel(frame: HTMLIFrameElement): Channel {
       };
       addEventListener("message", listener);
       return () => removeEventListener("message", listener);
+    },
+  };
+}
+
+/**
+ * Talks to the launcher on this PC, which runs code with real compilers. `send` is `fetch`;
+ * the browser adds the page's Origin, which the launcher insists on.
+ */
+export function localChannel(send: typeof fetch = (url, init) => fetch(url, init)): Channel {
+  let hear: (data: unknown) => void = () => {};
+  /** The run in hand. Its ID is new each time, because every tab counts its jobs from 1. */
+  let current: { run: string; controller: AbortController } | undefined;
+
+  const ask = (path: string, body: object, signal?: AbortSignal) =>
+    send(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal,
+    });
+
+  async function start(id: number, { language, files, stdin, inspect, call, query }: Job) {
+    current?.controller.abort();
+    const mine = { run: crypto.randomUUID(), controller: new AbortController() };
+    current = mine;
+    const unavailable = (message: string) => hear({ type: "unavailable", id, message });
+    if (inspect || call || query) return unavailable("The compiler on this PC only runs programs.");
+    try {
+      const code = files[mainFile(language)] ?? "";
+      const response = await ask("/api/run", { language, code, input: stdin, id: mine.run }, mine.controller.signal);
+      const body = await response.json();
+      if (response.ok) hear({ type: "result", id, result: body });
+      else unavailable(String(body.message));
+    } catch (error) {
+      if (mine.controller.signal.aborted) return;
+      console.warn("The launcher could not be asked to run the code.", error);
+      unavailable("S.Code.S did not answer. Check that it is still running, then try again.");
+    }
+  }
+
+  return {
+    post(message) {
+      const sent = message as { type: "run"; id: number; job: Job } | { type: "stop" };
+      if (sent.type === "run") void start(sent.id, sent.job);
+      // If this cannot be sent, the run still ends at its time limit.
+      else if (current) ask("/api/stop", { id: current.run }).catch((error) => console.warn("Could not stop.", error));
+    },
+    subscribe(handler) {
+      hear = handler;
+      queueMicrotask(() => hear({ type: "ready" }));
+      // Dropping the request is how the launcher learns to end the program.
+      return () => current?.controller.abort();
     },
   };
 }

@@ -15,6 +15,8 @@ internal static class Probe
         Console.OutputEncoding = new UTF8Encoding(false);
         try
         {
+            // The arguments as lines of a file, so a test program can be a "source file".
+            if (args[0] == "script") return Main(File.ReadAllText(args[1]).Replace("\r", "").Split('\n'));
             switch (args[0])
             {
                 case "echo":
@@ -59,6 +61,28 @@ internal static class Probe
                         blocks.Add(block);
                     }
                     GC.KeepAlive(blocks);
+                    break;
+                case "compile":
+                    if (File.ReadAllText(args[1]).StartsWith("bad")) throw new InvalidDataException(args[1] + ":1: bad code");
+                    File.Copy(args[1], args[2]);
+                    break;
+                case "hang":
+                    Console.Out.Write(args[1]);
+                    Console.Out.Flush();
+                    Thread.Sleep(60000);
+                    break;
+                case "flood":
+                    for (int i = 0; i < int.Parse(args[1]); i++)
+                    {
+                        Console.Out.Write(new string('o', 1024));
+                        Console.Error.Write(new string('e', 1024));
+                    }
+                    break;
+                case "fill":
+                    var chunk = new byte[1024 * 1024];
+                    using (var file = File.Create("big"))
+                        for (int i = 0; i < int.Parse(args[1]); i++) file.Write(chunk, 0, chunk.Length);
+                    Thread.Sleep(60000);
                     break;
                 default:
                     throw new ArgumentException("unknown command");

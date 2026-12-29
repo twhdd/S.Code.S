@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createNative } from "./native.mjs";
 import { PortInUseError, startServer } from "./server.mjs";
 
 // Saved progress belongs to this exact address, so the port must stay the same.
@@ -21,7 +22,9 @@ async function main() {
   if (!existsSync(path.join(root, "index.html"))) {
     throw new Error('The app has not been built yet. Run "npm run build", then try again.');
   }
-  const app = await startServer({ root, port: readPort() });
+  // No languages yet, so every compiler reports as not supported and nothing native runs.
+  const native = createNative();
+  const app = await startServer({ root, port: readPort(), native });
   console.log(`S.Code.S is running at ${app.url}`);
   console.log("Open that address in your browser. Press Ctrl+C here to stop.");
 }

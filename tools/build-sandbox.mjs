@@ -6,9 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const source = fileURLToPath(new URL("../launcher/sandbox", import.meta.url));
 
-export function buildSandbox() {
+export function buildSandbox(out = path.join(source, "bin")) {
   const csc = path.join(process.env.SystemRoot, "Microsoft.NET/Framework64/v4.0.30319/csc.exe");
-  const out = path.join(source, "bin");
   mkdirSync(out, { recursive: true });
   const compile = (name, files) => {
     const target = path.join(out, name);

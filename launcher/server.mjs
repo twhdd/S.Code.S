@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 import { pipeline } from "node:stream";
+import { handleApi } from "./api.mjs";
 import { runnerPolicy } from "./policy.mjs";
 
 const HOST = "127.0.0.1";
@@ -115,10 +116,11 @@ function sendFile(req, res, status, file, headers = {}) {
   });
 }
 
-async function handle(root, req, res) {
+async function handle(root, native, req, res) {
   if (!isAllowedHost(req.headers.host, req.socket.localPort)) {
     return sendText(res, 403, "This address is not allowed.");
   }
+  if (native && /^\/api(?=[/?]|$)/.test(req.url)) return handleApi(native, req, res);
   if (req.method !== "GET" && req.method !== "HEAD") {
     return sendText(res, 405, "Only reading is allowed.", { Allow: "GET, HEAD" });
   }
@@ -150,10 +152,11 @@ async function handle(root, req, res) {
   return sendText(res, 404, "Page not found.");
 }
 
-export async function startServer({ root, port }) {
+/** `native` adds the /api requests that run code; see native.mjs. */
+export async function startServer({ root, port, native }) {
   const absoluteRoot = path.resolve(root);
   const server = createServer((req, res) => {
-    handle(absoluteRoot, req, res).catch((error) => {
+    handle(absoluteRoot, native, req, res).catch((error) => {
       console.error("Could not answer a request:", error);
       if (res.headersSent) res.destroy();
       else sendText(res, 500, "Something went wrong. Details are in the launcher window.");
@@ -172,10 +175,12 @@ export async function startServer({ root, port }) {
     address,
     port: actualPort,
     url: `http://${HOST}:${actualPort}/`,
-    close: () =>
-      new Promise((resolve) => {
+    close: async () => {
+      await new Promise((resolve) => {
         server.close(resolve);
         server.closeAllConnections();
-      }),
+      });
+      await native?.close();
+    },
   };
 }
