@@ -121,6 +121,13 @@ describe("checking a learner's program", () => {
       'cpp does not support the "call" check.',
     );
   });
+
+  // Java runs on the PC's JDK, which only prints, so a call check is refused as it is for C++.
+  test("refuses a function call check for Java", async () => {
+    await expect(passes({ type: "call", function: "f", args: [], expected: 1 }, {}, "java")).rejects.toThrow(
+      'java does not support the "call" check.',
+    );
+  });
 });
 
 describe("a program that runs too long", () => {

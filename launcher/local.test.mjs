@@ -96,13 +96,21 @@ describe.skipIf(process.platform !== "win32")("the local channel", { timeout: 60
     await expect(lost.run(cpp("echo"))).rejects.toThrow("S.Code.S did not answer");
   });
 
-  test("refuses what only the browser runners can do", async () => {
-    const report = runner().check({
-      language: "java",
-      files: { "Main.java": "" },
-      checks: [{ id: "a", type: "call", function: "f", args: [], expected: 1, message: "no" }],
+  // The checks refuse a call check before any job is sent (checks.test.ts), so this posts the job itself.
+  test("refuses a call job, which only the browser runners can answer", async () => {
+    const channel = localChannel(fromPage(app.url));
+    const answered = new Promise((resolve) => channel.subscribe((data) => data.type === "unavailable" && resolve(data)));
+
+    channel.post({
+      type: "run",
+      id: 7,
+      job: { language: "java", files: { "Main.java": "" }, stdin: "", call: { function: "f", args: [] } },
     });
 
-    await expect(report).rejects.toBeInstanceOf(RunnerUnavailableError);
+    await expect(answered).resolves.toMatchObject({
+      type: "unavailable",
+      id: 7,
+      message: "The compiler on this PC only runs programs.",
+    });
   });
 });

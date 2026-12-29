@@ -8,6 +8,7 @@ import { recheckRunner } from "./runner";
 
 const MSYS2 = "https://www.msys2.org";
 const DOTNET = "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
+const TEMURIN = "https://adoptium.net/temurin/releases/?version=25";
 
 const download = (href: string, text: string) => (
   <a href={href} className="font-bold text-accent underline" rel="noreferrer">
@@ -15,11 +16,17 @@ const download = (href: string, text: string) => (
   </a>
 );
 
-/** What differs between the compilers: its name, what agreeing means and how to get it. */
-const COMPILERS: Partial<Record<Language, { name: string; wanted: string; grant: (folder: string) => string; steps: ReactNode }>> = {
+/**
+ * What differs between the compilers: its name, what agreeing means and how to get it. `browser` says
+ * whether the language still runs in the browser without the PC's compiler; Java has no browser runner.
+ */
+const COMPILERS: Partial<
+  Record<Language, { name: string; wanted: string; browser: boolean; grant: (folder: string) => string; steps: ReactNode }>
+> = {
   cpp: {
     name: "GCC",
     wanted: "the GCC compiler",
+    browser: true,
     grant: (folder) =>
       `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
     steps: (
@@ -37,9 +44,22 @@ const COMPILERS: Partial<Record<Language, { name: string; wanted: string; grant:
   csharp: {
     name: ".NET",
     wanted: ".NET 10",
+    browser: true,
     grant: (folder) =>
       `let your programs read everything inside ${folder}. Where Windows does not already allow that, S.Code.S adds a permission that stays until you remove it here.`,
     steps: <li>Install .NET 10 from {download(DOTNET, "Microsoft's download page")} and keep its default folder.</li>,
+  },
+  java: {
+    name: "Java",
+    wanted: "a JDK 17 or later",
+    browser: false,
+    grant: (folder) =>
+      `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
+    steps: (
+      <li>
+        Install Temurin 25 (a JDK, 25.0.5 or later) from {download(TEMURIN, "adoptium.net")} and keep its default folder.
+      </li>
+    ),
   },
 };
 
@@ -56,6 +76,8 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
   const compiler = choice?.compiler;
   const tool = COMPILERS[language];
   if (!choice || !compiler || !tool) return null;
+  const notRunning = tool.browser ? "Your code runs in the browser" : "Your code cannot run here";
+  const untilAllow = tool.browser ? "your code runs in the browser" : "your code cannot run";
 
   async function change(act: typeof allowCompiler) {
     try {
@@ -70,23 +92,20 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
 
   return (
     <section aria-label="Where your code runs" className="mt-3 rounded-panel border border-line p-3 text-sm">
-      {choice.via === "native" && <p>
-          Your code runs with {tool.name} {compiler.version} on this PC.
-        </p>}
+      {choice.via === "native" && <p>{`Your code runs with ${tool.name} ${compiler.version} on this PC.`}</p>}
       {choice.via === "browser" && compiler.found && compiler.needsAgreement && (
         <>
           <p>
-            {tool.name} {compiler.version} was found at {compiler.path}. To run with it, {tool.grant(compiler.folder ?? "")}{" "}
-            Until you allow it, your code runs in the browser.
+            {`${tool.name} ${compiler.version} was found at ${compiler.path}. To run with it, ${tool.grant(compiler.folder ?? "")} Until you allow it, ${untilAllow}.`}
           </p>
           <Button className="mr-2 mt-2" onClick={() => change(allowCompiler)}>
-            Allow and use {tool.name}
+            {`Allow and use ${tool.name}`}
           </Button>
         </>
       )}
       {choice.via === "browser" && compiler.found && !compiler.needsAgreement && (
         <>
-          <p>Your code runs in the browser: {compiler.reason ?? `the PC's ${tool.name} cannot be used.`}</p>
+          <p>{`${notRunning}: ${compiler.reason ?? `the PC's ${tool.name} cannot be used.`}`}</p>
           <Button variant="quiet" className="mr-2 mt-2" onClick={check}>
             Check again
           </Button>
@@ -94,7 +113,7 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
       )}
       {choice.via === "browser" && !compiler.found && (
         <>
-          <p>Your code runs in the browser. To use {tool.wanted} on this PC, install it:</p>
+          <p>{`${notRunning}. To use ${tool.wanted} on this PC, install it:`}</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             {tool.steps}
             <li>Come back here and press Check again.</li>
