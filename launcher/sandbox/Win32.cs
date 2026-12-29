@@ -17,9 +17,15 @@ internal static class Win32
     public static readonly IntPtr JobList = (IntPtr)0x0002000D;
 
     public const int JobExtendedLimitInformation = 9;
+    public const int JobBasicUiRestrictions = 4;
     public const uint JobKillOnClose = 0x2000;
+    public const uint JobActiveProcess = 0x8;
+    public const uint JobMemory = 0x200;
+    public const uint JobDieOnUnhandledException = 0x400;
+    public const uint AllUiRestrictions = 0xFF;
 
     public const uint WaitObject0 = 0;
+    public const uint WaitTimeout = 258;
 
     [StructLayout(LayoutKind.Sequential)]
     public struct SecurityCapabilities
@@ -117,6 +123,9 @@ internal static class Win32
 
     [DllImport("kernel32.dll", SetLastError = true)]
     public static extern bool GetExitCodeProcess(IntPtr process, out uint code);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern bool TerminateJobObject(IntPtr job, uint exitCode);
 
     public static void Check(bool ok, string what)
     {

@@ -143,6 +143,72 @@ describe.skipIf(process.platform !== "win32")("the Windows sandbox", { timeout: 
     expect(permissions()).toBe(before);
   });
 
+  const alive = (pid) => {
+    try {
+      return process.kill(pid, 0);
+    } catch {
+      return false;
+    }
+  };
+
+  test("ends a program that runs too long", async () => {
+    const started = Date.now();
+
+    const result = await sandbox(["sleep", "60000"], { timeoutMs: 500 });
+
+    expect(result).toMatchObject({ status: 0, report: "timeout" });
+    expect(Date.now() - started).toBeLessThan(3000);
+  });
+
+  test("refuses more memory than the limit", async () => {
+    expect((await sandbox(["alloc", "32"], { memoryMb: 128 })).report).toBe("exit 0");
+
+    const result = await sandbox(["alloc", "512"], { memoryMb: 128 });
+
+    expect(result.report).toMatch(/^exit (?!0$)\d+$/);
+  });
+
+  test("refuses more processes than the limit", async () => {
+    const result = await sandbox(["spawn"], { processes: 1, timeoutMs: 1000 });
+
+    expect(result.report).toBe("exit 1");
+    expect(result.stdout).toBe("");
+  });
+
+  test("ends child processes with the program", async () => {
+    const result = await sandbox(["spawn"], { processes: 2, timeoutMs: 1000 });
+    const child = Number(result.stdout);
+
+    expect(result.report).toBe("timeout");
+    expect(child).toBeGreaterThan(0);
+    await expect.poll(() => alive(child)).toBe(false);
+  });
+
+  test("leaves nothing running when the helper is killed", async () => {
+    const report = path.join(await folder("report-"), "report.txt");
+    const helper = spawn(built.helper, [
+      ...["--report", report, "--work", await folder("work-"), "--read", path.dirname(probe)],
+      ...["--timeout-ms", "20000", "--memory-mb", "256", "--processes", "2", "--", probe, "spawn"],
+    ]);
+    const child = await new Promise((resolve) => helper.stdout.once("data", (text) => resolve(Number(text))));
+    expect(alive(child)).toBeTruthy();
+
+    helper.kill();
+
+    await expect.poll(() => alive(child)).toBe(false);
+  });
+
+  test("gives the program a minimal environment", async () => {
+    process.env.SCS_PARENT_SECRET = "do-not-pass";
+
+    const result = await sandbox(["env"]);
+    delete process.env.SCS_PARENT_SECRET;
+
+    expect(result.report).toBe("exit 0");
+    expect(result.stdout).not.toContain("do-not-pass");
+    expect(result.stdout).not.toMatch(/^USERPROFILE=/im);
+  });
+
   test("does not run the program when the sandbox cannot be set up", async () => {
     const marker = path.join(await folder("outside-"), "ran");
 

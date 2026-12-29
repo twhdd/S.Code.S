@@ -59,7 +59,7 @@ internal static class Container
 
     private static string Start(Options options, string work, IntPtr sid)
     {
-        IntPtr job = CreateJob();
+        IntPtr job = CreateJob(options);
         IntPtr[] standard = InheritedStandardHandles();
 
         var capabilities = new Win32.SecurityCapabilities { AppContainerSid = sid };
@@ -83,20 +83,31 @@ internal static class Container
         Win32.Check(Win32.CreateProcessW(options.Command[0], commandLine, IntPtr.Zero, IntPtr.Zero, true, flags,
             Environment(work), work, ref startup, out process), "cannot start the program");
 
-        Win32.Check(Win32.WaitForSingleObject(process.process, uint.MaxValue) == Win32.WaitObject0, "wait");
+        uint waited = Win32.WaitForSingleObject(process.process, (uint)options.TimeoutMs);
+        if (waited == Win32.WaitTimeout)
+        {
+            Win32.Check(Win32.TerminateJobObject(job, 1), "cannot end the program");
+            Win32.WaitForSingleObject(process.process, uint.MaxValue);
+            return "timeout";
+        }
+        Win32.Check(waited == Win32.WaitObject0, "wait");
         uint code;
         Win32.Check(Win32.GetExitCodeProcess(process.process, out code), "exit code");
         return "exit " + code;
     }
 
     // The job is closed when the helper ends, however it ends, and that ends everything in it.
-    private static IntPtr CreateJob()
+    private static IntPtr CreateJob(Options options)
     {
         IntPtr job = Win32.CreateJobObjectW(IntPtr.Zero, null);
         Win32.Check(job != IntPtr.Zero, "cannot create the job");
         var limits = new Win32.ExtendedLimits();
-        limits.basic.limitFlags = Win32.JobKillOnClose;
+        limits.basic.limitFlags = Win32.JobKillOnClose | Win32.JobActiveProcess | Win32.JobMemory
+            | Win32.JobDieOnUnhandledException;
+        limits.basic.activeProcessLimit = (uint)options.Processes;
+        limits.jobMemory = (UIntPtr)((ulong)options.MemoryMb * 1024 * 1024);
         SetJob(job, Win32.JobExtendedLimitInformation, limits);
+        SetJob(job, Win32.JobBasicUiRestrictions, Win32.AllUiRestrictions);
         return job;
     }
 
