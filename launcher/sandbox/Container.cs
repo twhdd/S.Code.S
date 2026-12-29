@@ -1,0 +1,171 @@
+// The AppContainer profile, the folder permissions and the sandboxed process.
+// Nothing here has an unsandboxed path: any failure throws before the program starts.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+
+internal static class Container
+{
+    private const string Name = "scodes.runner";
+    private static readonly SecurityIdentifier AllApplicationPackages = new SecurityIdentifier("S-1-15-2-1");
+
+    public static string Run(Options options)
+    {
+        string work = Existing(options.Work);
+        IntPtr sid = Profile();
+        var identity = new SecurityIdentifier(sid);
+        Allow(work, identity, FileSystemRights.Modify);
+        foreach (string folder in options.Read) Allow(Existing(folder), identity, FileSystemRights.ReadAndExecute);
+        return Start(options, work, sid);
+    }
+
+    private static string Existing(string folder)
+    {
+        string full = Path.GetFullPath(folder);
+        if (!Directory.Exists(full)) throw new DirectoryNotFoundException("no such folder: " + full);
+        return full;
+    }
+
+    private static IntPtr Profile()
+    {
+        IntPtr sid;
+        int result = Win32.CreateAppContainerProfile(Name, Name, "S.Code.S learner programs", IntPtr.Zero, 0, out sid);
+        if (result == Win32.AlreadyExists) result = Win32.DeriveAppContainerSidFromAppContainerName(Name, out sid);
+        Marshal.ThrowExceptionForHR(result);
+        return sid;
+    }
+
+    private static void Allow(string folder, SecurityIdentifier identity, FileSystemRights rights)
+    {
+        var info = new DirectoryInfo(folder);
+        DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
+        // shortcut: only the folder's own entry is checked; a file below that blocks inheritance fails at run time.
+        foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+        {
+            bool ours = rule.IdentityReference.Equals(identity) || rule.IdentityReference.Equals(AllApplicationPackages);
+            if (ours && rule.AccessControlType == AccessControlType.Allow
+                && (rule.PropagationFlags & PropagationFlags.InheritOnly) == 0
+                && (rule.FileSystemRights & rights) == rights) return;
+        }
+        security.AddAccessRule(new FileSystemAccessRule(identity, rights,
+            InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None,
+            AccessControlType.Allow));
+        info.SetAccessControl(security);
+    }
+
+    private static string Start(Options options, string work, IntPtr sid)
+    {
+        IntPtr job = CreateJob();
+        IntPtr[] standard = InheritedStandardHandles();
+
+        var capabilities = new Win32.SecurityCapabilities { AppContainerSid = sid };
+        var startup = new Win32.StartupInfoEx();
+        startup.startup.cb = Marshal.SizeOf(typeof(Win32.StartupInfoEx));
+        startup.startup.flags = Win32.StartfUseStdHandles;
+        startup.startup.stdInput = standard[0];
+        startup.startup.stdOutput = standard[1];
+        startup.startup.stdError = standard[2];
+        startup.attributes = Attributes(capabilities, new HashSet<IntPtr>(standard), job);
+
+        var commandLine = new StringBuilder();
+        foreach (string argument in options.Command)
+        {
+            if (commandLine.Length > 0) commandLine.Append(' ');
+            commandLine.Append('"').Append(argument).Append('"');
+        }
+
+        Win32.ProcessInformation process;
+        uint flags = Win32.ExtendedStartupInfoPresent | Win32.CreateUnicodeEnvironment | Win32.CreateNoWindow;
+        Win32.Check(Win32.CreateProcessW(options.Command[0], commandLine, IntPtr.Zero, IntPtr.Zero, true, flags,
+            Environment(work), work, ref startup, out process), "cannot start the program");
+
+        Win32.Check(Win32.WaitForSingleObject(process.process, uint.MaxValue) == Win32.WaitObject0, "wait");
+        uint code;
+        Win32.Check(Win32.GetExitCodeProcess(process.process, out code), "exit code");
+        return "exit " + code;
+    }
+
+    // The job is closed when the helper ends, however it ends, and that ends everything in it.
+    private static IntPtr CreateJob()
+    {
+        IntPtr job = Win32.CreateJobObjectW(IntPtr.Zero, null);
+        Win32.Check(job != IntPtr.Zero, "cannot create the job");
+        var limits = new Win32.ExtendedLimits();
+        limits.basic.limitFlags = Win32.JobKillOnClose;
+        SetJob(job, Win32.JobExtendedLimitInformation, limits);
+        return job;
+    }
+
+    private static void SetJob<T>(IntPtr job, int infoClass, T value)
+    {
+        int size = Marshal.SizeOf(typeof(T));
+        IntPtr memory = Marshal.AllocHGlobal(size);
+        Marshal.StructureToPtr(value, memory, false);
+        Win32.Check(Win32.SetInformationJobObject(job, infoClass, memory, size), "cannot limit the job");
+        Marshal.FreeHGlobal(memory);
+    }
+
+    private static IntPtr[] InheritedStandardHandles()
+    {
+        var handles = new IntPtr[3];
+        for (int i = 0; i < 3; i++)
+        {
+            handles[i] = Win32.GetStdHandle(-10 - i);
+            Win32.Check(Win32.SetHandleInformation(handles[i], Win32.HandleFlagInherit, Win32.HandleFlagInherit),
+                "standard handle");
+        }
+        return handles;
+    }
+
+    // Memory here lives until the helper exits.
+    private static IntPtr Attributes(Win32.SecurityCapabilities capabilities, ICollection<IntPtr> handles, IntPtr job)
+    {
+        IntPtr size = IntPtr.Zero;
+        Win32.InitializeProcThreadAttributeList(IntPtr.Zero, 3, 0, ref size);
+        IntPtr list = Marshal.AllocHGlobal(size);
+        Win32.Check(Win32.InitializeProcThreadAttributeList(list, 3, 0, ref size), "attribute list");
+
+        IntPtr security = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Win32.SecurityCapabilities)));
+        Marshal.StructureToPtr(capabilities, security, false);
+        Set(list, Win32.SecurityCapabilitiesAttribute, security, Marshal.SizeOf(typeof(Win32.SecurityCapabilities)));
+
+        var inherited = new IntPtr[handles.Count];
+        handles.CopyTo(inherited, 0);
+        Set(list, Win32.HandleList, Pointers(inherited), IntPtr.Size * inherited.Length);
+        Set(list, Win32.JobList, Pointers(job), IntPtr.Size);
+        return list;
+    }
+
+    private static void Set(IntPtr list, IntPtr attribute, IntPtr value, int size)
+    {
+        Win32.Check(Win32.UpdateProcThreadAttribute(list, 0, attribute, value, (IntPtr)size, IntPtr.Zero, IntPtr.Zero),
+            "attribute " + attribute);
+    }
+
+    private static IntPtr Pointers(params IntPtr[] values)
+    {
+        IntPtr memory = Marshal.AllocHGlobal(IntPtr.Size * values.Length);
+        Marshal.Copy(values, 0, memory, values.Length);
+        return memory;
+    }
+
+    // Only these variables, sorted by name as Windows expects.
+    private static IntPtr Environment(string work)
+    {
+        string windows = System.Environment.GetEnvironmentVariable("SystemRoot");
+        string[] block =
+        {
+            "LOCALAPPDATA=" + work,
+            "PATH=" + System.Environment.SystemDirectory,
+            "SystemDrive=" + System.Environment.GetEnvironmentVariable("SystemDrive"),
+            "SystemRoot=" + windows,
+            "TEMP=" + work,
+            "TMP=" + work,
+        };
+        return Marshal.StringToHGlobalUni(string.Join("\0", block) + "\0\0");
+    }
+}

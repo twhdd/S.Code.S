@@ -14,3 +14,4 @@ next-env.d.ts
 /dist/
 /runtimes/csharp/bin/
 /runtimes/csharp/obj/
+/launcher/sandbox/bin/
