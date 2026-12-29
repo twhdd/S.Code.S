@@ -78,6 +78,14 @@ internal static class Probe
                         Console.Error.Write(new string('e', 1024));
                     }
                     break;
+                case "vanish":
+                    string home = Environment.CurrentDirectory;
+                    Directory.SetCurrentDirectory(Environment.SystemDirectory);
+                    Directory.Delete(home, true);
+                    Console.Out.Write("gone");
+                    Console.Out.Flush();
+                    Thread.Sleep(1500);
+                    break;
                 case "many":
                     for (int i = 0; i < int.Parse(args[1]); i++) File.Create("f" + i).Dispose();
                     Thread.Sleep(60000);

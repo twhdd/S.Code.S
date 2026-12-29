@@ -27,6 +27,7 @@ const COMPILE_PROCESSES = 8;
 const OUTPUT_LIMIT = 64 * 1024;
 const REMEMBERED_STOPS = 1000;
 const DISK_POLL_MS = 200;
+const DELETE_ATTEMPTS = 10;
 /** How long after the helper's own time limit it is ended from here. */
 const HELPER_GRACE_MS = 10_000;
 
@@ -39,8 +40,17 @@ export class NativeError extends Error {
 }
 
 /** Deletes a folder a program wrote in. A link or junction is removed, never followed. */
-export function removeFolder(folder) {
-  return rm(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+export async function removeFolder(folder) {
+  // Tried again for a few seconds, as a scanner can hold a new file. Not rm's own maxRetries:
+  // those multiply with each level of folders, and one stuck file would take minutes.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await rm(folder, { recursive: true, force: true });
+    } catch (error) {
+      if (attempt === DELETE_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, attempt * 100));
+    }
+  }
 }
 
 /**
@@ -71,8 +81,9 @@ export async function overLimit(folder, { diskMb, files, freeMb }) {
     return true;
   }
   if (!(await within(folder))) return true;
-  const disk = await statfs(folder);
-  return disk.bavail * disk.bsize < freeMb * 1024 * 1024;
+  // A program can delete its own folder. What cannot be measured counts as over.
+  const disk = await statfs(folder).catch(() => null);
+  return !disk || disk.bavail * disk.bsize < freeMb * 1024 * 1024;
 }
 
 /** The first 64 KB of both streams together, as the browser runners keep it. */
@@ -149,7 +160,7 @@ export function createNative({
   async function prepareRoot() {
     for (const name of await readdir(temp)) {
       const pid = Number(/^scodes-native-(\d+)$/.exec(name)?.[1]);
-      if (pid && (pid === process.pid || !isAlive(pid))) await removeFolder(path.join(temp, name)).catch(() => {});
+      if (pid && (pid === process.pid || !isAlive(pid))) await discard(path.join(temp, name));
     }
     await mkdir(root, { recursive: true });
   }
@@ -180,12 +191,15 @@ export function createNative({
     let watch;
     const look = () => {
       watch = setTimeout(() => {
-        looking = overLimit(work, limits).then((over) => {
-          if (over) {
-            full = true;
-            end();
-          } else if (!exited) look();
-        });
+        // Nothing here may reject: an unhandled rejection would end the launcher.
+        looking = overLimit(work, limits)
+          .catch(() => true)
+          .then((over) => {
+            if (over) {
+              full = true;
+              end();
+            } else if (!exited) look();
+          });
       }, DISK_POLL_MS);
     };
     if (watched) look();
@@ -293,7 +307,8 @@ export function createNative({
   async function usable(language) {
     const info = await detect(language);
     if (!info.found) throw new NativeError(503, info.reason ?? "No compiler was found.");
-    const reason = broken ?? (await ready());
+    // Looked at again after, because starting up can be what finds a folder that will not go.
+    const reason = broken ?? (await ready()) ?? broken;
     if (reason) throw new NativeError(503, reason);
     return toolchains[language];
   }
@@ -344,6 +359,8 @@ export function createNative({
     const work = await folder("run");
     try {
       if (!built) await writeFile(path.join(work, toolchain.source), code);
+      // Compiling may have left a folder behind, which a program must not get to read.
+      if (broken) throw new NativeError(503, broken);
       const step = toolchain.run(built?.folder ?? work);
       return judge(
         await sandboxed(work, {

@@ -181,6 +181,38 @@ describe.skipIf(process.platform !== "win32")("running natively", { timeout: 60_
     expect(Date.now() - started).toBeLessThan(20_000);
   });
 
+  test("survives a program that deletes its own run folder", async () => {
+    await start({ limits: { freeMb: 1 } });
+
+    await expect(run(script("vanish"))).resolves.toMatchObject({ status: "error", stdout: "gone" });
+    await expect(run(script("echo"), { input: "after" })).resolves.toMatchObject({ stdout: "after" });
+  });
+
+  test("runs nothing when a folder left behind cannot be deleted", async () => {
+    const dead = spawn(process.execPath, ["-e", ""]);
+    await new Promise((resolve) => dead.on("exit", resolve));
+    const stale = path.join(workspace, `scodes-native-${dead.pid}`);
+    await mkdir(stale);
+    await writeFile(path.join(stale, "kept.txt"), "x");
+    const user = `${process.env.USERDOMAIN}\\${process.env.USERNAME}`;
+    execFileSync("icacls", [stale, "/deny", `${user}:(OI)(CI)(DE,DC)`]);
+    try {
+      await start();
+
+      await expect(run(script("echo"))).rejects.toMatchObject({
+        status: 503,
+        message: expect.stringContaining("could not be deleted"),
+      });
+    } finally {
+      execFileSync("icacls", [stale, "/remove:d", user, "/t"]);
+      await removeFolder(stale);
+    }
+  });
+
+  test("counts a missing folder as over the limit, without failing", async () => {
+    await expect(overLimit(path.join(workspace, "not-there"), { diskMb: 1, files: 1, freeMb: 0 })).resolves.toBe(true);
+  });
+
   test("counts a folder it cannot list as over the limit", async () => {
     const folder = await mkdtemp(path.join(workspace, "hidden-"));
     const inner = path.join(folder, "inner");
