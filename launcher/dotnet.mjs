@@ -120,8 +120,8 @@ export function createDotnet({ folders = defaultFolders(), host = HOST, home = o
     // .NET is there, so the learner must not be asked to install it.
     if (info.found && !existsSync(path.join(host, "host.dll"))) {
       found = undefined;
-      const { needsAgreement, ...there } = info;
-      return { ...there, reason: "The C# part of this copy of S.Code.S has not been built, so it cannot use .NET yet." };
+      const { version, path: program, folder } = info;
+      return { found: true, version, path: program, folder, reason: "The C# part of this copy of S.Code.S has not been built, so it cannot use .NET yet." };
     }
     found = info.found ? info : undefined;
     return info;
@@ -147,6 +147,16 @@ export function createDotnet({ folders = defaultFolders(), host = HOST, home = o
       if (!info.found || info.reason) return;
       agreed.add(info.folder);
       await detect();
+    },
+    /** Takes the agreement back. */
+    forget() {
+      agreed.clear();
+      found = undefined;
+    },
+    /** Every .NET folder that could hold the sandbox's permission, whether or not it is usable now. */
+    async grantable() {
+      const real = folders.filter((entry) => path.isAbsolute(entry)).map(resolve);
+      return [...new Set(real)].filter((folder) => folder && isDotnetRoot(folder, home));
     },
     compile: (_work, support) => step(support, "compile", "Program.cs", "program.dll"),
     run: (folder, support) => step(support, "run", path.join(folder, "program.dll")),

@@ -7,6 +7,8 @@ export type CompilerInfo = {
   found: boolean;
   usable: boolean;
   needsAgreement?: boolean;
+  /** The sandbox holds a permission on a folder of this compiler, from this launch or an earlier one. */
+  granted?: boolean;
   version?: string;
   path?: string;
   /** The folder the sandbox would be allowed to read, once the learner agrees. */
@@ -50,10 +52,17 @@ export async function chooseRunner(language: Language, send: Send = fetch): Prom
   return { via: "browser", ...(compiler ? { compiler } : {}) };
 }
 
-/** The learner agreed: the launcher may now read this language's compiler folder. */
-export async function allowCompiler(language: Language, send: Send = fetch): Promise<void> {
-  const response = await send("/api/allow", POST({ language }));
+async function tell(url: string, language: Language, send: Send, failure: string): Promise<void> {
+  const response = await send(url, POST({ language }));
   if (response.ok) return;
   const body = (await response.json().catch(() => ({}))) as { message?: string };
-  throw new Error(body.message ?? "The compiler could not be allowed.");
+  throw new Error(body.message ?? failure);
 }
+
+/** The learner agreed: the launcher may now read this language's compiler folder. */
+export const allowCompiler = (language: Language, send: Send = fetch) =>
+  tell("/api/allow", language, send, "The compiler could not be allowed.");
+
+/** The learner took it back: the launcher forgets the agreement and removes the folder permission. */
+export const revokeCompiler = (language: Language, send: Send = fetch) =>
+  tell("/api/revoke", language, send, "The permission could not be removed.");

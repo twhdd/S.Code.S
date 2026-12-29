@@ -1,6 +1,8 @@
 // Runs one program in a Windows AppContainer and writes what happened to a report file.
 // scs-sandbox.exe --report <file> --work <dir> [--read <dir>]... [--path <dir>]... --timeout-ms <n>
 //   --memory-mb <n> --processes <n> -- <program> [args...]
+// scs-sandbox.exe --granted <dir>...   prints 1 or 0 for each folder: does it hold our permission
+// scs-sandbox.exe --revoke <dir>...    removes that permission; neither of these starts a program
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -55,6 +57,21 @@ internal static class Sandbox
 {
     private static int Main(string[] args)
     {
+        if (args.Length > 1 && (args[0] == "--granted" || args[0] == "--revoke"))
+        {
+            var folders = new List<string>(args);
+            folders.RemoveAt(0);
+            try
+            {
+                Console.Out.Write(Container.Permissions(folders, args[0] == "--revoke"));
+                return 0;
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine("error " + error.Message);
+                return 2;
+            }
+        }
         // --report comes first, so that a bad later argument can still be reported.
         if (args.Length < 2 || args[0] != "--report")
         {

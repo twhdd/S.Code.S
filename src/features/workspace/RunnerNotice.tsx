@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { allowCompiler, type Choice } from "../../runner/choice";
+import { allowCompiler, type Choice, revokeCompiler } from "../../runner/choice";
 import type { Language } from "../../runner/protocol";
 import { recheckRunner } from "./runner";
 
@@ -21,7 +21,7 @@ const COMPILERS: Partial<Record<Language, { name: string; wanted: string; grant:
     name: "GCC",
     wanted: "the GCC compiler",
     grant: (folder) =>
-      `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it.`,
+      `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
     steps: (
       <>
         <li>
@@ -38,7 +38,7 @@ const COMPILERS: Partial<Record<Language, { name: string; wanted: string; grant:
     name: ".NET",
     wanted: ".NET 10",
     grant: (folder) =>
-      `let your programs read everything inside ${folder}. Where Windows does not already allow that, S.Code.S adds a permission that stays until you remove it.`,
+      `let your programs read everything inside ${folder}. Where Windows does not already allow that, S.Code.S adds a permission that stays until you remove it here.`,
     steps: <li>Install .NET 10 from {download(DOTNET, "Microsoft's download page")} and keep its default folder.</li>,
   },
 };
@@ -57,9 +57,9 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
   const tool = COMPILERS[language];
   if (!choice || !compiler || !tool) return null;
 
-  async function allow() {
+  async function change(act: typeof allowCompiler) {
     try {
-      await allowCompiler(language);
+      await act(language);
       setError("");
       onChange(await recheckRunner(language));
     } catch (failure) {
@@ -79,7 +79,7 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
             {tool.name} {compiler.version} was found at {compiler.path}. To run with it, {tool.grant(compiler.folder ?? "")}{" "}
             Until you allow it, your code runs in the browser.
           </p>
-          <Button className="mt-2" onClick={allow}>
+          <Button className="mr-2 mt-2" onClick={() => change(allowCompiler)}>
             Allow and use {tool.name}
           </Button>
         </>
@@ -87,7 +87,7 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
       {choice.via === "browser" && compiler.found && !compiler.needsAgreement && (
         <>
           <p>Your code runs in the browser: {compiler.reason ?? `the PC's ${tool.name} cannot be used.`}</p>
-          <Button variant="quiet" className="mt-2" onClick={check}>
+          <Button variant="quiet" className="mr-2 mt-2" onClick={check}>
             Check again
           </Button>
         </>
@@ -100,10 +100,15 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
             <li>Come back here and press Check again.</li>
           </ol>
           {compiler.reason && <p className="mt-2 text-ink-muted">{compiler.reason}</p>}
-          <Button variant="quiet" className="mt-2" onClick={check}>
+          <Button variant="quiet" className="mr-2 mt-2" onClick={check}>
             Check again
           </Button>
         </>
+      )}
+      {(compiler.granted || choice.via === "native") && (
+        <Button variant="quiet" className="mt-2" onClick={() => change(revokeCompiler)}>
+          {compiler.granted ? "Remove permission" : `Stop using ${tool.name}`}
+        </Button>
       )}
       {error && (
         <p role="alert" className="mt-2 font-bold text-fail">

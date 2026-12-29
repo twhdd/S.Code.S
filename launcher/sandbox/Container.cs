@@ -16,18 +16,7 @@ internal static class Container
 
     public static string Run(Options options)
     {
-        // One helper sets up at a time: Windows fails some calls when several do it at once. A sandboxed
-        // program cannot open this lock, and Windows frees it if the helper that holds it ends.
-        var setup = new Mutex(false, Name + ".setup");
-        try
-        {
-            setup.WaitOne();
-        }
-        catch (AbandonedMutexException)
-        {
-            // Its holder ended. The lock is ours now, and each step below is checked again.
-        }
-
+        Mutex setup = Lock();
         string work = Existing(options.Work);
         IntPtr sid = Profile();
         var identity = new SecurityIdentifier(sid);
@@ -36,6 +25,80 @@ internal static class Container
         // The AppContainer's own temp folder: GCC writes there, and Windows does not create it.
         Directory.CreateDirectory(Path.Combine(work, "Packages", Name, "AC", "Temp"));
         return Start(options, work, sid, setup);
+    }
+
+    /// <summary>
+    /// For each folder, "1" if it holds our own entry and "0" if not. With revoke, that entry is removed
+    /// first. Only ever our own SID's entries, and a folder without one is not written to.
+    /// </summary>
+    public static string Permissions(IList<string> folders, bool revoke)
+    {
+        IntPtr sid;
+        Marshal.ThrowExceptionForHR(Win32.DeriveAppContainerSidFromAppContainerName(Name, out sid));
+        var identity = new SecurityIdentifier(sid);
+        var held = new StringBuilder();
+        var failed = new StringBuilder();
+        // Only removing takes the lock: looking must not wait behind a run that is setting up.
+        Mutex setup = revoke ? Lock() : null;
+        try
+        {
+            foreach (string folder in folders)
+            {
+                // One folder that cannot be read or changed must not keep the entry on the others.
+                bool ours = false;
+                try
+                {
+                    var info = new DirectoryInfo(Path.GetFullPath(folder));
+                    ours = info.Exists && Holds(info, identity, false);
+                    if (ours && revoke)
+                    {
+                        DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
+                        security.PurgeAccessRules(identity);
+                        // Windows takes the inherited copies below the folder away with it.
+                        info.SetAccessControl(security);
+                        if (Holds(info, identity, true)) throw new IOException("the permission is still there");
+                        ours = false;
+                    }
+                }
+                catch (Exception error)
+                {
+                    if (revoke) failed.Append(folder + ": " + error.Message + " ");
+                }
+                held.Append(ours ? '1' : '0');
+            }
+        }
+        finally
+        {
+            if (setup != null) setup.ReleaseMutex();
+        }
+        if (failed.Length > 0) throw new IOException(failed.ToString());
+        return held.ToString();
+    }
+
+    private static bool Holds(DirectoryInfo info, SecurityIdentifier identity, bool inherited)
+    {
+        DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
+        foreach (FileSystemAccessRule rule in security.GetAccessRules(true, inherited, typeof(SecurityIdentifier)))
+        {
+            if (rule.IdentityReference.Equals(identity)) return true;
+        }
+        return false;
+    }
+
+    // One helper changes permissions at a time: Windows fails some calls when several do it at once. A
+    // sandboxed program cannot open this lock, and Windows frees it if the helper that holds it ends.
+    private static Mutex Lock()
+    {
+        var setup = new Mutex(false, Name + ".setup");
+        try
+        {
+            setup.WaitOne();
+        }
+        catch (AbandonedMutexException)
+        {
+            // Its holder ended. The lock is ours now, and each step is checked again.
+        }
+        return setup;
     }
 
     private static string Existing(string folder)

@@ -95,6 +95,17 @@ export function createGcc({ folders = defaultFolders(), minimum = MINIMUM_GCC } 
       const info = await detect();
       if (info.found) agreed.add(info.folder);
     },
+    /** Takes the agreement back. */
+    forget() {
+      agreed.clear();
+      found = undefined;
+    },
+    /** Every folder of a GCC that could hold the sandbox's permission, whether or not it is usable now. */
+    async grantable() {
+      const roots = [...new Set(folders.filter((bin) => path.isAbsolute(bin)).map((bin) => path.dirname(bin)))];
+      const own = await Promise.all(roots.map(isToolchainRoot));
+      return roots.filter((_, index) => own[index]);
+    },
     compile() {
       if (!found || found.needsAgreement) throw new Error("The learner has not agreed to read the compiler folder.");
       return {

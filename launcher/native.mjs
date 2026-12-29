@@ -1,13 +1,16 @@
 // Compiles and runs learner code with the PC's compilers, only ever inside the sandbox helper.
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, rm, statfs, writeFile } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, statfs, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
 
 export const NATIVE_LANGUAGES = ["java", "csharp", "cpp"];
 
@@ -28,6 +31,8 @@ const OUTPUT_LIMIT = 64 * 1024;
 const REMEMBERED_STOPS = 1000;
 const DISK_POLL_MS = 200;
 const DELETE_ATTEMPTS = 10;
+/** The longest looking at folder permissions may take. */
+const PERMISSION_MS = 30_000;
 /** How long after the helper's own time limit it is ended from here. */
 const HELPER_GRACE_MS = 10_000;
 
@@ -134,6 +139,8 @@ export function createNative({
   bin = fileURLToPath(new URL("./sandbox/bin", import.meta.url)),
   temp = tmpdir(),
   limits: overrides = {},
+  /** A file listing the folders granted, so they can be revoked after PATH or a compiler changes. */
+  record,
 } = {}) {
   const limits = { ...DEFAULT_LIMITS, ...overrides };
   const root = path.join(temp, `scodes-native-${process.pid}`);
@@ -144,6 +151,8 @@ export function createNative({
   let cache;
   let broken;
   const supports = new Map();
+  /** The removal in hand, which agreeing waits for. */
+  let revoking = Promise.resolve();
   let closed = false;
 
   const folder = (prefix) => mkdtemp(path.join(root, `${prefix}-`));
@@ -242,6 +251,51 @@ export function createNative({
     return result(code[1] === "0" ? "ok" : "error", kept);
   }
 
+  /**
+   * The helper's "--granted" or "--revoke" for these folders. It starts no program, so it needs neither
+   * the start-up probe nor a run folder, and a permission can be removed when those fail.
+   */
+  async function permissions(mode, folders) {
+    if (!folders.length) return "";
+    // Ending a removal part way could leave copies below a folder, so only looking has a time limit.
+    const timeout = mode === "--revoke" ? 0 : PERMISSION_MS;
+    const { stdout } = await execFileAsync(path.join(bin, "scs-sandbox.exe"), [mode, ...folders], { windowsHide: true, timeout });
+    return stdout;
+  }
+
+  /** Whether the sandbox still holds a permission on a folder of this compiler, as read from the disk. */
+  async function granted(language) {
+    // Without the helper nothing was granted this launch, and removing says that it cannot.
+    if (!existsSync(path.join(bin, "scs-sandbox.exe"))) return false;
+    try {
+      return (await permissions("--granted", await grantable(language))).includes("1");
+    } catch (error) {
+      console.error(`Could not read the ${language} folder's permissions:`, error);
+      return false;
+    }
+  }
+
+  /** Takes the learner's agreement back, and the permission the sandbox got for it. */
+  function revoke(language) {
+    const toolchain = toolchains[language];
+    if (!toolchain?.forget) return Promise.resolve();
+    // In turn with the jobs: a run in progress may still be reading the folder, or adding the permission.
+    const done = tail.then(async () => {
+      // First, so that nothing runs natively even if removing fails.
+      toolchain.forget();
+      try {
+        await permissions("--revoke", await grantable(language));
+        const { [language]: removed, ...others } = await recorded();
+        if (removed) await writeRecord(others);
+      } catch (error) {
+        console.error(`Could not remove the ${language} permission:`, error);
+        throw new NativeError(500, "The permission could not be removed. Details are in the launcher window.");
+      }
+    });
+    tail = revoking = done.catch(() => {});
+    return done;
+  }
+
   /** Gives back why the sandbox cannot be used, or null when it blocks what it should. */
   async function probe() {
     if (process.platform !== "win32") return "Native compilers are only supported on Windows.";
@@ -317,6 +371,38 @@ export function createNative({
     return toolchains[language];
   }
 
+  async function recorded() {
+    if (!record) return {};
+    try {
+      return JSON.parse(await readFile(record, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") console.error("Could not read the list of granted folders:", error);
+      return {};
+    }
+  }
+
+  async function writeRecord(list) {
+    await mkdir(path.dirname(record), { recursive: true });
+    await writeFile(record, JSON.stringify(list));
+  }
+
+  /** Notes a compiler's folders before the sandbox is asked to read them. Our own run folders are not. */
+  async function remember(language, folders) {
+    if (!record) return;
+    const theirs = folders.filter((dir) => !dir.startsWith(root));
+    // Past any junction: that is where the permission lands.
+    const real = await Promise.all(theirs.map((dir) => realpath(dir)));
+    const list = await recorded();
+    const all = [...new Set([...(list[language] ?? []), ...real])];
+    if (all.length > (list[language]?.length ?? 0)) await writeRecord({ ...list, [language]: all });
+  }
+
+  /** Every folder that could hold this language's permission. */
+  async function grantable(language) {
+    const own = (await toolchains[language]?.grantable?.()) ?? [];
+    return [...new Set([...((await recorded())[language] ?? []), ...own])];
+  }
+
   /** A toolchain's own files, copied once to where a lasting permission on the app's folder is not needed. */
   async function supportFor(toolchain) {
     if (!toolchain.support) return undefined;
@@ -337,9 +423,11 @@ export function createNative({
     const work = await folder("build");
     try {
       await writeFile(path.join(work, toolchain.source), code);
+      const step = toolchain.compile(work, support);
+      await remember(language, step.read ?? []);
       const run = await sandboxed(work, {
         processes: COMPILE_PROCESSES,
-        ...toolchain.compile(work, support),
+        ...step,
         timeoutMs: limits.compileMs,
         memoryMb: limits.compileMemoryMb,
         signal,
@@ -378,6 +466,7 @@ export function createNative({
       // Compiling may have left a folder behind, which a program must not get to read.
       if (broken) throw new NativeError(503, broken);
       const step = toolchain.run(built?.folder ?? work, support);
+      await remember(language, step.read ?? []);
       return judge(
         await sandboxed(work, {
           processes: 1,
@@ -436,12 +525,16 @@ export function createNative({
           const info = await detect(language);
           const reason = info.reason ?? (info.found ? (broken ?? (await ready())) : undefined);
           const usableNow = info.found && !info.needsAgreement && !reason;
-          return { language, ...info, usable: usableNow, ...(reason ? { reason } : {}) };
+          const held = (await granted(language)) ? { granted: true } : {};
+          return { language, ...info, usable: usableNow, ...held, ...(reason ? { reason } : {}) };
         }),
       );
     },
+    revoke,
     /** The learner agreed that the sandbox may read this language's compiler folder. */
     async allow(language) {
+      // Or the removal would take this agreement away as well.
+      await revoking;
       const info = await detect(language);
       if (!info.found || info.reason) throw new NativeError(503, info.reason ?? "No compiler was found.");
       const reason = broken ?? (await ready());

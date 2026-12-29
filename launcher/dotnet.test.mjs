@@ -113,7 +113,8 @@ describe("finding .NET", () => {
     // Not "not found": the page would ask the learner to install the .NET they already have.
     expect(info).toEqual({ found: true, version: "10.0.1", path: path.join(folder, "dotnet.exe"), folder, reason });
 
-    const native = createNative({ temp: workspace, toolchains: { csharp: dotnet } });
+    // Its own empty bin: another test file rebuilds the helper in the default one while this runs.
+    const native = createNative({ bin: path.join(workspace, "no-bin"), temp: workspace, toolchains: { csharp: dotnet } });
     const listed = (await native.compilers()).find((entry) => entry.language === "csharp");
     expect(listed).toMatchObject({ found: true, usable: false, reason });
     await expect(native.allow("csharp")).rejects.toMatchObject({ status: 503, message: reason });

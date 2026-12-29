@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createDotnet } from "./dotnet.mjs";
@@ -25,7 +26,8 @@ async function main() {
     throw new Error('The app has not been built yet. Run "npm run build", then try again.');
   }
   // C++ and C# use the PC's own compilers once the learner agrees; Java is not wired yet.
-  const native = createNative({ toolchains: { cpp: createGcc(), csharp: createDotnet() } });
+  const record = path.join(process.env.LOCALAPPDATA ?? os.homedir(), "SCodes", "granted-folders.json");
+  const native = createNative({ toolchains: { cpp: createGcc(), csharp: createDotnet() }, record });
   const app = await startServer({ root, port: readPort(), native });
   console.log(`S.Code.S is running at ${app.url}`);
   console.log("Open that address in your browser. Press Ctrl+C here to stop.");

@@ -4,7 +4,7 @@ import { NATIVE_LANGUAGES, NativeError } from "./native.mjs";
 const BODY_LIMIT = 1024 * 1024;
 const RUN_ID = /^[A-Za-z0-9-]{8,64}$/;
 
-const METHODS = { "/api/compilers": "GET", "/api/run": "POST", "/api/stop": "POST", "/api/allow": "POST" };
+const METHODS = { "/api/compilers": "GET", "/api/run": "POST", "/api/stop": "POST", "/api/allow": "POST", "/api/revoke": "POST" };
 
 const isText = (value) => typeof value === "string";
 const isRunId = (value) => isText(value) && RUN_ID.test(value);
@@ -54,7 +54,8 @@ async function answer(native, pathname, body, signal) {
     return {};
   }
   check(isLanguage(body.language));
-  await native.allow(body.language);
+  if (pathname === "/api/revoke") await native.revoke(body.language);
+  else await native.allow(body.language);
   return {};
 }
 
