@@ -19,7 +19,7 @@ flowchart LR
   C[Course files] -->|build time| A
 ```
 
-Java is planned and has no runner yet.
+Java has no runner in the browser. On Windows, a compiler already on the PC runs C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows).
 
 ## Decisions
 
@@ -57,9 +57,10 @@ src/
   runner/       sandbox, workers, language adapters, check engine
   storage/      IndexedDB access, reward rules, export and import
 content/courses/  lessons, projects, challenges and cheat sheets
-runtimes/csharp/  the .NET host that compiles and runs C#
+runtimes/csharp/  the .NET host that compiles and runs C# in the browser
+runtimes/csharp-native/  the same host, run with the PC's .NET
 tools/            build scripts
-launcher/         local server for the download
+launcher/         local server for the download; launcher/sandbox/ is the Windows sandbox helper
 ```
 
 The content validator is in `src/features/content/`.
@@ -79,6 +80,28 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 - The launcher sends `localhost` to `127.0.0.1`, so progress is saved under one address.
 - `npm run build` bundles `src/runner/` and copies the pinned runtimes into `public/runner/`, which Git ignores.
 
+## Native compilers (Windows)
+
+When a compiler is on the PC, the launcher runs C++, C# or Java with it instead of the browser runner. Otherwise, or elsewhere, the browser runners stay as they are.
+
+- `launcher/sandbox/` is a helper that Windows' own `csc.exe` builds. It runs each program in an AppContainer with no capabilities and in a job object, in a fresh run folder that is deleted afterwards.
+- A start-up probe must show that a program cannot read or write outside its folder, or connect to the network. If it does not, nothing runs natively.
+- `/api` answers only on 127.0.0.1, and each POST needs the app's own origin and a JSON body.
+- The sandbox reads a compiler's folder only after the learner agrees on the page. Granted folders are listed in `%LOCALAPPDATA%\SCodes\granted-folders.json`; "Remove permission" takes the grant back.
+- Learner code never reaches saved progress. `tools/package.mjs` ships the helper and the C# host, and refuses to package without them.
+
+Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run from a copy outside the repo, finds GCC and .NET, and runs a C++ and a C# program in the sandbox. The full unit suite (536 passed, 13 skipped) and the Playwright suite (423 passed in Chromium, Firefox and WebKit) pass with this change.
+
+Not verified:
+
+- Java: this PC has no JDK, so `javac` and `java` have never run in the sandbox.
+- A PC with .NET outside Program Files, or with only the runtime.
+- "Remove permission" clicked in a browser; it is tested through `/api/revoke` only.
+- Firefox and WebKit for native runs; Smart App Control, since the helper is unsigned.
+- One C# course program (`bundle-price`) failed once in an earlier full run, not reproduced since. It passed in the full run for this change.
+
+Held for the owner: the JDK and llvm-mingw downloads; per-user JDK installs; the `g++ --version` run outside the sandbox (`launcher/gcc.mjs`); the C runner design; the grant on `C:\msys64\ucrt64`, which stays until removed.
+
 ## Limits
 
 - Python's first load takes several megabytes and a few seconds; later loads are cached.
@@ -91,6 +114,7 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 ## Build steps around Next.js
 
 - `tools/build-csharp.mjs` publishes `runtimes/csharp` for the browser. It needs the .NET 10 SDK and its `wasm-tools` workload.
+- `tools/build-sandbox.mjs` and `tools/build-csharp-host.mjs` build the Windows sandbox helper and the native C# host. `npm start` runs both; without them native compilers stay off. `tools/package.mjs` ships them with the app and refuses to package without them.
 - `tools/build-editor.mjs` bundles Monaco into `public/editor/`. Lesson pages load it on demand; if it fails, they show a plain text box.
 - `tools/flatten-export.mjs` renames page preload files that a Windows build writes into folders, which would otherwise answer 404.
 - `npm audit` reports Monaco's DOMPurify (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j). Both need the `SAFE_FOR_TEMPLATES` option, which Monaco does not set. Recheck when upgrading Monaco; `npm audit fix --force` would downgrade it.

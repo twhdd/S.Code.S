@@ -42,6 +42,10 @@ Known limit: if saving fails in one tab while another tab saves newer code for t
 
 M2a and M2b come early because they carry the most technical risk. If a runtime cannot work inside the sandbox, the architecture changes before anything depends on it. M3 can start after M2a. A language that fails M2b is held back without delaying the others.
 
+## Next: native compilers
+
+Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET) and Java (the PC's JDK, untested here: no JDK on this PC), and the package. Held for the owner: the JDK and llvm-mingw downloads, push and merge, `README.md`, and the C runner design ([spec](specs/2026-12-29-c-runner-design.md) is in `docs/` and not yet tracked, so it is not linked from here). Open after this: the C runner once approved; the per-user JDK decision; the `g++ --version` check outside the sandbox. The list is in [BACKLOG.md](BACKLOG.md).
+
 ## Content for version 1
 
 All lessons, examples and projects are written for S.Code.S.

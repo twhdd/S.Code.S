@@ -33,3 +33,39 @@ test("the unpacked release serves the app with nothing else installed", async ()
     await rm(work, { recursive: true, force: true, maxRetries: 3 });
   }
 }, 30_000);
+
+const NATIVE_FILES = [
+  "launcher/sandbox/bin/scs-sandbox.exe",
+  "launcher/sandbox/bin/probe.exe",
+  "runtimes/csharp-native/bin/host.dll",
+  "runtimes/csharp-native/bin/ref",
+];
+
+test.skipIf(process.platform !== "win32")("the release carries the sandbox helper and the C# host where the launcher looks", async () => {
+  const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
+  try {
+    const out = path.join(work, "out");
+    await mkdir(out);
+    await writeFile(path.join(out, "index.html"), "<h1>built app</h1>");
+    const { folder } = await packageRelease({ out, dist: path.join(work, "dist") });
+    for (const file of NATIVE_FILES) expect(existsSync(path.join(folder, file)), file).toBe(true);
+  } finally {
+    await rm(work, { recursive: true, force: true, maxRetries: 3 });
+  }
+}, 120_000);
+
+test.skipIf(process.platform !== "win32")("packaging refuses to ship without the sandbox helper", async () => {
+  const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
+  try {
+    const out = path.join(work, "out");
+    const root = path.join(work, "root");
+    await mkdir(out);
+    await mkdir(root);
+    await writeFile(path.join(out, "index.html"), "<h1>built app</h1>");
+    await writeFile(path.join(root, "package.json"), JSON.stringify({ version: "0.1.0" }));
+    await expect(packageRelease({ out, root, dist: path.join(work, "dist") })).rejects.toThrow(/npm start/);
+    expect(existsSync(path.join(work, "dist"))).toBe(false);
+  } finally {
+    await rm(work, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
