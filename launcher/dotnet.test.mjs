@@ -103,11 +103,24 @@ describe("finding .NET", () => {
     await expect(find([folder])).resolves.toMatchObject({ found: false, reason: expect.stringContaining(folder) });
   });
 
-  test("says so when S.Code.S's own C# part has not been built", async () => {
-    const folders = [await install("unbuilt", ["10.0.1"])];
-    const info = await createDotnet({ folders, host: path.join(workspace, "nowhere"), home }).detect();
+  test("says .NET is there but unusable when S.Code.S's own C# part has not been built", async () => {
+    const folder = await install("unbuilt", ["10.0.1"]);
+    const dotnet = createDotnet({ folders: [folder], host: path.join(workspace, "nowhere"), home });
+    const reason = expect.stringMatching(/built/);
 
-    expect(info).toMatchObject({ found: false, reason: expect.stringMatching(/built/) });
+    const info = await dotnet.detect();
+
+    // Not "not found": the page would ask the learner to install the .NET they already have.
+    expect(info).toEqual({ found: true, version: "10.0.1", path: path.join(folder, "dotnet.exe"), folder, reason });
+
+    const native = createNative({ temp: workspace, toolchains: { csharp: dotnet } });
+    const listed = (await native.compilers()).find((entry) => entry.language === "csharp");
+    expect(listed).toMatchObject({ found: true, usable: false, reason });
+    await expect(native.allow("csharp")).rejects.toMatchObject({ status: 503, message: reason });
+    const job = { language: "csharp", code: "", input: "", id: "unbuilt-run-1" };
+    await expect(native.run(job)).rejects.toMatchObject({ status: 503, message: reason });
+    expect(() => dotnet.run(workspace, "copy")).toThrow(/agree/);
+    await native.close();
   });
 
   test("names no folder to the sandbox before the learner agrees, and never the parent", async () => {

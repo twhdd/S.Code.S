@@ -116,9 +116,12 @@ export function createDotnet({ folders = defaultFolders(), host = HOST, home = o
   }
 
   async function detect() {
-    let info = look();
+    const info = look();
+    // .NET is there, so the learner must not be asked to install it.
     if (info.found && !existsSync(path.join(host, "host.dll"))) {
-      info = { found: false, reason: "The C# part of S.Code.S has not been built. Start it with npm start." };
+      found = undefined;
+      const { needsAgreement, ...there } = info;
+      return { ...there, reason: "The C# part of this copy of S.Code.S has not been built, so it cannot use .NET yet." };
     }
     found = info.found ? info : undefined;
     return info;
@@ -141,7 +144,7 @@ export function createDotnet({ folders = defaultFolders(), host = HOST, home = o
     detect,
     async allow() {
       const info = await detect();
-      if (!info.found) return;
+      if (!info.found || info.reason) return;
       agreed.add(info.folder);
       await detect();
     },

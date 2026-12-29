@@ -308,7 +308,8 @@ export function createNative({
   /** The toolchain to use, or an error that says why there is none. */
   async function usable(language) {
     const info = await detect(language);
-    if (!info.found) throw new NativeError(503, info.reason ?? "No compiler was found.");
+    // A compiler that was found but cannot be used says why.
+    if (!info.found || info.reason) throw new NativeError(503, info.reason ?? "No compiler was found.");
     if (info.needsAgreement) throw new NativeError(403, "Agree before S.Code.S reads the compiler folder.");
     // Looked at again after, because starting up can be what finds a folder that will not go.
     const reason = broken ?? (await ready()) ?? broken;
@@ -433,7 +434,7 @@ export function createNative({
       return Promise.all(
         NATIVE_LANGUAGES.map(async (language) => {
           const info = await detect(language);
-          const reason = info.found ? (broken ?? (await ready())) : info.reason;
+          const reason = info.reason ?? (info.found ? (broken ?? (await ready())) : undefined);
           const usableNow = info.found && !info.needsAgreement && !reason;
           return { language, ...info, usable: usableNow, ...(reason ? { reason } : {}) };
         }),
@@ -442,7 +443,7 @@ export function createNative({
     /** The learner agreed that the sandbox may read this language's compiler folder. */
     async allow(language) {
       const info = await detect(language);
-      if (!info.found) throw new NativeError(503, info.reason ?? "No compiler was found.");
+      if (!info.found || info.reason) throw new NativeError(503, info.reason ?? "No compiler was found.");
       const reason = broken ?? (await ready());
       if (reason) throw new NativeError(503, reason);
       await toolchains[language].allow?.();
