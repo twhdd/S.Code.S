@@ -24,6 +24,7 @@ const WORKERS: Partial<Record<Language, string>> = {
   python: "python.worker.js",
   sql: "sql.worker.js",
   cpp: "cpp.worker.js",
+  c: "c.worker.js",
   csharp: "csharp.worker.js",
 };
 /** These start afresh for every run, so nothing carries over. */

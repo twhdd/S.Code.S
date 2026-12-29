@@ -63,7 +63,8 @@ describe.skipIf(process.platform !== "win32")("the local channel", { timeout: 60
   test("stops the run in hand", async () => {
     const run = runner();
     const running = run.run(cpp("hang\nx"));
-    await sleep(2000);
+    // A full run starts many sandboxed programs at once, so the first one can take several seconds to print.
+    await sleep(10_000);
 
     run.stop();
 

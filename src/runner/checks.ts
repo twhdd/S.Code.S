@@ -38,6 +38,7 @@ const SUPPORTED: Record<Language, CheckType[]> = {
   web: ["dom", "source"],
   java: ["output"],
   cpp: ["output"],
+  c: ["output"],
   csharp: ["output"],
 };
 

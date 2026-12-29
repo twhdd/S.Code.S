@@ -16,6 +16,26 @@ const download = (href: string, text: string) => (
   </a>
 );
 
+/** GCC for C and C++, which read the same folder, so the same wording and steps. */
+const GCC = {
+  name: "GCC",
+  wanted: "the GCC compiler",
+  browser: true,
+  grant: (folder: string) =>
+    `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
+  steps: (
+    <>
+      <li>
+        Install MSYS2 from {download(MSYS2, "msys2.org")} and keep its default folder, C:\msys64.
+      </li>
+      <li>Open &quot;MSYS2 UCRT64&quot; from the Start menu.</li>
+      <li>
+        Type <code>pacman -S mingw-w64-ucrt-x86_64-gcc</code>, press Enter and answer yes.
+      </li>
+    </>
+  ),
+};
+
 /**
  * What differs between the compilers: its name, what agreeing means and how to get it. `browser` says
  * whether the language still runs in the browser without the PC's compiler; Java has no browser runner.
@@ -23,24 +43,8 @@ const download = (href: string, text: string) => (
 const COMPILERS: Partial<
   Record<Language, { name: string; wanted: string; browser: boolean; grant: (folder: string) => string; steps: ReactNode }>
 > = {
-  cpp: {
-    name: "GCC",
-    wanted: "the GCC compiler",
-    browser: true,
-    grant: (folder) =>
-      `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
-    steps: (
-      <>
-        <li>
-          Install MSYS2 from {download(MSYS2, "msys2.org")} and keep its default folder, C:\msys64.
-        </li>
-        <li>Open &quot;MSYS2 UCRT64&quot; from the Start menu.</li>
-        <li>
-          Type <code>pacman -S mingw-w64-ucrt-x86_64-gcc</code>, press Enter and answer yes.
-        </li>
-      </>
-    ),
-  },
+  cpp: GCC,
+  c: GCC,
   csharp: {
     name: ".NET",
     wanted: ".NET 10",

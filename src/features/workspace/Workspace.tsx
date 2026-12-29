@@ -39,6 +39,7 @@ type Props = {
 /** What the result panel says while a language that is slow to start is working. */
 const BUSY_TEXT: Partial<Record<Language, string>> = {
   python: "Working. Python takes a moment to start the first time.",
+  c: "Compiling. C takes a moment to start the first time.",
   cpp: "Compiling. C++ takes a moment to start the first time.",
   csharp: "Compiling. C# takes a moment to start the first time.",
 };

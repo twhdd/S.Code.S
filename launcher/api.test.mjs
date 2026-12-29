@@ -83,6 +83,7 @@ describe.skipIf(process.platform !== "win32")("the /api requests", { timeout: 60
       ["java", false],
       ["csharp", false],
       ["cpp", true],
+      ["c", false],
     ]);
   });
 
@@ -171,7 +172,8 @@ describe.skipIf(process.platform !== "win32")("the /api requests", { timeout: 60
   test("stops a run, which answers with what it had printed", async () => {
     const body = hang();
     const running = send("/api/run", { body });
-    await sleep(2000);
+    // A full run starts many sandboxed programs at once, so the first one can take several seconds to print.
+    await sleep(10_000);
 
     expect((await send("/api/stop", { body: { id: body.id } })).status).toBe(200);
 

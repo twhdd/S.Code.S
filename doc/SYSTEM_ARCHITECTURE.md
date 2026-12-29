@@ -19,7 +19,7 @@ flowchart LR
   C[Course files] -->|build time| A
 ```
 
-Java has no runner in the browser. On Windows, a compiler already on the PC can run C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows). Java is built but has never run here, since this PC has no JDK.
+Java has no runner in the browser. On Windows, a compiler already on the PC can run C, C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows). Java is built but has never run here, since this PC has no JDK.
 
 ## Decisions
 
@@ -31,7 +31,7 @@ Java has no runner in the browser. On Windows, a compiler already on the PC can 
 | A4 | All runtimes and fonts are bundled. Native compilers on Windows are the PC's own and are never bundled | Works offline; no third-party requests |
 | A5 | Checks run on the device | With no certificates or rankings, a forged pass affects nobody else |
 | A6 | Course content in repository files | Reviewable in Git; contributors can send pull requests |
-| A7 | C++ and C# compile in the browser. Java has no browser runner. On Windows a compiler on the PC runs C++, C# and Java natively instead ([details](#native-compilers-windows)) | Keeps one design with no server. Tools, test results and open questions are in [RUNTIME_EVALUATION.md](RUNTIME_EVALUATION.md). |
+| A7 | C, C++ and C# compile in the browser. Java has no browser runner. On Windows a compiler on the PC runs C, C++, C# and Java natively instead ([details](#native-compilers-windows)) | Keeps one design with no server. Tools, test results and open questions are in [RUNTIME_EVALUATION.md](RUNTIME_EVALUATION.md). |
 
 A2, A3 and A5 replace the earlier PostgreSQL, Docker and server-grading design.
 
@@ -82,12 +82,12 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 
 ## Native compilers (Windows)
 
-When a usable compiler is on the PC, the launcher runs C++ or C# with it instead of the browser runner. Java has no browser runner, so it runs only with a JDK on the PC; without one, the page says why. Elsewhere, the browser runners stay as they are.
+When a usable compiler is on the PC, the launcher runs C, C++ or C# with it instead of the browser runner. C uses the PC's GCC and falls back to the browser's C compiler (the clang already shipped for C++, with `c.worker`) when there is no GCC or the learner has not agreed. Java has no browser runner, so it runs only with a JDK on the PC; without one, the page says why. Elsewhere, the browser runners stay as they are.
 
 - `launcher/sandbox/` is a helper that Windows' own `csc.exe` builds. It runs each program in an AppContainer with no capabilities and in a job object, in a fresh run folder that is deleted afterwards.
 - A start-up probe must show that a program cannot read or write outside its folder, or connect to the network. If it does not, nothing runs natively.
 - `/api` answers only on 127.0.0.1, and each POST needs the app's own origin and a JSON body.
-- The sandbox reads a compiler's folder only after the learner agrees on the page. Granted folders are listed in `%LOCALAPPDATA%\SCodes\granted-folders.json`; "Remove permission" takes the grant back.
+- The sandbox reads a compiler's folder only after the learner agrees on the page. Granted folders are listed in `%LOCALAPPDATA%\SCodes\granted-folders.json`; "Remove permission" takes the grant back. C and C++ read the same GCC folder, so they share one agreement: allowing or removing it through either language changes both.
 - Learner code never reaches saved progress. On Windows, `tools/package.mjs` ships the helper and the C# host, and refuses to package without them; `host.dll` still contains a build path with the owner's user name (not changed).
 
 Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run from a copy outside the repo, finds GCC and .NET, and runs a C++ and a C# program in the sandbox. The full unit suite (536 passed, 13 skipped) and the Playwright suite (423 passed in Chromium, Firefox and WebKit) pass with this change.
@@ -100,7 +100,9 @@ Not verified:
 - Firefox and WebKit for native runs; Smart App Control, since the helper is unsigned.
 - One C# course program (`bundle-price`) failed once in an earlier full run, not reproduced since. It passed in the full run for this change.
 
-Held for the owner: the JDK and llvm-mingw downloads; per-user JDK installs; the `g++ --version` run outside the sandbox (`launcher/gcc.mjs`); the C runner design; the grant on `C:\msys64\ucrt64`, which stays until removed.
+C (2026-12-30, plan `docs/superpowers/plans/2026-12-30-c-runner.md`, not tracked): the clang's C headers and library work with no extra flag, checked by a real run (`c.test.ts`). In the sandbox, a C program cannot open a file outside its folder, and a connect to a local listener never completes: the time limit ends it and the listener gets nothing (`gcc.test.mjs`). Not verified: C in the sandbox on a PC without GCC, and any C course, which is not designed yet.
+
+Held for the owner: the JDK and llvm-mingw downloads; per-user JDK installs; the `g++ --version` run outside the sandbox (`launcher/gcc.mjs`, now also `gcc.exe --version` for C); the C course's own design and whether it goes in `content/drafts/`; the grant on `C:\msys64\ucrt64`, which stays until removed.
 
 ## Limits
 

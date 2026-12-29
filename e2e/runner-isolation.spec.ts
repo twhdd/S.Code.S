@@ -111,6 +111,29 @@ test("cpp: a program cannot open files or call the page", async ({ page }) => {
   expect(call, call.stderr).toMatchObject({ status: "error", stdout: "" });
 });
 
+const cFiles = `#include <stdio.h>
+int main(void) {
+  const char *names[] = {"/etc/passwd", "progress.txt"};
+  for (int i = 0; i < 2; i++) printf("%s", fopen(names[i], "r") ? "reached " : "blocked ");
+  return 0;
+}`;
+
+const cHostCall = `#include <stdio.h>
+__attribute__((import_module("env"), import_name("fetch"))) void host_fetch(void);
+int main(void) { printf("ran"); host_fetch(); return 0; }`;
+
+// The same door as C++: WASI only, so no files and no host function beyond it.
+test("c: a program cannot open files or call the page", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto(`${bare.url}/`);
+  const files = await runInFrame(page, cFiles, "c", "main.c");
+  expect(files, files.stderr).toMatchObject({ status: "ok", stdout: "blocked blocked " });
+
+  await page.reload();
+  const call = await runInFrame(page, cHostCall, "c", "main.c");
+  expect(call, call.stderr).toMatchObject({ status: "error", stdout: "" });
+});
+
 // HttpClient is not among the references a learner compiles against, but reflection still finds it.
 test("csharp: a program cannot reach the network", async ({ page }) => {
   test.setTimeout(120_000);

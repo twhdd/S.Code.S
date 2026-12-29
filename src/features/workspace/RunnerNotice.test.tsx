@@ -35,6 +35,30 @@ describe("Java, which has no browser runner", () => {
   });
 });
 
+describe("C, which falls back to the browser like C++ and uses the same GCC steps", () => {
+  test("says the code runs in the browser, and gives the GCC steps when none is found", () => {
+    const html = show("c", {});
+
+    expect(html).toContain("the GCC compiler");
+    expect(html).toContain("pacman -S mingw-w64-ucrt-x86_64-gcc");
+    expect(html).toContain("Your code runs in the browser");
+  });
+
+  test("offers to allow GCC for C, and says the grant stays until removed", () => {
+    const html = show("c", {
+      found: true,
+      version: "16.2.0",
+      path: "C:\\msys64\\ucrt64\\bin\\gcc.exe",
+      folder: "C:\\msys64\\ucrt64",
+      needsAgreement: true,
+    });
+
+    expect(html).toContain("GCC 16.2.0 was found at");
+    expect(html).toContain("Allow and use GCC");
+    expect(html).toContain("Until you allow it, your code runs in the browser.");
+  });
+});
+
 describe("C++, which still falls back to the browser", () => {
   test("keeps saying the code runs in the browser until the learner allows GCC", () => {
     const html = show("cpp", {

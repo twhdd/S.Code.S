@@ -44,7 +44,7 @@ M2a and M2b come early because they carry the most technical risk. If a runtime 
 
 ## Next: native compilers
 
-Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET), Java (the PC's JDK, never run here: this PC has no JDK), and the release package. The Java course stays in `content/drafts/`. Held for the owner: the JDK and llvm-mingw downloads, push and merge, `README.md`, and the C runner design (`docs/superpowers/specs/2026-12-29-c-runner-design.md`, not tracked). Open after this: the C runner once approved; the per-user JDK decision; the `g++ --version` check outside the sandbox.
+Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET), Java (the PC's JDK, never run here: this PC has no JDK), and the release package. The Java course stays in `content/drafts/`. Built 2026-12-30: C, with the PC's GCC in the sandbox and the browser's clang when GCC is missing or not agreed (queue row 8; its design is `docs/superpowers/specs/2026-12-29-c-runner-design.md`, not tracked). Held for the owner: the JDK and llvm-mingw downloads, push and merge, `README.md`, and the C course's own design. Open after this: the C course; the per-user JDK decision; the `g++ --version` check outside the sandbox, which C now also runs for `gcc.exe`.
 
 ## Content for version 1
 

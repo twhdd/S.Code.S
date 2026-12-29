@@ -52,9 +52,12 @@ export function choiceFor(language: Language): Promise<Choice> {
   return choice;
 }
 
-/** Looks again, for after the learner allows a folder or installs a compiler. */
+/**
+ * Looks again, for after the learner allows a folder or installs a compiler. Every language is looked at
+ * again, since C and C++ share one agreement and allowing or removing it through one changes the other.
+ */
 export function recheckRunner(language: Language): Promise<Choice> {
-  choices.delete(language);
+  choices.clear();
   return choiceFor(language);
 }
 

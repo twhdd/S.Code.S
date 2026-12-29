@@ -12,7 +12,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-export const NATIVE_LANGUAGES = ["java", "csharp", "cpp"];
+export const NATIVE_LANGUAGES = ["java", "csharp", "cpp", "c"];
 
 const DEFAULT_LIMITS = {
   compileMs: 30_000,

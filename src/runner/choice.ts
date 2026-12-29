@@ -17,7 +17,7 @@ export type CompilerInfo = {
 };
 
 /** Languages with a native runner. Java has no browser runner, so until a JDK is usable it runs nowhere. */
-export const NATIVE_LANGUAGES: Language[] = ["cpp", "csharp", "java"];
+export const NATIVE_LANGUAGES: Language[] = ["cpp", "csharp", "java", "c"];
 
 /** `compiler` is absent when there is no launcher to ask: the dev server or a static host. */
 export type Choice = { via: "native"; compiler: CompilerInfo } | { via: "browser"; compiler?: CompilerInfo };

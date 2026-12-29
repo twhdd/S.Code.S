@@ -121,6 +121,82 @@ describe.skipIf(process.platform !== "win32")("the helper", { timeout: 60_000 },
   });
 });
 
+// A stand-in GCC in a temp folder, compiled by the real GCC: `--version` answers, a compile copies itself
+// to the output named last, and a run with no arguments prints "ran". Nothing outside the temp folder is granted.
+const GCC_BIN = "C:\\msys64\\ucrt64\\bin";
+const STUB = `#include <stdio.h>
+#include <string.h>
+int main(int argc, char **argv) {
+  if (argc == 2 && strcmp(argv[1], "--version") == 0) { puts("gcc (stub) 16.0.0"); return 0; }
+  if (argc < 2) { puts("ran"); return 0; }
+  FILE *from = fopen(argv[0], "rb");
+  FILE *to = fopen(argv[argc - 1], "wb");
+  if (!from || !to) return 2;
+  char buffer[4096];
+  size_t n;
+  while ((n = fread(buffer, 1, sizeof buffer, from)) > 0) fwrite(buffer, 1, n, to);
+  fclose(from);
+  fclose(to);
+  return 0;
+}
+`;
+
+describe.skipIf(process.platform !== "win32" || !existsSync(path.join(GCC_BIN, "gcc.exe")))(
+  "one agreement for C and C++ in the sandbox",
+  { timeout: 180_000 },
+  () => {
+    let native;
+    let root;
+
+    beforeAll(async () => {
+      root = path.join(workspace, "fake-gcc");
+      await mkdir(path.join(root, "bin"), { recursive: true });
+      await mkdir(path.join(root, "include"));
+      await mkdir(path.join(root, "lib"));
+      const source = path.join(workspace, "stub.c");
+      await writeFile(source, STUB);
+      const gcc = path.join(root, "bin", "gcc.exe");
+      execFileSync(path.join(GCC_BIN, "gcc.exe"), ["-O0", "-static", source, "-o", gcc]);
+      await copyFile(gcc, path.join(root, "bin", "g++.exe"));
+      const agreed = new Set();
+      const folders = [path.join(root, "bin")];
+      native = createNative({
+        bin,
+        temp: workspace,
+        toolchains: {
+          c: createGcc({ language: "c", agreed, folders }),
+          cpp: createGcc({ agreed, folders }),
+        },
+      });
+    }, 120_000);
+
+    afterAll(async () => {
+      await native?.close();
+    });
+
+    const job = (language) => ({
+      language,
+      code: "int main(void) { return 0; }",
+      input: "",
+      id: `shared-${language}-${++count}`.padEnd(12, "0"),
+    });
+    const cppEntry = async () => (await native.compilers()).find((entry) => entry.language === "cpp");
+
+    test("C++ needs the agreement C gives, and taking it back through C refuses both", async () => {
+      await expect(native.run(job("cpp"))).rejects.toMatchObject({ status: 403 });
+
+      await native.allow("c");
+      await expect(native.run(job("cpp"))).resolves.toMatchObject({ status: "ok", stdout: "ran\n" });
+
+      await native.revoke("c");
+      await expect(native.run(job("cpp"))).rejects.toMatchObject({ status: 403 });
+      await expect(native.run(job("c"))).rejects.toMatchObject({ status: 403 });
+      expect(await cppEntry()).not.toHaveProperty("granted");
+      expect(OURS.test(icacls(path.join(root, "bin")))).toBe(false);
+    });
+  },
+);
+
 describe.skipIf(process.platform !== "win32")("taking a permission back", { timeout: 60_000 }, () => {
   let native;
   let app;

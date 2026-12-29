@@ -65,7 +65,10 @@ const cppHello = `#include <iostream>
 #include <string>
 int main() { std::string name; std::cin >> name; std::cout << "hi " << name << "\\n"; }`;
 
-const programs: Record<"javascript" | "python" | "sql" | "cpp" | "csharp", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
+const cHello = `#include <stdio.h>
+int main(void) { char name[32]; if (scanf("%31s", name) != 1) return 1; printf("hi %s\\n", name); return 0; }`;
+
+const programs: Record<"javascript" | "python" | "sql" | "cpp" | "c" | "csharp", { ok: Files; loop: Files; printed: (r: RunResult) => unknown }> = {
   javascript: {
     ok: { "main.js": "console.log('hi ' + input())" },
     loop: { "main.js": "while (true) {}" },
@@ -86,6 +89,11 @@ const programs: Record<"javascript" | "python" | "sql" | "cpp" | "csharp", { ok:
     loop: { "main.cpp": "int main() { volatile int x = 1; while (x) {} }" },
     printed: (result) => result.stdout,
   },
+  c: {
+    ok: { "main.c": cHello },
+    loop: { "main.c": "int main(void) { volatile int x = 1; while (x) {} return 0; }" },
+    printed: (result) => result.stdout,
+  },
   csharp: {
     ok: { "Program.cs": 'System.Console.WriteLine("hi " + System.Console.ReadLine());' },
     loop: { "Program.cs": "while (true) { }" },
@@ -96,7 +104,7 @@ const programs: Record<"javascript" | "python" | "sql" | "cpp" | "csharp", { ok:
 for (const [language, program] of Object.entries(programs) as [Language, (typeof programs)["sql"]][]) {
   test(`${language}: runs, stops an endless loop, then runs again`, async ({ page }) => {
     // C++ loads a 100 MB toolchain twice here: at first, and again after the stopped loop.
-    test.setTimeout(language === "cpp" ? 180_000 : 120_000);
+    test.setTimeout(language === "cpp" || language === "c" ? 180_000 : 120_000);
     await open(page);
     const first = await run(page, language, program.ok, "Sam");
     expect(first.status, first.stderr).toBe("ok");

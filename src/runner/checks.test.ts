@@ -122,6 +122,13 @@ describe("checking a learner's program", () => {
     );
   });
 
+  // C has no way to call one function by name either, so C is checked by what it prints, as C++ is.
+  test("refuses a function call check for C, and checks what it prints", async () => {
+    await expect(passes({ type: "call", function: "f", args: [], expected: 1 }, {}, "c")).rejects.toThrow(
+      'c does not support the "call" check.',
+    );
+  });
+
   // Java runs on the PC's JDK, which only prints, so a call check is refused as it is for C++.
   test("refuses a function call check for Java", async () => {
     await expect(passes({ type: "call", function: "f", args: [], expected: 1 }, {}, "java")).rejects.toThrow(
