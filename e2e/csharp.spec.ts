@@ -22,6 +22,12 @@ test("a C# lesson shows a compile error, passes, and stays passed", async ({ pag
   await expect(page.getByText("1 of 28 passed")).toBeVisible();
 });
 
+test("a C# lesson says where its code runs", async ({ page }) => {
+  await page.goto(`${COURSE}/print-a-message/`);
+
+  await expect(page.getByRole("region", { name: "Where your code runs" })).toContainText(".NET");
+});
+
 test("a C# challenge passes and the course has a cheat sheet", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto(`${COURSE}/challenges/receipt-line/`);

@@ -143,6 +143,7 @@ export function createNative({
   let readiness;
   let cache;
   let broken;
+  const supports = new Map();
   let closed = false;
 
   const folder = (prefix) => mkdtemp(path.join(root, `${prefix}-`));
@@ -315,7 +316,18 @@ export function createNative({
     return toolchains[language];
   }
 
-  async function build(toolchain, language, code, signal) {
+  /** A toolchain's own files, copied once to where a lasting permission on the app's folder is not needed. */
+  async function supportFor(toolchain) {
+    if (!toolchain.support) return undefined;
+    if (!supports.has(toolchain)) {
+      const copy = await folder("support");
+      await cp(toolchain.support, copy, { recursive: true });
+      supports.set(toolchain, copy);
+    }
+    return supports.get(toolchain);
+  }
+
+  async function build(toolchain, language, code, support, signal) {
     const key = createHash("sha256").update(`${language}\0${code}`).digest("hex");
     if (cache?.key === key) return { folder: cache.folder };
     if (cache) await discard(cache.folder);
@@ -326,7 +338,7 @@ export function createNative({
       await writeFile(path.join(work, toolchain.source), code);
       const run = await sandboxed(work, {
         processes: COMPILE_PROCESSES,
-        ...toolchain.compile(work),
+        ...toolchain.compile(work, support),
         timeoutMs: limits.compileMs,
         memoryMb: limits.compileMemoryMb,
         signal,
@@ -352,9 +364,10 @@ export function createNative({
 
   async function execute({ language, code, input }, signal) {
     const toolchain = await usable(language);
+    const support = await supportFor(toolchain);
     let built;
     if (toolchain.compile) {
-      built = await build(toolchain, language, code, signal);
+      built = await build(toolchain, language, code, support, signal);
       if (built.failed) return built.failed;
     }
     if (signal.aborted) return result("stopped");
@@ -363,7 +376,7 @@ export function createNative({
       if (!built) await writeFile(path.join(work, toolchain.source), code);
       // Compiling may have left a folder behind, which a program must not get to read.
       if (broken) throw new NativeError(503, broken);
-      const step = toolchain.run(built?.folder ?? work);
+      const step = toolchain.run(built?.folder ?? work, support);
       return judge(
         await sandboxed(work, {
           processes: 1,

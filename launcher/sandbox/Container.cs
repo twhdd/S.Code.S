@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using System.Threading;
 
 internal static class Container
 {
@@ -15,6 +16,18 @@ internal static class Container
 
     public static string Run(Options options)
     {
+        // One helper sets up at a time: Windows fails some calls when several do it at once. A sandboxed
+        // program cannot open this lock, and Windows frees it if the helper that holds it ends.
+        var setup = new Mutex(false, Name + ".setup");
+        try
+        {
+            setup.WaitOne();
+        }
+        catch (AbandonedMutexException)
+        {
+            // Its holder ended. The lock is ours now, and each step below is checked again.
+        }
+
         string work = Existing(options.Work);
         IntPtr sid = Profile();
         var identity = new SecurityIdentifier(sid);
@@ -22,7 +35,7 @@ internal static class Container
         foreach (string folder in options.Read) Allow(Existing(folder), identity, FileSystemRights.ReadAndExecute);
         // The AppContainer's own temp folder: GCC writes there, and Windows does not create it.
         Directory.CreateDirectory(Path.Combine(work, "Packages", Name, "AC", "Temp"));
-        return Start(options, work, sid);
+        return Start(options, work, sid, setup);
     }
 
     private static string Existing(string folder)
@@ -59,7 +72,7 @@ internal static class Container
         info.SetAccessControl(security);
     }
 
-    private static string Start(Options options, string work, IntPtr sid)
+    private static string Start(Options options, string work, IntPtr sid, Mutex setup)
     {
         IntPtr job = CreateJob(options);
         IntPtr[] standard = InheritedStandardHandles();
@@ -84,6 +97,7 @@ internal static class Container
         uint flags = Win32.ExtendedStartupInfoPresent | Win32.CreateUnicodeEnvironment | Win32.CreateNoWindow;
         Win32.Check(Win32.CreateProcessW(options.Command[0], commandLine, IntPtr.Zero, IntPtr.Zero, true, flags,
             Environment(work, options.Tools), work, ref startup, out process), "cannot start the program");
+        setup.ReleaseMutex();
 
         uint waited = Win32.WaitForSingleObject(process.process, (uint)options.TimeoutMs);
         if (waited == Win32.WaitTimeout)

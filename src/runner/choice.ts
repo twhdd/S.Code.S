@@ -14,8 +14,8 @@ export type CompilerInfo = {
   reason?: string;
 };
 
-/** Languages with a native runner. Java and C# join when their toolchains do. */
-export const NATIVE_LANGUAGES: Language[] = ["cpp"];
+/** Languages with a native runner. Java joins when its toolchain does. */
+export const NATIVE_LANGUAGES: Language[] = ["cpp", "csharp"];
 
 /** `compiler` is absent when there is no launcher to ask: the dev server or a static host. */
 export type Choice = { via: "native"; compiler: CompilerInfo } | { via: "browser"; compiler?: CompilerInfo };

@@ -265,6 +265,14 @@ describe.skipIf(process.platform !== "win32")("the Windows sandbox", { timeout: 
     ]);
   });
 
+  // Windows fails some calls when several helpers set up the same profile at the same moment.
+  test("sets up many programs started at the same moment", { timeout: 120_000 }, async () => {
+    for (let round = 0; round < 4; round++) {
+      const results = await Promise.all(Array.from({ length: 24 }, () => sandbox(["echo"])));
+      expect(results.map((result) => result.report).filter((report) => report !== "exit 0")).toEqual([]);
+    }
+  });
+
   test("does not run the program or write through a report that already exists", async () => {
     const report = path.join(await folder("report-"), "report.txt");
     const marker = path.join(await folder("work-"), "ran");

@@ -1,5 +1,5 @@
 // The part of the C# runner that compiles a learner's program in memory and runs it. The browser
-// build will call it from a worker; DesktopHarness.cs calls it from the tests.
+// build calls it from a worker, ../csharp-native from the launcher, and DesktopHarness.cs from the tests.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -31,21 +31,26 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
     {
         if (source != lastSource)
         {
-            var compilation = CSharpCompilation.Create(
-                "learner", [CSharpSyntaxTree.ParseText(source, Parsing)], references, Building);
-            using var image = new MemoryStream();
-            var built = compilation.Emit(image);
-            if (!built.Success)
-            {
-                var problems = built.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error).Select(Describe).ToList();
-                foreach (var item in problems) write("stderr", $"Program.cs({item.Line},{item.Column}): error {item.Message}\n");
-                return new("compile-error", problems);
-            }
-            (lastSource, lastProgram) = (source, image.ToArray());
+            var (program, problems) = Compile(source, write);
+            if (program is null) return new("compile-error", problems);
+            (lastSource, lastProgram) = (source, program);
         }
         started();
         // Loaded anew each time, so static fields start afresh.
-        return Run(Assembly.Load(lastProgram!), stdin, write);
+        return Runner.Run(Assembly.Load(lastProgram!), stdin, write);
+    }
+
+    /// <returns>The program, or null with the problems, which are also written to "stderr".</returns>
+    public (byte[]? Program, IReadOnlyList<Problem> Diagnostics) Compile(string source, Action<string, string> write)
+    {
+        var compilation = CSharpCompilation.Create(
+            "learner", [CSharpSyntaxTree.ParseText(source, Parsing)], references, Building);
+        using var image = new MemoryStream();
+        var built = compilation.Emit(image);
+        if (built.Success) return (image.ToArray(), []);
+        var problems = built.Diagnostics.Where(item => item.Severity == DiagnosticSeverity.Error).Select(Describe).ToList();
+        foreach (var item in problems) write("stderr", $"Program.cs({item.Line},{item.Column}): error {item.Message}\n");
+        return (null, problems);
     }
 
     private static Problem Describe(Diagnostic item)
@@ -56,7 +61,12 @@ public sealed class Host(IReadOnlyList<MetadataReference> references)
         return new(at.Line + 1, at.Character + 1, "error", $"{item.Id}: {message}");
     }
 
-    private static Outcome Run(Assembly program, string stdin, Action<string, string> write)
+}
+
+/// <summary>Runs a compiled program. Apart from Host, so that running one never loads the compiler.</summary>
+public static class Runner
+{
+    public static Outcome Run(Assembly program, string stdin, Action<string, string> write)
     {
         // Console.In is never read: asking for it throws in a browser.
         var (output, error) = (Console.Out, Console.Error);

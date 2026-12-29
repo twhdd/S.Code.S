@@ -1,12 +1,47 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { allowCompiler, type Choice } from "../../runner/choice";
 import type { Language } from "../../runner/protocol";
 import { recheckRunner } from "./runner";
 
 const MSYS2 = "https://www.msys2.org";
+const DOTNET = "https://dotnet.microsoft.com/en-us/download/dotnet/10.0";
+
+const download = (href: string, text: string) => (
+  <a href={href} className="font-bold text-accent underline" rel="noreferrer">
+    {text}
+  </a>
+);
+
+/** What differs between the compilers: its name, what agreeing means and how to get it. */
+const COMPILERS: Partial<Record<Language, { name: string; wanted: string; grant: (folder: string) => string; steps: ReactNode }>> = {
+  cpp: {
+    name: "GCC",
+    wanted: "the GCC compiler",
+    grant: (folder) =>
+      `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it.`,
+    steps: (
+      <>
+        <li>
+          Install MSYS2 from {download(MSYS2, "msys2.org")} and keep its default folder, C:\msys64.
+        </li>
+        <li>Open &quot;MSYS2 UCRT64&quot; from the Start menu.</li>
+        <li>
+          Type <code>pacman -S mingw-w64-ucrt-x86_64-gcc</code>, press Enter and answer yes.
+        </li>
+      </>
+    ),
+  },
+  csharp: {
+    name: ".NET",
+    wanted: ".NET 10",
+    grant: (folder) =>
+      `let your programs read everything inside ${folder}. Where Windows does not already allow that, S.Code.S adds a permission that stays until you remove it.`,
+    steps: <li>Install .NET 10 from {download(DOTNET, "Microsoft's download page")} and keep its default folder.</li>,
+  },
+};
 
 type Props = {
   language: Language;
@@ -19,7 +54,8 @@ type Props = {
 export function RunnerNotice({ language, choice, onChange }: Props) {
   const [error, setError] = useState("");
   const compiler = choice?.compiler;
-  if (!choice || !compiler) return null;
+  const tool = COMPILERS[language];
+  if (!choice || !compiler || !tool) return null;
 
   async function allow() {
     try {
@@ -34,22 +70,23 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
 
   return (
     <section aria-label="Where your code runs" className="mt-3 rounded-panel border border-line p-3 text-sm">
-      {choice.via === "native" && <p>Your code runs with GCC {compiler.version} on this PC.</p>}
+      {choice.via === "native" && <p>
+          Your code runs with {tool.name} {compiler.version} on this PC.
+        </p>}
       {choice.via === "browser" && compiler.found && compiler.needsAgreement && (
         <>
           <p>
-            GCC {compiler.version} was found at {compiler.path}. To run with it, let S.Code.S read everything inside{" "}
-            {compiler.folder}. That permission stays after S.Code.S closes, until you remove it. Until you allow it,
-            your code runs in the browser.
+            {tool.name} {compiler.version} was found at {compiler.path}. To run with it, {tool.grant(compiler.folder ?? "")}{" "}
+            Until you allow it, your code runs in the browser.
           </p>
           <Button className="mt-2" onClick={allow}>
-            Allow and use GCC
+            Allow and use {tool.name}
           </Button>
         </>
       )}
       {choice.via === "browser" && compiler.found && !compiler.needsAgreement && (
         <>
-          <p>Your code runs in the browser: {compiler.reason ?? "the PC's GCC cannot be used."}</p>
+          <p>Your code runs in the browser: {compiler.reason ?? `the PC's ${tool.name} cannot be used.`}</p>
           <Button variant="quiet" className="mt-2" onClick={check}>
             Check again
           </Button>
@@ -57,19 +94,9 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
       )}
       {choice.via === "browser" && !compiler.found && (
         <>
-          <p>Your code runs in the browser. To use the GCC compiler on this PC, install it:</p>
+          <p>Your code runs in the browser. To use {tool.wanted} on this PC, install it:</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5">
-            <li>
-              Install MSYS2 from{" "}
-              <a href={MSYS2} className="font-bold text-accent underline" rel="noreferrer">
-                msys2.org
-              </a>{" "}
-              and keep its default folder, C:\msys64.
-            </li>
-            <li>Open &quot;MSYS2 UCRT64&quot; from the Start menu.</li>
-            <li>
-              Type <code>pacman -S mingw-w64-ucrt-x86_64-gcc</code>, press Enter and answer yes.
-            </li>
+            {tool.steps}
             <li>Come back here and press Check again.</li>
           </ol>
           {compiler.reason && <p className="mt-2 text-ink-muted">{compiler.reason}</p>}

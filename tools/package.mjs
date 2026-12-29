@@ -28,7 +28,7 @@ export async function packageRelease({ out = path.join(root, "out"), dist = path
   await mkdir(folder, { recursive: true });
 
   await cp(out, path.join(folder, "out"), { recursive: true });
-  for (const file of ["start.mjs", "server.mjs", "policy.mjs", "api.mjs", "native.mjs", "gcc.mjs"]) {
+  for (const file of ["start.mjs", "server.mjs", "policy.mjs", "api.mjs", "native.mjs", "gcc.mjs", "dotnet.mjs"]) {
     await cp(path.join(root, "launcher", file), path.join(folder, "launcher", file));
   }
   await writeFile(path.join(folder, "READ ME.txt"), READ_ME.replaceAll("\n", "\r\n"));

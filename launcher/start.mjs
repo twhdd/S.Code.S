@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createDotnet } from "./dotnet.mjs";
 import { createGcc } from "./gcc.mjs";
 import { createNative } from "./native.mjs";
 import { PortInUseError, startServer } from "./server.mjs";
@@ -23,8 +24,8 @@ async function main() {
   if (!existsSync(path.join(root, "index.html"))) {
     throw new Error('The app has not been built yet. Run "npm run build", then try again.');
   }
-  // C++ uses the PC's GCC once the learner agrees; Java and C# are not wired yet.
-  const native = createNative({ toolchains: { cpp: createGcc() } });
+  // C++ and C# use the PC's own compilers once the learner agrees; Java is not wired yet.
+  const native = createNative({ toolchains: { cpp: createGcc(), csharp: createDotnet() } });
   const app = await startServer({ root, port: readPort(), native });
   console.log(`S.Code.S is running at ${app.url}`);
   console.log("Open that address in your browser. Press Ctrl+C here to stop.");

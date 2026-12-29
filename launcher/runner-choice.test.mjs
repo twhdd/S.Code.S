@@ -6,6 +6,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { allowCompiler, chooseRunner } from "../src/runner/choice.ts";
 import { buildSandbox } from "../tools/build-sandbox.mjs";
+import { createDotnet } from "./dotnet.mjs";
 import { createGcc } from "./gcc.mjs";
 import { createNative } from "./native.mjs";
 import { startServer } from "./server.mjs";
@@ -83,6 +84,15 @@ describe.skipIf(!HAS_GCC)("choosing the runner", { timeout: 120_000 }, () => {
     await allowCompiler("cpp", send);
 
     await expect(chooseRunner("cpp", send)).resolves.toEqual(expect.objectContaining({ via: "native" }));
+  });
+
+  test("asks about .NET for C# too, and stays in the browser until the learner agrees", async () => {
+    const send = await serve({ csharp: createDotnet({ folders: [empty] }) });
+
+    await expect(chooseRunner("csharp", send)).resolves.toEqual({
+      via: "browser",
+      compiler: expect.objectContaining({ language: "csharp", found: false, reason: expect.stringMatching(/\.NET/) }),
+    });
   });
 
   test("keeps languages without a native runner in the browser, whatever the launcher says", async () => {
