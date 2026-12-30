@@ -128,6 +128,12 @@ describe("running JavaScript", () => {
     expect(typed.constructs).not.toContain("Printed:city");
   });
 
+  test("does not count a property name as a variable a console.log shows", async () => {
+    const shown = await run('const user = { city: "Lisbon" };\nconsole.log(user.city, { city: 1 });', { inspect: true });
+    expect(shown.constructs).not.toContain("Printed:city");
+    expect(shown.constructs).toContain("Printed:user");
+  });
+
   test("lists the constructs the source uses, ignoring text in strings", async () => {
     const result = await run('const s = "for"; while (false) {}', { inspect: true });
     expect(result.constructs).toContain("WhileStatement");

@@ -16,9 +16,13 @@ function errorAt(line: number, message: string, column?: number): Diagnostic {
 function printedNamesIn(node: unknown, found: Set<string>) {
   if (Array.isArray(node)) node.forEach((child) => printedNamesIn(child, found));
   else if (node && typeof node === "object") {
-    const { type, name } = node as { type?: unknown; name?: unknown };
+    const { type, name, computed } = node as { type?: unknown; name?: unknown; computed?: unknown };
     if (type === "Identifier" && typeof name === "string") found.add(`Printed:${name}`);
-    Object.values(node).forEach((child) => printedNamesIn(child, found));
+    // The `city` in `user.city` or `{ city: 1 }` is a property name, not a variable.
+    const propertyName = computed ? undefined : type === "MemberExpression" ? "property" : type === "Property" ? "key" : undefined;
+    Object.entries(node).forEach(([key, child]) => {
+      if (key !== propertyName) printedNamesIn(child, found);
+    });
   }
 }
 
