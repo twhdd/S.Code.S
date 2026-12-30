@@ -61,7 +61,7 @@ const COMPILERS: Partial<
       `let S.Code.S read everything inside ${folder}. That permission stays after S.Code.S closes, until you remove it here.`,
     steps: (
       <li>
-        Install Temurin 25 (a JDK, 25.0.5 or later) from {download(TEMURIN, "adoptium.net")} and keep its default folder.
+        Install a JDK 17 or later, such as Temurin 25 from {download(TEMURIN, "adoptium.net")}, and keep its default folder.
       </li>
     ),
   },

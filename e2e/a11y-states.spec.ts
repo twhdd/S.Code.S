@@ -49,8 +49,8 @@ const PAGES = [
   "/courses/sql-basics/",
   "/courses/sql-basics/cheatsheet/",
   "/courses/html-and-css/cheatsheet/",
-  "/courses/sql-basics/challenges/01-cheap-snacks/",
-  "/courses/html-and-css/challenges/01-name-card/",
+  "/courses/sql-basics/challenges/cheap-snacks/",
+  "/courses/html-and-css/challenges/name-card/",
   "/courses/sql-basics/projects/shop-sales-questions/",
   "/courses/html-and-css/projects/recipe-page/",
   "/nowhere/",
@@ -64,11 +64,30 @@ for (const colorScheme of ["light", "dark"] as const) {
     test("the new courses' pages are accessible", async ({ page }) => {
       test.setTimeout(90_000);
       for (const address of PAGES) {
-        await page.goto(address);
+        const response = await page.goto(address);
+        // A 404 page also has a heading, so the status is what proves the page is the one named.
+        expect(response?.status(), address).toBe(address === "/nowhere/" ? 404 : 200);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
         if (await page.locator("[data-workspace]").count()) await expect(page.locator(".monaco-editor")).not.toHaveCount(0);
         await scan(page, address);
       }
+    });
+
+    test("the header links show their names and keep their contrast on hover", async ({ page }) => {
+      await page.goto("/");
+      const nav = page.getByRole("navigation", { name: "Main" });
+      // A phone has no hover, so the icons need their names on screen.
+      for (const label of ["Home", "Courses", "Paths", "Progress"]) {
+        await expect(nav.getByText(label, { exact: true })).toBeVisible();
+      }
+      // Brightening the icon on hover dropped its contrast below 3:1 in the light theme.
+      await nav.getByRole("link", { name: "Courses" }).hover();
+      await expect(nav.getByRole("link", { name: "Courses" })).toHaveCSS("filter", "none");
+    });
+
+    test("form controls take the skin's accent colour, not the browser's", async ({ page }) => {
+      await page.goto("/progress/");
+      await expect(page.getByRole("radio", { name: "Replace what is here" })).toHaveCSS("accent-color", /^(?!auto).+/);
     });
 
     test("the quiz's answer is accessible", async ({ page }) => {

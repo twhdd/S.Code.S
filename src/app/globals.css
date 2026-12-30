@@ -67,6 +67,11 @@
     cursor: pointer;
   }
 
+  /* The browser's default blue radio and checkbox break the skin's palette. */
+  input:is([type="radio"], [type="checkbox"]) {
+    accent-color: var(--accent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
