@@ -12,6 +12,12 @@ const HARNESS = `(() => {
   const { parent, performance, setTimeout, getComputedStyle, Error, Set, Map, Number, JSON, String } = window;
   const up = (message) => parent.postMessage({ preview: true, ...message }, "*");
   const show = ${show};
+  // WebRTC sends packets to any address a page names, and the runner's policy cannot stop it. Removing the
+  // constructors stops this page's scripts; a frame the page builds runs its own copy, see the nested test.
+  for (const name of ["RTCPeerConnection", "webkitRTCPeerConnection", "mozRTCPeerConnection"]) delete window[name];
+  new MutationObserver((changes) => {
+    for (const change of changes) for (const node of change.addedNodes) if (node.localName === "iframe") node.remove();
+  }).observe(document, { childList: true, subtree: true });
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
     console[name] = (...values) => up({ type: "out", stream, text: values.map(show).join(" ") + "\\n" });
   }
