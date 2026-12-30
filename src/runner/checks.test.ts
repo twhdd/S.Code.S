@@ -157,19 +157,37 @@ describe("a program that cannot succeed", () => {
     { id: "c", type: "source", construct: "For", ...base },
   ];
 
-  test.each(["timeout", "compile-error"] as const)("is not run again after a %s, but its source is still read", async (status) => {
-    const { run, jobs } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status }));
+  test("is not run again after a compile error, but its source is still read", async () => {
+    const { run, jobs } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status: "compile-error" }));
     const report = await runChecks(run, { language: "python", files: {}, checks });
     expect(jobs.map((job) => Boolean(job.inspect))).toEqual([false, true]);
     expect(report.results.map((result) => result.passed)).toEqual([false, false, true]);
   });
 
-  test("says that a check after a timeout was not run", async () => {
-    const { run } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status: "timeout" }));
+  // One timeout may depend on this check's input, so the next check still runs. A second one ends the run.
+  test("is not run again after a second timeout, but its source is still read", async () => {
+    const { run, jobs } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status: "timeout" }));
     const report = await runChecks(run, { language: "python", files: {}, checks });
+    expect(jobs.map((job) => Boolean(job.inspect))).toEqual([false, false, true]);
+    expect(report.results.map((result) => result.passed)).toEqual([false, false, true]);
+  });
+
+  test("still runs a check with other input after one timeout, and passes it", async () => {
+    const inputs: Check[] = [
+      { id: "a", type: "output", stdin: "1", expected: "", ...base },
+      { id: "b", type: "output", stdin: "2", expected: "x", ...base },
+    ];
+    const { run } = fakeRun((job) => (job.stdin === "1" ? { status: "timeout" } : { stdout: "x" }));
+    const report = await runChecks(run, { language: "python", files: {}, checks: inputs });
+    expect(report.results.map((result) => result.passed)).toEqual([false, true]);
+  });
+
+  test("says that a check after the second timeout was not run", async () => {
+    const { run } = fakeRun((job) => (job.inspect ? { constructs: ["For"] } : { status: "timeout" }));
+    const more: Check = { id: "d", type: "call", function: "f", args: [3], expected: 3, ...base };
+    const report = await runChecks(run, { language: "python", files: {}, checks: [...checks, more] });
     expect(report.results[0].hint).toMatch(/loop that never ends/);
-    expect(report.results[1].hint).toMatch(/not run/);
-    const twice = await runChecks(run, { language: "python", files: {}, checks: [checks[0], checks[1], { ...checks[1], id: "d" }] });
-    expect(twice.results[2].hint).toMatch(/not run/);
+    expect(report.results[1].hint).toMatch(/loop that never ends/);
+    expect(report.results[3].hint).toMatch(/not run/);
   });
 });
