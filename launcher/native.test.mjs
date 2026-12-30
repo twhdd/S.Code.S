@@ -160,6 +160,19 @@ describe.skipIf(process.platform !== "win32")("running natively", { timeout: 60_
     expect((await readdir(runsRoot())).map((name) => name.split("-")[0])).toEqual(["cache"]);
   });
 
+  test("clears what an earlier program left in the sandbox's own profile folder, and keeps the folder", async () => {
+    const profile = path.join(workspace, "profile");
+    await mkdir(path.join(profile, "Temp"), { recursive: true });
+    const left = path.join(profile, "Temp", "left.txt");
+    await writeFile(left, "from an earlier program");
+    await start({ profile });
+
+    expect(await run(script("echo"), { input: "x\n" })).toMatchObject({ status: "ok" });
+
+    expect(existsSync(left)).toBe(false);
+    expect(existsSync(profile)).toBe(true);
+  });
+
   test("keeps the first 64 KB of both outputs together", async () => {
     await start();
 

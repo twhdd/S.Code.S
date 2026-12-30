@@ -134,6 +134,16 @@ function isAlive(pid) {
   }
 }
 
+/**
+ * Windows keeps a folder for the sandbox's own profile ("scodes.runner"), and a program can write there
+ * by its full path. It is emptied before each program, so one program cannot read what an earlier left.
+ */
+function sandboxProfile() {
+  const local = process.env.LOCALAPPDATA;
+  // The tests run programs in parallel and must not empty the PC's real profile (vitest.config.ts).
+  return local && !process.env.SCODES_NO_PROFILE_CLEAR ? path.join(local, "Packages", "scodes.runner", "AC") : null;
+}
+
 export function createNative({
   toolchains = {},
   bin = fileURLToPath(new URL("./sandbox/bin", import.meta.url)),
@@ -141,6 +151,7 @@ export function createNative({
   limits: overrides = {},
   /** A file listing the folders granted, so they can be revoked after PATH or a compiler changes. */
   record,
+  profile = sandboxProfile(),
 } = {}) {
   const limits = { ...DEFAULT_LIMITS, ...overrides };
   const root = path.join(temp, `scodes-native-${process.pid}`);
@@ -175,11 +186,28 @@ export function createNative({
     await mkdir(root, { recursive: true });
   }
 
+  /** Deletes what is inside the profile folder, and keeps the folder itself, which Windows made. */
+  async function emptyProfile() {
+    if (!profile) return;
+    let names;
+    try {
+      names = await readdir(profile);
+    } catch (error) {
+      if (error.code !== "ENOENT") console.error("Could not read the sandbox profile folder:", error);
+      return;
+    }
+    // Not `discard`: Windows may hold a file of its own here, which must not stop every program.
+    for (const name of names) {
+      await removeFolder(path.join(profile, name)).catch((error) => console.error("Could not clear the sandbox profile:", error));
+    }
+  }
+
   /** Runs one program through the helper, with `work` as the only folder it may write. */
   async function sandboxed(
     work,
     { program, args, read = [], tools = [], input = "", timeoutMs, memoryMb, processes, signal, watched = true },
   ) {
+    await emptyProfile();
     const reports = await folder("report");
     const report = path.join(reports, "report.txt");
     const helperArgs = ["--report", report, "--work", work];
