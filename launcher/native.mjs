@@ -264,6 +264,8 @@ export function createNative({
       signal?.removeEventListener("abort", end);
       await looking;
       await discard(reports);
+      // What the program left in its profile stays on the PC otherwise, until the next program runs.
+      await emptyProfile();
     }
   }
 

@@ -173,6 +173,22 @@ describe.skipIf(process.platform !== "win32")("running natively", { timeout: 60_
     expect(existsSync(profile)).toBe(true);
   });
 
+  test("empties the sandbox profile when a program ends, not only before the next one", async () => {
+    const profile = path.join(workspace, "profile-after");
+    await mkdir(profile, { recursive: true });
+    await start({ profile });
+    // The first run also checks the sandbox, so it is done before the timed one.
+    expect((await run(script("echo"), { input: "" })).status).toBe("ok");
+    const left = path.join(profile, "left.txt");
+
+    const running = run(script("sleep", "1500"));
+    await sleep(800);
+    await writeFile(left, "written while the program ran");
+
+    expect((await running).status).toBe("ok");
+    expect(existsSync(left)).toBe(false);
+  });
+
   test("keeps the first 64 KB of both outputs together", async () => {
     await start();
 
