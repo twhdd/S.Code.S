@@ -31,16 +31,18 @@ y = -1;
 scanf("%d %d", &x, &y);
 ```
 
-**A loop inside a loop.** Put one `for` inside another, and the inside one finishes its whole run for every step the outside one takes. Printing a grid needs this: the inside `for` prints one row's cells, then the outside `for` starts the next row:
+**A loop inside a loop.** Put one `for` inside another, and the inside one finishes its whole run for every step the outside one takes. This prints two rows of three stars:
 
 ```c fragment
-for (int row = 0; row < height; row++) {
-    for (int column = 0; column < width; column++) {
-        printf("%c", cells[row * width + column]);
+for (int row = 0; row < 2; row++) {
+    for (int star = 0; star < 3; star++) {
+        printf("*");
     }
     printf("\n");
 }
 ```
+
+The inside `for` prints the three stars of one row, then the outside `for` moves on to the next row.
 
 **Ending early.** `return 0;` ends `main` at once, so the lines after it do not run. When the size is wrong, the program prints its message and returns straight away.
 

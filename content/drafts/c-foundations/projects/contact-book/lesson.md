@@ -6,7 +6,13 @@ kind: final
 ---
 This project keeps a list of contacts in memory. It uses most of this course: structs, text in arrays, `strcmp`, `snprintf`, and memory that grows with `realloc`.
 
-**Words.** `scanf("%31s %31s", name, number)` reads two words into `char name[32]` and `char number[32]`. Only 31 characters are read into a word, and the end marker takes the 32nd place. Any characters left over stay in the input and are read as the next word, so keep each name and number within 31 characters. `scanf` gives back how many words it read, so `== 2` checks that both were there. The `&&` runs its right side only when its left side is true, so the words are read only when the command is `add`. Read each command the same way as in the pixel canvas, with `scanf("%7s", command)`.
+**Words.** `scanf("%31s %31s", name, number)` reads two words into `char name[32]` and `char number[32]`. Only 31 characters are read into a word, and the end marker takes the 32nd place. Any characters left over stay in the input and are read as the next word, so keep each name and number within 31 characters. `scanf` gives back how many words it read, so `== 2` checks that both were there. The `add` command tests for both words in one line:
+
+```c fragment
+if (strcmp(command, "add") == 0 && scanf("%31s %31s", name, number) == 2) {
+```
+
+The `&&` runs its right side only when its left side is true, so the words are read only when the command is `add`. Read each command the same way as in the pixel canvas, with `scanf("%7s", command)`.
 
 **A contact.** A struct can hold text. Each contact has a name and a number:
 
@@ -28,11 +34,23 @@ if (bigger == NULL) {
 contacts = bigger;
 ```
 
-**Finding a name.** `find_contact(contacts, count, name)` looks through the first `count` contacts, in order. It returns the place of the first contact with that name, or -1 when there is none. A place is where a contact sits in the list, counted from 0. Compare whole names with `strcmp`, as in the lesson on comparing text. `add`, `find` and `remove` all use `find_contact`.
+**Finding a name.** `find_contact` looks through the first `count` contacts, in order. Its header is:
+
+```c fragment
+int find_contact(struct Contact contacts[], int count, char name[]) {
+```
+
+`main` holds `contacts` as a pointer, and a pointer to the first contact can be passed where a function takes an array of contacts, as here. `find_contact` returns the place of the first contact with that name, or -1 when there is none. A place is where a contact sits in the list, counted from 0. Compare whole names with `strcmp`, as in the lesson on comparing text. `add`, `find` and `remove` all use `find_contact`.
 
 **Copying text.** `snprintf(contacts[place].name, sizeof contacts[place].name, "%s", name);` copies `name` into the contact, cut to fit, as in the build-text-safely lesson.
 
-**Moving a contact.** `contacts[i] = contacts[i + 1];` copies a whole struct, so the name and the number both move. `remove_contact(contacts, count, place)` takes the list, the number of contacts and the place of the one to remove. It moves each contact after that place one place up. It does not change `count`, so `main` takes 1 off `count` after the call.
+**Moving a contact.** `contacts[i] = contacts[i + 1];` copies a whole struct, so the name and the number both move. `remove_contact` has this header:
+
+```c fragment
+void remove_contact(struct Contact contacts[], int count, int place) {
+```
+
+It takes the list, the number of contacts and the place of the one to remove. It moves each contact after that place one place up. It does not change `count`, so `main` takes 1 off `count` after the call.
 
 **Naming.** `remove` is already a function in `<stdio.h>`, so the function that removes a contact is `remove_contact`.
 
