@@ -74,6 +74,15 @@ describe("running C++", () => {
     expect(await run(hello, "Sam")).toMatchObject({ status: "ok", stdout: "hi Sam\n" });
   }, TEST_LIMIT_MS);
 
+  test("stops a read or a write through a null pointer, with a message that names it", async () => {
+    const read = await run("#include <iostream>\nint main() { int* p = nullptr; std::cout << *p << \"\\n\"; }");
+    expect(read).toMatchObject({ status: "error" });
+    expect(read.stderr).toContain("null pointer");
+    const write = await run("int main() { int* p = nullptr; *p = 3; }");
+    expect(write).toMatchObject({ status: "error" });
+    expect(write.stderr).toContain("null pointer");
+  }, TEST_LIMIT_MS);
+
   // 512 MB in total, above the 256 MB limit. malloc is not used: past the limit it returns null,
   // and a loop that ignores null never ends.
   test("says when a program allocates past the memory limit, and the next run works", async () => {

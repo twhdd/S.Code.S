@@ -7,7 +7,8 @@ const STANDARD_HEADERS = [
 const HEADER_TEXT = STANDARD_HEADERS.map((name) => `#include <${name}>`).join("\n") + "\n";
 
 /** Shared with the program compile: a precompiled header only loads with the flags it was built with. */
-export const COMPILE_FLAGS = ["-std=c++20", "-O0", "-fno-exceptions"];
+// A null pointer traps instead of reading address 0, which wasm32 memory allows. The trap needs no runtime library.
+export const COMPILE_FLAGS = ["-std=c++20", "-O0", "-fno-exceptions", "-fsanitize=null", "-fsanitize-trap=null"];
 
 /**
  * Builds all.pch from all.h. runLLVM is passed in so this runs in Node and in the browser.

@@ -8,6 +8,9 @@ const BUILTINS = "/usr/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a";
 /** The most memory a learner program may grow to. Without it wasm32 allows 4 GB, which a browser tab cannot hold. */
 const MAX_MEMORY_BYTES = 256 * 1024 * 1024;
 
+/** What a trap means in learner code: the null-pointer check, or code the compiler marked as unreachable. */
+const UNREACHABLE = 'a null pointer was used, or code that cannot run was reached ("unreachable")';
+
 /** The shape the WASI shim needs from a program: its memory and its entry point. */
 type StartableInstance = { exports: { memory: WebAssembly.Memory; _start: () => unknown } };
 
@@ -32,7 +35,12 @@ const CPP: Dialect = {
 };
 
 // C17, at the same -O0 as C++. -fno-exceptions is C++ only, so C does not take it.
-const C: Dialect = { main: mainFile("c"), driver: "clang", flags: ["-std=c17", "-O0"], libraries: ["-lc"] };
+const C: Dialect = {
+  main: mainFile("c"),
+  driver: "clang",
+  flags: ["-std=c17", "-O0", "-fsanitize=null", "-fsanitize-trap=null"],
+  libraries: ["-lc"],
+};
 
 type Built = { module: WebAssembly.Module } | { diagnostics: Diagnostic[]; log: string };
 
@@ -123,7 +131,8 @@ async function runProgram(module: WebAssembly.Module, stdin: string, write: Writ
     flush();
     // A trap, or a stack overflow that the engine reports as a RangeError.
     if (error instanceof RangeError || error instanceof WebAssembly.RuntimeError) {
-      write("stderr", `The program crashed: ${error.message}\n`);
+      const reason = error instanceof WebAssembly.RuntimeError && error.message === "unreachable" ? UNREACHABLE : error.message;
+      write("stderr", `The program crashed: ${reason}\n`);
       return { status: "error", diagnostics: [] };
     }
     throw error;
