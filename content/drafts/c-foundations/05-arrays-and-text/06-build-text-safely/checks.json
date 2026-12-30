@@ -21,6 +21,6 @@
     "stdin": "12345",
     "expected": "Item 12",
     "message": "A long number is cut short to fit the label.",
-    "hint": "The label holds 7 letters and the end marker, so the text stops after 7 letters."
+    "hint": "The label holds 7 characters and the end marker, so the text stops after 7 characters."
   }
 ]

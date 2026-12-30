@@ -35,4 +35,4 @@ This prints:
 
 ## Your task
 
-A shop has four prices: 3, 5, 8 and 2. Make an array of the four prices. Print the second price and then the last price, each on its own line.
+A cafe sold these cups of tea on five days: 14, 9, 22, 11 and 16. Make an array of the five numbers. Change the third number to 20. Then print the third number and then the last number, each on its own line.

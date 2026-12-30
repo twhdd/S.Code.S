@@ -1,26 +1,26 @@
 [
   {
-    "id": "three-numbers",
+    "id": "mixed",
     "type": "output",
-    "stdin": "3\n4 9 2",
-    "expected": "9",
-    "message": "Of 4, 9 and 2, the largest is 9.",
-    "hint": "Start with the first number, then replace it when a later number is bigger."
+    "stdin": "5\n0 3 0 0 5",
+    "expected": "3",
+    "message": "Three of the five days had 0 rain.",
+    "hint": "Add 1 to the counter each time a day holds 0, inside the loop."
   },
   {
-    "id": "negatives",
+    "id": "all-dry",
     "type": "output",
-    "stdin": "2\n-5 -1",
-    "expected": "-1",
-    "message": "Both numbers are negative, so the largest is -1.",
-    "hint": "Start with the first number, not with 0, because 0 is bigger than both."
+    "stdin": "2\n0 0",
+    "expected": "2",
+    "message": "Both days were dry, so the answer is 2.",
+    "hint": "The loop must reach the last day, which is place count minus 1."
   },
   {
-    "id": "one-number",
+    "id": "none-dry",
     "type": "output",
-    "stdin": "1\n7",
-    "expected": "7",
-    "message": "With one number, that number is the largest.",
-    "hint": "The search must include the first number, so start it at place 0."
+    "stdin": "2\n4 1",
+    "expected": "0",
+    "message": "Neither day was dry, so the answer is 0.",
+    "hint": "Look only at the places that the count says were read."
   }
 ]

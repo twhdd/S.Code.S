@@ -1,7 +1,8 @@
 #include <stdio.h>
 
 int main(void) {
-    int prices[4] = {3, 5, 8, 2};
-    printf("%d\n", prices[1]);
-    printf("%d\n", prices[3]);
+    int cups[5] = {14, 9, 22, 11, 16};
+    cups[2] = 20;
+    printf("%d\n", cups[2]);
+    printf("%d\n", cups[4]);
 }

@@ -30,13 +30,15 @@ This prints:
 
 `total(scores, 3)` hands over the array and the count. Inside the function, `values[i]` reads the places of `scores`, because the function works on the same array and gets no copy. The loop stops at `count`, so it never reads a place that does not exist.
 
+To count the places that pass a test, start a counter at 0 and add 1 each time the test is true, as the vowels lesson did.
+
 ## Your task
 
-Read a count from 1 to 5, then read that many whole numbers into `int numbers[5] = {0};`. Write a function `biggest` that takes the array and the count, and returns the largest of those numbers. Print what `biggest` returns. If the input is:
+Read a count from 1 to 5, then read that many whole numbers of rain, in millimetres, into `int rain[5] = {0};`. Write a function `dry_days` that takes the array and the count, and returns how many of those days had 0 rain. Print what `dry_days` returns. If the input is:
 
 ```text input
-3
-4 9 2
+5
+0 3 0 0 5
 ```
 
-print `9`.
+print `3`.

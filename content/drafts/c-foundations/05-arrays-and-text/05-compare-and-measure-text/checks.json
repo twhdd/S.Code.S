@@ -4,7 +4,7 @@
     "type": "output",
     "stdin": "cat",
     "expected": "3\nmatch",
-    "message": "cat has three letters and is exactly cat.",
+    "message": "cat has three characters and is exactly cat.",
     "hint": "Print the length, then test the word with strcmp and == 0."
   },
   {
@@ -12,7 +12,7 @@
     "type": "output",
     "stdin": "Cat",
     "expected": "3\nno match",
-    "message": "Cat has three letters, but its capital C makes it a different word.",
+    "message": "Cat has three characters, but its capital C makes it a different word.",
     "hint": "strcmp compares the letters exactly, so a capital letter does not match a small one."
   },
   {
@@ -20,7 +20,7 @@
     "type": "output",
     "stdin": "catalog",
     "expected": "7\nno match",
-    "message": "catalog has seven letters, and it is not exactly cat.",
+    "message": "catalog has seven characters, and it is not exactly cat.",
     "hint": "The whole text must match, not only its first three letters."
   }
 ]

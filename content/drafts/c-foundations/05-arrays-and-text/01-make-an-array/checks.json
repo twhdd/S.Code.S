@@ -1,10 +1,10 @@
 [
   {
-    "id": "second-and-last",
+    "id": "third-and-last",
     "type": "output",
     "stdin": "",
-    "expected": "5\n2",
-    "message": "The second price is 5 and the last price is 2.",
-    "hint": "The second price is at place 1, and the last price is at place 3, because counting starts at 0."
+    "expected": "20\n16",
+    "message": "The third number is changed to 20, and the last number is 16.",
+    "hint": "The third number is at place 2, because counting starts at 0. Change it with = before you print it."
   }
 ]
