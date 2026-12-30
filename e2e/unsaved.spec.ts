@@ -114,17 +114,39 @@ test("a link out of a lesson warns when saving has failed, and nothing is lost",
   await expect(editor(page)).toContainText("kept = 1");
 });
 
-test("going back and forward keeps text that could not be saved", async ({ page }) => {
+test("going back asks first, and accepting keeps text that could not be saved", async ({ page }) => {
   await page.goto("/courses/python-foundations/");
   await page.getByRole("link", { name: /Make Python say something/ }).click();
   await expect(page.locator(".monaco-editor")).toBeVisible();
   await failToSave(page, "back = 1");
+  const messages: string[] = [];
+  page.once("dialog", (dialog) => {
+    messages.push(dialog.message());
+    void dialog.accept();
+  });
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Python foundations" })).toBeVisible();
+  expect(messages).toEqual([expect.stringContaining("not saved")]);
   // The text now lives only in this page, so closing it must still ask.
   expect(await warnsOnUnload(page)).toBe(true);
   await page.goForward();
   await expect(editor(page)).toContainText("back = 1");
+});
+
+test("going back and then staying keeps the lesson and its text", async ({ page }) => {
+  await page.goto("/courses/python-foundations/");
+  await page.getByRole("link", { name: /Make Python say something/ }).click();
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await failToSave(page, "stay = 1");
+  const asked: string[] = [];
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goBack();
+  await expect.poll(() => asked).toEqual([expect.stringContaining("not saved")]);
+  await expect(editor(page)).toContainText("stay = 1");
+  await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
 });
 
 test("leaving after a normal save asks nothing", async ({ page }) => {

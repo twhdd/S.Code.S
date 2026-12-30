@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, expect, test, vi } from "vitest";
-import { createStore, ImportError } from "./store";
+import { createStore, ImportError, StaleSaveError } from "./store";
 
 let databases = 0;
 function fresh(start = new Date(2026, 2, 1, 12)) {
@@ -408,5 +408,116 @@ describe("keeping progress on the device", () => {
     const { store } = fresh();
     expect((await store.recordAttempt(COURSE, "a", PASS)).gained).toBe(10);
     vi.unstubAllGlobals();
+  });
+});
+
+/** Two tabs (or a tab and an import) share one database, each with its own clock. */
+function tabs(start = new Date(2026, 2, 1, 12)) {
+  const name = `test-${++databases}`;
+  let time = start;
+  const tab = () => createStore(name, () => time);
+  return { tab, travel: (to: Date) => (time = to) };
+}
+
+describe("two tabs", () => {
+  test("a tab that is behind cannot overwrite code saved since it last looked", async () => {
+    const { tab, travel } = tabs();
+    const behind = tab();
+    const base = await behind.saveFiles(COURSE, "a", { "main.py": "first" });
+    travel(new Date(2026, 2, 2, 12));
+    await tab().saveFiles(COURSE, "a", { "main.py": "newer" }, base);
+    await expect(behind.saveFiles(COURSE, "a", { "main.py": "old retry" }, base)).rejects.toThrow(StaleSaveError);
+    expect((await behind.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "newer" });
+  });
+
+  test("a retry cannot bring back code that another tab reset", async () => {
+    const { tab } = tabs();
+    const first = tab();
+    const base = await first.saveFiles(COURSE, "a", FILES);
+    await tab().resetCourse(COURSE);
+    await expect(first.saveFiles(COURSE, "a", { "main.py": "back" }, base)).rejects.toThrow(StaleSaveError);
+    expect(await first.getLesson(COURSE, "a")).toBeNull();
+  });
+
+  test("a stale save does not overwrite code that a merge import brought in", async () => {
+    const { tab, travel } = tabs(new Date(2026, 2, 1));
+    const here = tab();
+    const base = await here.saveFiles(COURSE, "a", FILES);
+    travel(new Date(2026, 2, 5));
+    const elsewhere = tab();
+    await elsewhere.saveFiles(COURSE, "a", { "main.py": "other" });
+    await here.importAll(await elsewhere.exportAll(), "merge");
+    await expect(here.saveFiles(COURSE, "a", { "main.py": "typed" }, base)).rejects.toThrow(StaleSaveError);
+    expect((await here.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "other" });
+  });
+
+  test("a save on the code that is stored goes through, and reports its new time", async () => {
+    const { tab, travel } = tabs();
+    const store = tab();
+    const base = await store.saveFiles(COURSE, "a", FILES);
+    travel(new Date(2026, 2, 2, 12));
+    const next = await store.saveFiles(COURSE, "a", { "main.py": "next" }, base);
+    expect(next).toBe(new Date(2026, 2, 2, 12).toISOString());
+    await store.saveFiles(COURSE, "a", { "main.py": "after" }, next);
+    expect((await store.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "after" });
+  });
+});
+
+describe("export keeps the newer of stored and unsaved code", () => {
+  test("stored code newer than older unsaved text wins", async () => {
+    const { tab, travel } = tabs(new Date(2026, 2, 1));
+    const store = tab();
+    travel(new Date(2026, 2, 5));
+    await store.saveFiles(COURSE, "a", { "main.py": "stored" });
+    const blob = await store.exportAll([
+      { courseSlug: COURSE, lessonSlug: `${COURSE}/a`, files: { "main.py": "older" }, at: "2026-03-02T00:00:00.000Z" },
+    ]);
+    const exportedFile = JSON.parse(await blob.text());
+    expect(exportedFile.lessonProgress[0].files).toEqual({ "main.py": "stored" });
+  });
+
+  test("unsaved text newer than the stored code is exported", async () => {
+    const { tab, travel } = tabs(new Date(2026, 2, 1));
+    const store = tab();
+    await store.saveFiles(COURSE, "a", { "main.py": "stored" });
+    travel(new Date(2026, 2, 5));
+    const blob = await store.exportAll([
+      { courseSlug: COURSE, lessonSlug: `${COURSE}/a`, files: { "main.py": "newer" }, at: "2026-03-04T00:00:00.000Z" },
+    ]);
+    const exportedFile = JSON.parse(await blob.text());
+    expect(exportedFile.lessonProgress[0].files).toEqual({ "main.py": "newer" });
+  });
+});
+
+describe("an edited import cannot grant XP", () => {
+  const backupOf = async (store: ReturnType<typeof createStore>) => JSON.parse(await (await store.exportAll()).text());
+  const reward =(key: string, amount: number) => ({
+    key,
+    amount,
+    createdAt: "2026-03-01T12:00:00.000Z",
+    localDate: "2026-03-01",
+  });
+
+  test.each([
+    ["a lesson for 80 XP", reward(`lesson:${COURSE}/c`, 80)],
+    ["a project for 99 XP", reward(`project:${COURSE}/projects/x`, 99)],
+    ["a challenge paid as a lesson", reward(`lesson:${COURSE}/challenges/x`, 15)],
+    ["a key that names no kind", reward(`${COURSE}/c`, 10)],
+  ])("refuses %s, and changes nothing", async (_, edited) => {
+    const store = await used();
+    const before = await exported(store);
+    const data = await backupOf(store);
+    data.rewards.push(edited);
+    await expect(store.importAll(file(data), "merge")).rejects.toThrow(/damaged/);
+    expect(await exported(store)).toEqual(before);
+  });
+
+  test("keeps the XP every real pass paid, including a project", async () => {
+    const store = await used();
+    await store.recordAttempt(COURSE, "projects/quiz", PASS, 80);
+    await store.recordAttempt(COURSE, "challenges/reverse", PASS, 15);
+    const { store: other } = fresh();
+    await other.importAll(await store.exportAll(), "replace");
+    expect(await xpOf(other)).toBe(await xpOf(store));
   });
 });

@@ -7,6 +7,7 @@ import type { Check, CheckReport } from "../../runner/checks";
 import { canRunHere, type Choice } from "../../runner/choice";
 import { mainFile, type Files, type Language } from "../../runner/protocol";
 import { progress } from "../../storage/app";
+import { MAX_FILE_LENGTH } from "../../storage/schema";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
 import { Output, type Outcome } from "./Output";
 import { Comparison, ReviewForm } from "./ProjectReview";
@@ -54,6 +55,8 @@ const SAVE_TEXT = {
   saved: "Saved on this device",
   off: "This browser is blocking or out of storage, so your work is not being saved.",
   unopened: "Your saved code could not be opened, so changes are not being saved. Copy anything you want to keep, then reload.",
+  conflict: "Newer code for this lesson was saved elsewhere, so your changes here are not saved. Copy anything you want to keep, then reload.",
+  toolarge: `This file is over ${MAX_FILE_LENGTH.toLocaleString("en-GB")} characters, so it cannot be saved. Shorten it to keep saving.`,
 };
 
 export function Workspace({ course, language, lesson, starter, checks, title, next, children, xp, project }: Props) {

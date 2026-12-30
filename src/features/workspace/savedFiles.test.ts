@@ -1,9 +1,9 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createStore } from "../../storage/store";
+import { createStore, StaleSaveError } from "../../storage/store";
 import { readDraft, writeDraft } from "./drafts";
 import { editableFiles, fileKey, restoreFiles, unsavedLessons, writeFiles } from "./savedFiles";
-import { unsavedCode } from "./unsaved";
+import { unsavedAt, unsavedCode } from "./unsaved";
 
 /** Items are own properties, as in a browser, so `Object.keys` lists them. */
 function storage() {
@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", storage());
   vi.spyOn(console, "warn").mockImplementation(() => {});
   unsavedCode.clear();
+  unsavedAt.clear();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -105,6 +106,21 @@ describe("writing files", () => {
     await expect(writeFiles(broken, "web", "a", FILES)).rejects.toThrow("full");
     for (const [file, code] of Object.entries(FILES)) expect(readDraft(fileKey("web", "a", file))?.code).toBe(code);
   });
+
+  test("a file too large to save leaves no spare copy, so an older copy cannot hide newer code", async () => {
+    writeDraft(fileKey("web", "a", "index.html"), "older");
+    const huge = { "index.html": "x".repeat(200_001) };
+    await expect(writeFiles(fresh(), "web", "a", huge)).rejects.toThrow(/too large/);
+    expect(readDraft(fileKey("web", "a", "index.html"))).toBeUndefined();
+  });
+
+  test("a save that another tab made stale keeps the text here, but leaves no spare copy to win on reload", async () => {
+    const stale = { saveFiles: () => Promise.reject(new StaleSaveError()) };
+    unsavedCode.set(fileKey("web", "a", "index.html"), "typed here");
+    await expect(writeFiles(stale, "web", "a", FILES, "1")).rejects.toThrow(StaleSaveError);
+    expect(readDraft(fileKey("web", "a", "index.html"))).toBeUndefined();
+    expect(unsavedCode.get(fileKey("web", "a", "index.html"))).toBe("typed here");
+  });
 });
 
 describe("backups of several files", () => {
@@ -139,6 +155,16 @@ describe("code that never reached the database", () => {
         files: { "main.py": "typed" },
         at: readDraft("python/a/main.py")!.at,
       },
+    ]);
+  });
+
+  test("leaves out unsaved text older than the stored code, and keeps newer text", () => {
+    unsavedCode.set("python/a/main.py", "older");
+    unsavedAt.set("python/a/main.py", "1999-06-01T00:00:00.000Z");
+    expect(unsavedLessons(stored)).toEqual([]);
+    unsavedAt.set("python/a/main.py", "2000-06-01T00:00:00.000Z");
+    expect(unsavedLessons(stored)).toEqual([
+      { courseSlug: "python", lessonSlug: "python/a", files: { "main.py": "older" }, at: "2000-06-01T00:00:00.000Z" },
     ]);
   });
 
