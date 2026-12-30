@@ -1,0 +1,26 @@
+[
+  {
+    "id": "adds",
+    "type": "output",
+    "stdin": "70 15",
+    "expected": "85",
+    "message": "The bonus must be added to the score in main.",
+    "hint": "Pass &score, and inside add_bonus write to *score."
+  },
+  {
+    "id": "no-bonus",
+    "type": "output",
+    "stdin": "40 0",
+    "expected": "40",
+    "message": "A bonus of 0 leaves the score as it was.",
+    "hint": "Add the bonus to *score. Do not replace *score with it."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "50 -10",
+    "expected": "40",
+    "message": "A negative bonus takes points away, so 50 with -10 is 40.",
+    "hint": "The bonus is added once. Adding it twice gives the wrong total."
+  }
+]
