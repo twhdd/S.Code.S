@@ -17,6 +17,7 @@ flowchart LR
     F --> V[HTML preview frame]
   end
   C[Course files] -->|build time| A
+  A -.->|"/api, only when the launcher runs"| L[Launcher on this PC<br/>C, C++, C# and Java natively]
 ```
 
 Java has no runner in the browser. On Windows, a compiler already on the PC can run C, C++, C# and Java natively instead, inside a sandbox; see [Native compilers](#native-compilers-windows). Java is verified with Temurin 25.
@@ -87,17 +88,19 @@ When a usable compiler is on the PC, the launcher runs C, C++ or C# with it inst
 - `launcher/sandbox/` is a helper that Windows' own `csc.exe` builds. It runs each program in an AppContainer with no capabilities and in a job object, in a fresh run folder that is deleted afterwards.
 - A start-up probe must show that a program cannot read or write outside its folder, or connect to the network. If it does not, nothing runs natively.
 - `/api` answers only on 127.0.0.1, and each POST needs the app's own origin and a JSON body.
-- The sandbox reads a compiler's folder only after the learner agrees on the page. Granted folders are listed in `%LOCALAPPDATA%\SCodes\granted-folders.json`; "Remove permission" takes the grant back. C and C++ read the same GCC folder, so they share one agreement: allowing or removing it through either language changes both.
+- The sandbox reads a compiler's folder only after the learner agrees on the page. Granted folders are listed in `%LOCALAPPDATA%\SCodes\granted-folders.json`; "Remove permission" takes the grant back. C and C++ read the same GCC folder, so they share one agreement: allowing or removing it through either language changes both. For .NET the button reads "Stop using .NET" rather than "Remove permission", because the folder already lets the sandbox read it and no sandbox entry is added there; it still removes the record.
+
+Clicked in Chromium, Firefox and WebKit through `npm start` (2026-12-30, a scratch script, not committed): for Java, C++ and C#, a native Run went to `/api/run` and a Lesson passed; then the removal button was clicked. Java's Run and Submit went off. C++ and C# ran in the browser with no `/api/run` request. Each permission was then allowed again. C has no lesson page, so its button cannot be reached; a C program ran through `/api/run` in all three engines.
 - Learner code never reaches saved progress. On Windows, `tools/package.mjs` ships the helper and the C# host, and refuses to package without them; `host.dll` still contains a build path with the owner's user name (not changed).
 
-Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run from a copy outside the repo, finds GCC and .NET, and runs a C++ and a C# program in the sandbox. The full unit suite (536 passed, 13 skipped) and the Playwright suite (423 passed in Chromium, Firefox and WebKit) pass with this change.
+Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run from a copy outside the repo, finds GCC and .NET, and runs a C++ and a C# program in the sandbox. On 2026-12-30, `npm test` passed (594 passed, 15 skipped), and `e2e/cpp.spec.ts` passed in Chromium, Firefox and WebKit (12 passed, including the browser compile-limit test). The full Playwright suite was not rerun for that change.
 
 Not verified:
 
-- Java: verified in the sandbox with Temurin 25 only; JDK 17 to 24 are accepted but untested. javac gets `-source 17`, not `--release 17` (closing `lib\ct.sym` needs to list the drive root), so newer library methods are not refused. The course's own check (`src/features/content/java-course.test.ts`, with `--release 17`) is stricter and passes with Temurin 25. In a browser through `npm start`, the first lesson passes, and "Stop using Java" turns Run and Submit off again. Firefox and WebKit are not checked for Java. Heaps are capped at 128 MB for a program and 512 MB for javac. `File.createTempFile` is refused; `Files.createTempFile` works.
+- Java: verified in the sandbox with Temurin 25 only; JDK 17 to 24 are accepted but untested. javac gets `-source 17`, not `--release 17` (closing `lib\ct.sym` needs to list the drive root), so newer library methods are not refused. The course's own check (`src/features/content/java-course.test.ts`, with `--release 17`) is stricter and passes with Temurin 25. In a browser through `npm start`, the first lesson passes, and "Stop using Java" turns Run and Submit off again. Firefox and WebKit: the same first lesson passes with the PC's JDK. Heaps are capped at 128 MB for a program and 512 MB for javac. `File.createTempFile` is refused; `Files.createTempFile` works.
 - A PC with .NET outside Program Files, or with only the runtime.
-- "Remove permission" clicked in a browser; it is tested through `/api/revoke` only.
-- Firefox and WebKit for native runs; Smart App Control, since the helper is unsigned.
+- Smart App Control, since the helper is unsigned.
+- C# and C++ compile limits: through `/api/run`, a C++ program that needs more than 30 s to compile ends with "Compiling took too long." at 30.1 s. No committed test covers the native limit; the browser runner's limit is in `e2e/cpp.spec.ts`.
 - One C# course program (`bundle-price`) failed once in an earlier full run, not reproduced since. It passed in the full run for this change.
 
 C (2026-12-30, plan `docs/superpowers/plans/2026-12-30-c-runner.md`, not tracked): the clang's C headers and library work with no extra flag, checked by a real run (`c.test.ts`). In the sandbox, a C program cannot open a file outside its folder, and a connect to a local listener never completes: the time limit ends it and the listener gets nothing (`gcc.test.mjs`). Not verified: C in the sandbox on a PC without GCC, and any C course, which is not designed yet.
@@ -110,7 +113,7 @@ Held for the owner: the JDK and llvm-mingw downloads; per-user JDK installs; the
 - `input()` reads from an input box filled in before running, not interactively.
 - Clearing browser data erases progress, so the app requests persistent storage and shows when progress was last exported.
 - Progress does not sync between devices except by export and import.
-- C++ adds about 124 MB to the build, uncompressed. It loads on the first C++ run or Submit, and the files are copied at build time, not stored in Git. C# adds about 37 MB, and Java would add more.
+- C++ adds about 124 MB to the build, uncompressed. It loads on the first C++ run or Submit, and the files are copied at build time, not stored in Git. C# adds about 37 MB. Java adds nothing to the download: a JDK on the PC runs it.
 - C++ has no exceptions in the browser. Java has no browser runner, so its course (`content/courses/java-foundations/`) runs only with a JDK on the PC.
 
 ## Build steps around Next.js

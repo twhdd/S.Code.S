@@ -1,5 +1,7 @@
 # Runtime evaluation: Java, C++ and C#
 
+> Status (2026-12-30): Java was not run in the browser. It runs only with the PC's JDK, through the launcher (see [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md#native-compilers-windows)). The `teavm-javac` route below was not taken.
+
 Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below was installed in the project then. The C++ compiler has been since ([C++ in the app](#c-in-the-app-2026-12-27)), and so has .NET for C# ([C# in the app](#c-in-the-app-2026-12-28)); the Java tools have not.
 
 ## Result

@@ -4,7 +4,7 @@ Each milestone ends with passing tests and a commit.
 
 ## Status
 
-M1 to M7 are complete, apart from M2b. Java is what remains of M2b and M8. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser; Java does not yet. On Windows, native compilers (C++, C#, Java) are built, with the sandbox and the release package; the [architecture doc](SYSTEM_ARCHITECTURE.md#native-compilers-windows) says what is verified and what is not. Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
+M1 to M7 are complete. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser. Java has no browser runner: it runs only with a JDK on the PC, through the launcher. On Windows, native compilers (C, C++, C# and Java) run through the launcher, with the sandbox and the release package; the [architecture doc](SYSTEM_ARCHITECTURE.md#native-compilers-windows) says what is verified and what is not. M8: all seven courses are written (see the table). Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
 
 Seven courses are written. Each has two projects, eight challenges and a cheat sheet.
 
@@ -77,7 +77,7 @@ Registration, login and certificate tests from the brief no longer apply.
 | Risk | Response |
 |---|---|
 | Runtimes inside a sandboxed iframe | Python, JavaScript, SQL, web, C++ and C# run in all three engines. Java is proved in M2b |
-| Java compiler licence is unclear | Settle with the author before any release that includes it |
+| Java licence | Nothing to settle for the zip: it ships no JDK, and a learner's own JDK runs the code |
 | C++ compiler repository is archived | Pin the version; `browsercc` is the fallback |
 | C# needs our own .NET build | Done: `runtimes/csharp`, built with the .NET 10 SDK. Learner code compiles against a short list of libraries |
 | Download grows by about 170 MB | Load per language; consider optional language packs in M9 |
