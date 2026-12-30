@@ -20,8 +20,9 @@ const READ_ME = `S.Code.S
 
 Your progress is saved in that browser, at that address. Licence notices are linked at the foot of every page.
 
-Native compilers (Windows): if this PC has a C++ or C# compiler, S.Code.S can use it instead of the
-browser. It asks before reading the compiler's folder. Without one, each language's page shows where to download it.
+Optional native compilers (Windows): if this PC has a C++ compiler, a C# (.NET 10) SDK or a Java JDK, S.Code.S
+can use it instead of the browser. It asks before reading the compiler's folder. Without one, each language's
+page shows where to download it. Java needs a JDK installed on this PC: the app ships none.
 `;
 
 export async function packageRelease({

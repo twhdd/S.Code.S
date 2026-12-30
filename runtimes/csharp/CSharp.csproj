@@ -9,6 +9,8 @@
     <PublishTrimmed>false</PublishTrimmed>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <!-- A debug file would write the build folder into host.wasm. -->
+    <DebugType>none</DebugType>
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
   <ItemGroup>
