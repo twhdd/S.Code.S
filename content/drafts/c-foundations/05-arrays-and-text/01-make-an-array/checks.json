@@ -1,0 +1,10 @@
+[
+  {
+    "id": "second-and-last",
+    "type": "output",
+    "stdin": "",
+    "expected": "5\n2",
+    "message": "The second price is 5 and the last price is 2.",
+    "hint": "The second price is at place 1, and the last price is at place 3, because counting starts at 0."
+  }
+]

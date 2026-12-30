@@ -1,0 +1,26 @@
+[
+  {
+    "id": "short",
+    "type": "output",
+    "stdin": "7",
+    "expected": "Item 7",
+    "message": "A short number fits in the label.",
+    "hint": "Use snprintf with \"Item %d\", and pass sizeof label as the size."
+  },
+  {
+    "id": "two-digit",
+    "type": "output",
+    "stdin": "42",
+    "expected": "Item 42",
+    "message": "Two digits also fit, with one space after Item.",
+    "hint": "There is one space between Item and the number."
+  },
+  {
+    "id": "long",
+    "type": "output",
+    "stdin": "12345",
+    "expected": "Item 12",
+    "message": "A long number is cut short to fit the label.",
+    "hint": "The label holds 7 letters and the end marker, so the text stops after 7 letters."
+  }
+]

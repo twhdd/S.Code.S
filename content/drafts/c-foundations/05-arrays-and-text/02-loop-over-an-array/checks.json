@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "3 8 1 6",
+    "expected": "6\n1\n8\n3",
+    "message": "Four numbers are read in order, then printed from last to first.",
+    "hint": "Start the loop at place 3, the last place, and count down with i--."
+  },
+  {
+    "id": "large",
+    "type": "output",
+    "stdin": "10 20 30 40",
+    "expected": "40\n30\n20\n10",
+    "message": "The first number, 10, must be printed last.",
+    "hint": "Make sure the loop reaches place 0 as well."
+  }
+]
