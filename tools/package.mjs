@@ -46,6 +46,7 @@ export async function packageRelease({
   await mkdir(folder, { recursive: true });
 
   await cp(out, path.join(folder, "out"), { recursive: true });
+  await cp(path.join(root, "LICENSE"), path.join(folder, "LICENSE"));
   for (const file of ["start.mjs", "server.mjs", "policy.mjs", "api.mjs", "native.mjs", "gcc.mjs", "dotnet.mjs", "java.mjs"]) {
     await cp(path.join(root, "launcher", file), path.join(folder, "launcher", file));
   }

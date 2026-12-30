@@ -41,6 +41,7 @@ test("the unpacked release serves the app with nothing else installed", async ()
     const { folder, archive } = await packageRelease({ out, dist: path.join(work, "dist"), native: false });
     expect(existsSync(archive)).toBe(true);
     for (const file of ["Start.cmd", "start.sh", "READ ME.txt"]) expect(existsSync(path.join(folder, file)), file).toBe(true);
+    expect(await readFile(path.join(folder, "LICENSE"), "utf8")).toBe(await readFile(path.join(repo, "LICENSE"), "utf8"));
     const readme = await readFile(path.join(folder, "READ ME.txt"), "utf8");
     expect(readme).toMatch(/Node\.js 22 or later/);
     expect(readme).toMatch(/JDK/);
