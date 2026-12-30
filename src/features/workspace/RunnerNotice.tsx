@@ -79,7 +79,16 @@ export function RunnerNotice({ language, choice, onChange }: Props) {
   const [error, setError] = useState("");
   const compiler = choice?.compiler;
   const tool = COMPILERS[language];
-  if (!choice || !compiler || !tool) return null;
+  if (!choice || !tool) return null;
+  if (!compiler) {
+    // No launcher answered. A language with no browser runner cannot run anywhere else, so it says why.
+    if (tool.browser) return null;
+    return (
+      <section aria-label="Where your code runs" className="mt-3 rounded-panel border border-line p-3 text-sm">
+        <p>{`Your code cannot run here. ${tool.name} runs only when S.Code.S is started on a PC with ${tool.wanted} installed.`}</p>
+      </section>
+    );
+  }
   const notRunning = tool.browser ? "Your code runs in the browser" : "Your code cannot run here";
   const untilAllow = tool.browser ? "your code runs in the browser" : "your code cannot run";
 

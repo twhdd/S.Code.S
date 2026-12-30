@@ -18,6 +18,7 @@ export type Outcome =
 const IDLE_TEXT: Partial<Record<Language, string>> = {
   sql: "Run your query to see the rows it returns.",
   web: "Press Run to see your page. What it logs appears here.",
+  java: "Run your program to see what it prints. Java needs a JDK on this PC.",
 };
 
 const CUT_TEXT = "Only the start of the output is shown.";

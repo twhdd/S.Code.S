@@ -14,7 +14,7 @@ import { createJava } from "./java.mjs";
 import { createNative } from "./native.mjs";
 
 const HAS_JDK = process.platform === "win32" && (await createJava().detect()).found;
-const COURSE = path.resolve("content/drafts/java-foundations");
+const COURSE = path.resolve("content/courses/java-foundations");
 
 let workspace;
 let native;

@@ -16,8 +16,15 @@ export type CompilerInfo = {
   reason?: string;
 };
 
-/** Languages with a native runner. Java has no browser runner, so until a JDK is usable it runs nowhere. */
+/** Languages with a native runner. */
 export const NATIVE_LANGUAGES: Language[] = ["cpp", "csharp", "java", "c"];
+
+/** Languages with no browser runner: without the PC's compiler they cannot run at all. */
+export const NATIVE_ONLY: Language[] = ["java"];
+
+/** Whether the learner's code can run now: a native-only language needs the PC's compiler usable. */
+export const canRunHere = (language: Language, choice: Choice | null) =>
+  !NATIVE_ONLY.includes(language) || choice?.via === "native";
 
 /** `compiler` is absent when there is no launcher to ask: the dev server or a static host. */
 export type Choice = { via: "native"; compiler: CompilerInfo } | { via: "browser"; compiler?: CompilerInfo };

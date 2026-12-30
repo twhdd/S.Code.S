@@ -19,6 +19,13 @@ describe("Java, which has no browser runner", () => {
     expect(html).not.toContain("in the browser");
   });
 
+  test("with no launcher, says the code cannot run and what is needed", () => {
+    const html = renderToStaticMarkup(<RunnerNotice language="java" choice={{ via: "browser" }} onChange={() => {}} />);
+
+    expect(html).toContain("Your code cannot run here. Java runs only when S.Code.S is started on a PC with a JDK 17 or later installed.");
+    expect(html).not.toContain("in the browser");
+  });
+
   test("offers to allow the JDK, and does not say the code runs in the browser", () => {
     const html = show("java", {
       found: true,

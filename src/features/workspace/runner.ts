@@ -1,4 +1,4 @@
-import { chooseRunner, NATIVE_LANGUAGES, type Choice } from "../../runner/choice";
+import { chooseRunner, NATIVE_LANGUAGES, NATIVE_ONLY, type Choice } from "../../runner/choice";
 import { createRunner, frameChannel, localChannel } from "../../runner/client";
 import type { Language } from "../../runner/protocol";
 
@@ -64,7 +64,11 @@ export function recheckRunner(language: Language): Promise<Choice> {
 /** The runner for this language, as `choiceFor` picks it. */
 export async function runnerFor(language: Language): Promise<Runner> {
   if (!NATIVE_LANGUAGES.includes(language)) return getRunner();
-  if ((await choiceFor(language)).via === "browser") return getRunner();
+  if ((await choiceFor(language)).via === "browser") {
+    // The browser has no Java runner, so it must not stand in for one.
+    if (NATIVE_ONLY.includes(language)) throw new Error("Java runs only with a JDK on this PC.");
+    return getRunner();
+  }
   native ??= createRunner(localChannel());
   return native;
 }

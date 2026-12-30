@@ -43,8 +43,9 @@ async function run(job: Job): Promise<RunResult> {
 describe("shipped courses", () => {
   test.each(readdirSync(ROOT))("%s: solutions pass and wrong answers fail", async (name) => {
     const course = await loadCourse(path.join(ROOT, name));
-    // A web page needs a real browser, and C# a built runner: e2e/web-courses.spec.ts proves those.
-    if (course.language === "web" || course.language === "csharp") return;
+    // A web page needs a real browser, C# a built runner: e2e/web-courses.spec.ts proves those. Java needs a
+    // JDK: java-course.test.ts proves it.
+    if (course.language === "web" || course.language === "csharp" || course.language === "java") return;
     expect(course.chapters.flatMap((chapter) => chapter.lessons).length).toBeGreaterThan(0);
     expect(await validateCourse(course, run)).toEqual([]);
   }, 600_000); // C++ compiles every solution, starter and wrong answer.

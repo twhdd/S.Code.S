@@ -164,6 +164,9 @@ test("a learner who has passed everything written is not treated as new", async 
         "print-a-message", "name-a-value", "do-the-sums", "read-input", "choose-with-if", "choose-with-switch", "repeat-with-loops", "nest-loops", "write-a-method", "pass-and-return", "fill-an-array", "work-with-text", "grow-a-list", "look-up-with-a-dictionary", "define-a-class", "use-a-constructor", "protect-with-properties", "inherit-a-class", "override-behaviour", "promise-with-interfaces", "handle-exceptions", "save-to-a-file", "query-with-linq", "write-a-generic", "pass-code-with-delegates", "raise-an-event", "records-and-patterns", "solve-a-problem",
       ].map((lesson) => ["csharp-foundations", lesson]),
       ...[
+        "print-a-message", "name-a-value", "do-the-sums", "read-input", "choose-with-if", "choose-with-switch", "repeat-with-loops", "nest-loops", "write-a-method", "pass-and-return", "fill-an-array", "work-with-text", "define-a-class", "use-a-constructor", "keep-data-private", "inherit-a-class", "override-behaviour", "make-it-abstract", "promise-with-interfaces", "organise-with-packages", "grow-an-arraylist", "look-up-with-a-hashmap", "write-a-generic", "handle-exceptions", "save-to-a-file", "pass-code-with-lambdas", "process-with-streams", "records-and-enums",
+      ].map((lesson) => ["java-foundations", lesson]),
+      ...[
         "ask-a-table", "calculate-and-name", "remove-repeats", "filter-rows", "combine-conditions", "match-a-pattern",
         "find-missing-values", "sort-rows", "take-the-top", "count-and-add", "group-rows", "filter-groups",
         "join-two-tables", "keep-unmatched-rows", "add-and-change-rows", "create-and-delete",
@@ -193,7 +196,7 @@ test("a learner who has passed everything written is not treated as new", async 
     buffer: Buffer.from(JSON.stringify(file)),
   });
   // WebKit takes several seconds to store this many lessons.
-  await expect(page.getByRole("status")).toContainText("Imported 202 lessons", { timeout: 30_000 });
+  await expect(page.getByRole("status")).toContainText("Imported 230 lessons", { timeout: 30_000 });
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

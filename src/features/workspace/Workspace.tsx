@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { Check, CheckReport } from "../../runner/checks";
-import type { Choice } from "../../runner/choice";
+import { canRunHere, type Choice } from "../../runner/choice";
 import { mainFile, type Files, type Language } from "../../runner/protocol";
 import { progress } from "../../storage/app";
 import { CodeEditor, EditorPlaceholder } from "./CodeEditor";
@@ -42,6 +42,7 @@ const BUSY_TEXT: Partial<Record<Language, string>> = {
   c: "Compiling. C takes a moment to start the first time.",
   cpp: "Compiling. C++ takes a moment to start the first time.",
   csharp: "Compiling. C# takes a moment to start the first time.",
+  java: "Compiling. Java takes a moment to start the first time.",
 };
 
 /** What the editor calls each kind of file in a web lesson. */
@@ -70,6 +71,8 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
   const busy = outcome.kind === "busy";
   const showsSetupTables = language === "sql" && starter["setup.sql"] !== undefined;
   const [choice, setChoice] = useState<Choice | null>(null);
+  // Java runs only with the PC's JDK: until one is usable, Run and Submit stay off.
+  const runnable = canRunHere(language, choice);
 
   // Leaving the lesson ends anything still running.
   useEffect(
@@ -249,7 +252,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
           </div>
           <RunnerNotice language={language} choice={choice} onChange={setChoice} />
           <div className="flex flex-wrap gap-2">
-            <Button variant="quiet" onClick={run} disabled={busy || saved.code === null}>
+            <Button variant="quiet" onClick={run} disabled={busy || saved.code === null || !runnable}>
               Run
             </Button>
             {showsSetupTables && (
@@ -260,7 +263,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
             <Button variant="quiet" onClick={() => stopRunner()} disabled={!busy}>
               Stop
             </Button>
-            <Button onClick={submit} disabled={busy || saved.code === null}>
+            <Button onClick={submit} disabled={busy || saved.code === null || !runnable}>
               Submit
             </Button>
             <Link href={next.href} className="ml-auto inline-flex min-h-11 items-center font-bold text-accent underline">

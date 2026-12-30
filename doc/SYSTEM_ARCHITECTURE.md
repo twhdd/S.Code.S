@@ -82,7 +82,7 @@ Learner code, including code pasted from elsewhere, must not reach saved progres
 
 ## Native compilers (Windows)
 
-When a usable compiler is on the PC, the launcher runs C, C++ or C# with it instead of the browser runner. C uses the PC's GCC and falls back to the browser's C compiler (the clang already shipped for C++, with `c.worker`) when there is no GCC or the learner has not agreed. Java has no browser runner, so it runs only with a JDK on the PC; without one, the page says why. Elsewhere, the browser runners stay as they are.
+When a usable compiler is on the PC, the launcher runs C, C++ or C# with it instead of the browser runner. C uses the PC's GCC and falls back to the browser's C compiler (the clang already shipped for C++, with `c.worker`) when there is no GCC or the learner has not agreed. Java has no browser runner, so it runs only with a JDK on the PC. Without one, the course and lesson pages say what is needed, and Run and Submit are off. Elsewhere, the browser runners stay as they are.
 
 - `launcher/sandbox/` is a helper that Windows' own `csc.exe` builds. It runs each program in an AppContainer with no capabilities and in a job object, in a fresh run folder that is deleted afterwards.
 - A start-up probe must show that a program cannot read or write outside its folder, or connect to the network. If it does not, nothing runs natively.
@@ -94,7 +94,7 @@ Verified here (Windows 11, GCC 16.2.0, .NET 10.0.16): the packaged folder, run f
 
 Not verified:
 
-- Java: verified in the sandbox with Temurin 25 only; JDK 17 to 24 are accepted but untested. javac gets `-source 17`, not `--release 17` (closing `lib\ct.sym` needs to list the drive root), so newer library methods are not refused. Heaps are capped at 128 MB for a program and 512 MB for javac. `File.createTempFile` is refused; `Files.createTempFile` works.
+- Java: verified in the sandbox with Temurin 25 only; JDK 17 to 24 are accepted but untested. javac gets `-source 17`, not `--release 17` (closing `lib\ct.sym` needs to list the drive root), so newer library methods are not refused. The course's own check (`src/features/content/java-course.test.ts`, with `--release 17`) is stricter and passes with Temurin 25. In a browser through `npm start`, the first lesson passes, and "Stop using Java" turns Run and Submit off again. Firefox and WebKit are not checked for Java. Heaps are capped at 128 MB for a program and 512 MB for javac. `File.createTempFile` is refused; `Files.createTempFile` works.
 - A PC with .NET outside Program Files, or with only the runtime.
 - "Remove permission" clicked in a browser; it is tested through `/api/revoke` only.
 - Firefox and WebKit for native runs; Smart App Control, since the helper is unsigned.
@@ -111,7 +111,7 @@ Held for the owner: the JDK and llvm-mingw downloads; per-user JDK installs; the
 - Clearing browser data erases progress, so the app requests persistent storage and shows when progress was last exported.
 - Progress does not sync between devices except by export and import.
 - C++ adds about 124 MB to the build, uncompressed. It loads on the first C++ run or Submit, and the files are copied at build time, not stored in Git. C# adds about 37 MB, and Java would add more.
-- C++ has no exceptions in the browser. Java has no browser runner yet, and its course stays in `content/drafts/`.
+- C++ has no exceptions in the browser. Java has no browser runner, so its course (`content/courses/java-foundations/`) runs only with a JDK on the PC.
 
 ## Build steps around Next.js
 
