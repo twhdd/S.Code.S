@@ -39,6 +39,18 @@ def _scodes_failed(status, line, message):
     return {"status": status, "diagnostics": [
         {"file": "main.py", "line": line or 1, "severity": "error", "message": message}]}
 
+def _scodes_exited(error):
+    # As in CPython, a text code is printed and the status is 1. Like the C# runner, a non-zero status is an error.
+    code = error.code
+    if not isinstance(code, int):
+        print(code, file=_scodes_err, flush=True)
+        code = 1
+    message = f"The program ended with code {code}."
+    print(message, file=_scodes_err, flush=True)
+    frames = traceback.extract_tb(error.__traceback__)[1:]
+    lines = [frame.lineno for frame in frames if frame.filename == "main.py"]
+    return _scodes_failed("error", lines[-1] if lines else 1, message)
+
 def _scodes_derived(nodes):
     # Names a print shows, and the functions each function calls, so a check can ask for them by scope.
     found = set()
@@ -76,8 +88,10 @@ def _scodes_run(source, inspect, name, args):
             except ValueError:
                 # JSON has no infinity or NaN.
                 outcome["value"] = repr(value)
-    except SystemExit:
-        pass
+    except SystemExit as error:
+        builtins.__dict__.update(_scodes_builtins)  # The report needs the real ones.
+        if error.code not in (None, 0):
+            outcome = _scodes_exited(error)
     except BaseException as error:
         builtins.__dict__.update(_scodes_builtins)  # The report needs the real ones.
         frames = traceback.extract_tb(error.__traceback__)[1:]

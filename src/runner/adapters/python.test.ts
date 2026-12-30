@@ -24,6 +24,21 @@ describe("running Python", () => {
     expect(result).toMatchObject({ status: "ok", stdout: "héllo\na" });
   });
 
+  test("counts a clean exit as a pass, and a non-zero exit as an error", async () => {
+    expect(await run("import sys\nprint('done')\nsys.exit(0)")).toMatchObject({ status: "ok", stdout: "done\n" });
+    expect(await run("import sys\nsys.exit()")).toMatchObject({ status: "ok" });
+    const failed = await run("import sys\nsys.exit(1)");
+    expect(failed).toMatchObject({ status: "error", stderr: "The program ended with code 1.\n" });
+    expect(failed.diagnostics[0]).toMatchObject({ line: 2, severity: "error" });
+  });
+
+  test("prints a text exit message, then fails with status 1, as CPython does", async () => {
+    expect(await run('import sys\nsys.exit("bad input")')).toMatchObject({
+      status: "error",
+      stderr: "bad input\nThe program ended with code 1.\n",
+    });
+  });
+
   test("reads prepared input, and errors when it runs out", async () => {
     expect((await run("print(input() + input())", { stdin: "Sa\nm\n" })).stdout).toBe("Sam\n");
     expect((await run("input()")).stderr).toContain("EOFError");
