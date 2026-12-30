@@ -23,7 +23,7 @@ This prints:
 
 `&number` is the address of `number`. `int *where` declares `where` as a pointer to an `int`, and `where = &number` stores that address in it. `*where` goes to the address and reads the value there, so it gives `7`.
 
-You have used `&` before, in `scanf("%d", &number)`. `scanf` needs the address so that it can store what it reads there.
+You have used `&` before, in `scanf("%d", &shelves)` from the read-a-number lesson. `scanf` needs the address so that it can store what it reads there.
 
 A pointer can point somewhere else later. `where = &other;` makes it hold the address of `other` instead. There is no `*` there, because the pointer itself changes, not the value it points at.
 
