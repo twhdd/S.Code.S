@@ -84,6 +84,25 @@ describe("talking to the runner frame", () => {
     vi.useRealTimers();
   });
 
+  // A frame that is slow to say ready must not run a job the learner has already been told failed.
+  test("does not post a job that was refused before the frame said ready", async () => {
+    vi.useFakeTimers();
+    const sent: Sent[] = [];
+    let hear: (data: unknown) => void = () => {};
+    const channel: Channel = {
+      post: (message) => void sent.push(message as Sent),
+      subscribe: (handler) => void (hear = handler),
+    };
+    let refused = false;
+    createRunner(channel).run(input).catch(() => (refused = true));
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(refused).toBe(true);
+    hear({ type: "ready" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent.filter((message) => message.type === "run")).toEqual([]);
+    vi.useRealTimers();
+  });
+
   test("asks the frame to stop", () => {
     const { channel, sent } = fakeChannel(() => null);
     createRunner(channel).stop();
