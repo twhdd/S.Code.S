@@ -142,7 +142,7 @@ test("the catalogue filters courses and says when nothing matches", async ({ pag
   await page.getByLabel("Search courses").fill("zzz");
   await expect(page.getByText("No courses match")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
 });
 
 test("the course page lists its lessons and time", async ({ page }) => {

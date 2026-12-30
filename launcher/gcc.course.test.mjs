@@ -15,7 +15,7 @@ import { createNative } from "./native.mjs";
 const GCC_BIN = "C:\\msys64\\ucrt64\\bin";
 const HAS_GCC = process.platform === "win32" && existsSync(path.join(GCC_BIN, "g++.exe"));
 const COURSE = path.resolve("content/courses/cpp-foundations");
-const C_COURSE = path.resolve("content/drafts/c-foundations");
+const C_COURSE = path.resolve("content/courses/c-foundations");
 
 let workspace;
 let native;

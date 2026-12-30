@@ -4,23 +4,24 @@ Each milestone ends with passing tests and a commit.
 
 ## Status
 
-M1 to M7 are complete. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser. Java has no browser runner: it runs only with a JDK on the PC, through the launcher. On Windows, native compilers (C, C++, C# and Java) run through the launcher, with the sandbox and the release package; the [architecture doc](SYSTEM_ARCHITECTURE.md#native-compilers-windows) says what is verified and what is not. M8: all seven courses are written (see the table). Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
+M1 to M7 are complete. Of M2b, C++ ([design](specs/2026-12-27-cpp-runner-design.md)) and C# ([design](specs/2026-12-28-csharp-java-runners.md)) run in the browser. Java has no browser runner: it runs only with a JDK on the PC, through the launcher. On Windows, native compilers (C, C++, C# and Java) run through the launcher, with the sandbox and the release package; the [architecture doc](SYSTEM_ARCHITECTURE.md#native-compilers-windows) says what is verified and what is not. M8: all eight courses are written (see the table). Of M9, the accessibility review is done and `npm run package` builds the zip; do not distribute it until the [C++ compiler's licence](RUNTIME_EVALUATION.md#result) is settled.
 
-Seven courses are written. Each has two projects, eight challenges and a cheat sheet.
+Eight courses are written. Each has two projects, eight challenges and a cheat sheet.
 
 | Course | Lessons | Chapters | Design |
 |---|---|---|---|
 | Python | 53 | 10 | M7: [quiz scorer](specs/2026-12-27-quiz-scorer-design.md), [cheat sheet](specs/2026-12-27-cheat-sheet-design.md), [challenges](specs/2026-12-27-challenge-pack-design.md) |
 | JavaScript | 45 | 9 | [JavaScript course](specs/2026-12-27-javascript-course-design.md) |
+| C | 36 | 7 | Approved 2026-12-30; the design is in `docs/superpowers/specs/`, not tracked |
 | C++ | 36 | 7 | [C++ course](specs/2026-12-27-cpp-course-design.md) |
 | C# | 28 | 7 | [C# and Java courses](specs/2026-12-28-csharp-java-courses-design.md) |
 | Java | 28 | 7 | [C# and Java courses](specs/2026-12-28-csharp-java-courses-design.md) |
 | SQL | 16 | 6 | [SQL course](specs/2026-12-27-sql-course-design.md) |
 | HTML and CSS | 24 | 6 | [HTML and CSS course](specs/2026-12-28-html-css-course-design.md) |
 
-The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). The Compiled languages path opens C# and C++. Their lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
+The later chapters of Python, JavaScript and C++ fill topic gaps ([design](specs/2026-12-27-topic-coverage-design.md)). The Compiled languages path opens C#, C and C++. Their lessons check printed output only; a check that requires a loop, function, reference or pointer is left for later.
 
-The workspace runs Python, JavaScript, C#, C++ and SQL in the browser, and Java with a JDK on the PC; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
+The workspace runs Python, JavaScript, C, C#, C++ and SQL in the browser, and Java with a JDK on the PC; SQL results show as tables, and a SQL lesson can show the tables its setup creates. Web lessons have a tab for each file and a page preview. Also deferred: previous-lesson link, lesson drawer and resizable panes. Paths are a plain list; the cable diagram in the design documents is not built.
 
 M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
@@ -43,7 +44,7 @@ M2a and M2b come early because they carry the most technical risk. If a runtime 
 
 ## Next: native compilers
 
-Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET), Java (the PC's JDK, verified in the sandbox with Temurin 25), and the release package. The Java course is published in `content/courses/java-foundations/` (queue row 1). Built 2026-12-30: C, with the PC's GCC in the sandbox and the browser's clang when GCC is missing or not agreed (queue row 8; its design is `docs/superpowers/specs/2026-12-29-c-runner-design.md`, not tracked). Held for the owner: the llvm-mingw download, push and merge, `README.md`, and the C course's own design. Open after this: the C course; the per-user JDK decision; the `g++ --version` check outside the sandbox, which C now also runs for `gcc.exe`.
+Built: sandbox helper, `/api`, C++ (GCC), C# (the PC's .NET), Java (the PC's JDK, verified in the sandbox with Temurin 25), and the release package. The Java course is published in `content/courses/java-foundations/` (queue row 1). The C course is published in `content/courses/c-foundations/`. Built 2026-12-30: C, with the PC's GCC in the sandbox and the browser's clang when GCC is missing or not agreed (queue row 8; its design is `docs/superpowers/specs/2026-12-29-c-runner-design.md`, not tracked). Held for the owner: the llvm-mingw download, push and merge. Open after this: the per-user JDK decision; the `g++ --version` check outside the sandbox, which C now also runs for `gcc.exe`.
 
 ## Content for version 1
 
@@ -57,11 +58,12 @@ All lessons, examples and projects are written for S.Code.S.
 | SQL basics | 16 | Shop sales questions | Library lending report |
 | C# foundations | 28 | Temperature log | Habit tracker |
 | Java foundations | 28 | Ticket pricing | Parcel sorter |
+| C foundations | 36 | Pixel canvas | Contact book |
 | C++ foundations | 36 | Grade calculator | Maze walker |
 
-Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 230 lessons, 56 challenges, 14 projects, 7 cheat sheets. A course ships only when complete. Python, JavaScript, C#, C++, SQL, HTML and CSS, and Java are written. Java runs only with a JDK on the PC; without one its lessons show what is needed and cannot be run ([design](specs/2026-12-28-csharp-java-courses-design.md), [runners](specs/2026-12-28-csharp-java-runners.md)).
+Each course also gets a challenge pack of 8 and a cheat sheet. Totals: 266 lessons, 64 challenges, 16 projects, 8 cheat sheets. A course ships only when complete. Python, JavaScript, C, C#, C++, SQL, HTML and CSS, and Java are written. Java runs only with a JDK on the PC; without one its lessons show what is needed and cannot be run ([design](specs/2026-12-28-csharp-java-courses-design.md), [runners](specs/2026-12-28-csharp-java-runners.md)).
 
-Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C++).
+Paths: **Build for the web** (HTML and CSS, JavaScript), **Work with data** (Python, SQL), **Start from zero** (Python, HTML and CSS), **Compiled languages** (C#, Java, C, C++).
 
 ## Tests
 

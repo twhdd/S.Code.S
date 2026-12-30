@@ -38,14 +38,19 @@ printf("%d %.2f %c\n", stock, rate, shelf);   // %d int, %.2f double, %c char
 ```
 
 ```c fragment
-int shelves = 0;                // give a variable a value before reading into it
-scanf("%d", &shelves);          // & gives scanf the address to store the number in
+// give a variable a value before reading into it
+int shelves = 0;
+// & gives scanf the address to store the number in
+scanf("%d", &shelves);
 ```
 
 ```c fragment
-char name[16] = "";                     // room for 15 characters and the end marker
-fgets(name, sizeof name, stdin);        // reads a whole line; a longer one is cut short
-name[strcspn(name, "\n")] = '\0';       // strcspn, from <string.h>, finds the line break
+// room for 15 characters and the end marker
+char name[16] = "";
+// reads a whole line; a longer one is cut short
+fgets(name, sizeof name, stdin);
+// strcspn, from <string.h>, finds the line break
+name[strcspn(name, "\n")] = '\0';
 printf("Name: %s\n", name);             // %s prints the text in a char array
 ```
 
@@ -63,9 +68,11 @@ if (temperature >= 20) {
 ```
 
 ```c fragment
-int same = a == b;              // == compares (a single = stores): 1 when equal, 0 when not
+// == compares (a single = stores): 1 when equal, 0 when not
+int same = a == b;
 int more = a > b;               // != < <= and >= compare in the same way
-int allowed = a || (b && c);    // && is worked out before ||: brackets make it clear
+// && is worked out before ||: brackets make it clear
+int allowed = a || (b && c);
 ```
 
 ```c fragment
@@ -75,7 +82,8 @@ if (age >= 65 || hasPass == 1) {    // || : one true side is enough
 if (age >= 65 && hasPass == 1) {    // && : both sides must be true
     printf("Free ride\n");
 }
-if (!(age < 18)) {                  // ! turns true into false, and false into true
+// ! turns true into false, and false into true
+if (!(age < 18)) {
     printf("Adult\n");
 }
 ```
@@ -83,7 +91,8 @@ if (!(age < 18)) {                  // ! turns true into false, and false into t
 ```c fragment
 int age = 0;
 int pass = 0;
-scanf("%d %d", &age, &pass);    // two whole numbers: one %d and one & for each
+// two whole numbers: one %d and one & for each
+scanf("%d %d", &age, &pass);
 ```
 
 ## Loops
@@ -91,7 +100,8 @@ scanf("%d %d", &age, &pass);    // two whole numbers: one %d and one & for each
 ```c
 #include <stdio.h>
 int main(void) {
-    for (int i = 1; i <= 3; i++) {      // start; test; then i++ after each run
+    // start; test; then i++ after each run
+    for (int i = 1; i <= 3; i++) {
         printf("%d\n", i);
     }
     return 0;
@@ -107,7 +117,8 @@ This prints:
 ```
 
 ```c fragment
-int total = 0;                          // set the start value before the loop
+// set the start value before the loop
+int total = 0;
 for (int i = 1; i <= 3; i++) {
     total = total + i;                  // add to the running total
 }
@@ -124,7 +135,8 @@ for (int i = 0; word[i] != '\0'; i++) { // stop at the end marker '\0'
 int count = 3;
 for (int i = 0; i < count; i++) {
     int number = 0;
-    scanf("%d", &number);               // each call reads the next whole number
+    // each call reads the next whole number
+    scanf("%d", &number);
     printf("%d\n", number);
 }
 ```
@@ -132,7 +144,8 @@ for (int i = 0; i < count; i++) {
 ```c fragment
 int value = 1;
 while (value < 10) {                    // repeat while the test is true
-    value = value * 2;                  // change what the test looks at, or it never stops
+    // change what the test looks at, or it never stops
+    value = value * 2;
 }
 ```
 
@@ -165,13 +178,15 @@ This prints:
 ```
 
 ```c fragment
-void print_line(void) {                 // void: gives nothing back; (void): takes nothing in
+// void: gives nothing back; (void): takes nothing in
+void print_line(void) {
     printf("----\n");
 }
 ```
 
 ```c fragment
-void print_double(int value) {          // value is a copy: the caller's number is unchanged
+// value is a copy: the caller's number is unchanged
+void print_double(int value) {
     printf("%d\n", value * 2);
 }
 ```
@@ -183,7 +198,8 @@ print_double(10);                       // prints 20
 ```
 
 ```c fragment
-int subtract(int first, int second) {   // the arguments match the parameters in order
+// the arguments match the parameters in order
+int subtract(int first, int second) {
     return first - second;
 }
 ```
@@ -193,7 +209,8 @@ printf("%d\n", subtract(10, 3));        // 7
 ```
 
 ```c fragment
-void print_first(char text[]) {         // an array is not copied: this is the caller's text
+// an array is not copied: this is the caller's text
+void print_first(char text[]) {
     printf("%c\n", text[0]);
 }
 ```
@@ -220,7 +237,8 @@ for (int i = 0; i < 4; i++) {
 ```
 
 ```c fragment
-int total(int values[], int count) {    // the caller's array, not a copy; count is its size
+// the caller's array, not a copy; count is its size
+int total(int values[], int count) {
     int sum = 0;
     for (int i = 0; i < count; i++) {
         sum = sum + values[i];
@@ -230,7 +248,8 @@ int total(int values[], int count) {    // the caller's array, not a copy; count
 ```
 
 ```c fragment
-char word[8] = "Cat";                  // 3 letters, the end marker and room to spare
+// 3 letters, the end marker and room to spare
+char word[8] = "Cat";
 word[0] = 'B';                          // one character, in single quotes
 printf("%s\n", word);                   // prints Bat
 ```
@@ -238,7 +257,8 @@ printf("%s\n", word);                   // prints Bat
 ```c fragment
 int length = strlen(word);              // characters before the end marker
 printf("%d\n", length);                 // 3; strlen is in <string.h>
-if (strcmp(word, "Max") == 0) {         // 0: the same text; never compare text with ==
+// 0: the same text; never compare text with ==
+if (strcmp(word, "Max") == 0) {
     printf("same\n");
 }
 ```
@@ -246,9 +266,11 @@ if (strcmp(word, "Max") == 0) {         // 0: the same text; never compare text 
 Build text with `snprintf`, not `sprintf`. `sprintf` has no size, so it can write past the end of the array.
 
 ```c fragment
-char label[8] = "";                     // room for 7 characters and the end marker
+// room for 7 characters and the end marker
+char label[8] = "";
 int number = 42;
-snprintf(label, sizeof label, "No. %d", number);    // never more than 7 characters
+// never more than 7 characters
+snprintf(label, sizeof label, "No. %d", number);
 printf("%s\n", label);                              // prints No. 42
 ```
 
@@ -256,11 +278,14 @@ printf("%s\n", label);                              // prints No. 42
 
 ```c fragment
 int number = 7;
-int *where = &number;           // & gives the address; int * is a pointer to an int
-printf("%d\n", *where);         // * goes to that address and reads the value: 7
+// & gives the address; int * is a pointer to an int
+int *where = &number;
+// * goes to that address and reads the value: 7
+printf("%d\n", *where);
 *where = 9;                     // * also writes: number is now 9
 int other = 9;
-where = &other;                 // no * here: the pointer itself now points at other
+// no * here: the pointer itself now points at other
+where = &other;
 ```
 
 ```c fragment
@@ -277,7 +302,8 @@ level_up(&level);               // level is now 4
 ```c fragment
 int first = 4;
 int second = 7;
-int temp = first;               // save the first value, or the next line loses it
+// save the first value, or the next line loses it
+int temp = first;
 first = second;
 second = temp;                  // first is now 7 and second is now 4
 ```
@@ -290,9 +316,11 @@ if (values == NULL) {                       // NULL means no memory was given
     return 1;
 }
 for (int i = 0; i < count; i++) {
-    values[i] = 0;                          // malloc does not set values: set each first
+    // malloc does not set values: set each first
+    values[i] = 0;
 }
-free(values);                               // give the memory back when finished
+// give the memory back when finished
+free(values);
 ```
 
 `realloc` changes the size of a block you already have. It may move the block, so use the pointer it returns. Put that result in a temporary pointer first, so a failure does not lose the old block. `realloc(NULL, size)` works like `malloc(size)`.
@@ -303,12 +331,15 @@ free(values);                               // give the memory back when finishe
 int main(void) {
     int *values = NULL;
     for (int i = 1; i <= 3; i++) {
-        int *bigger = realloc(values, i * sizeof(int));   // room for i whole numbers
+        // room for i whole numbers
+        int *bigger = realloc(values, i * sizeof(int));
         if (bigger == NULL) {
-            free(values);               // the old block is still there after a failure
+            // the old block is still there after a failure
+            free(values);
             return 1;
         }
-        values = bigger;                // use the new pointer: the block may have moved
+        // use the new pointer: the block may have moved
+        values = bigger;
         values[i - 1] = i * 10;
     }
     printf("%d\n", values[0] + values[1] + values[2]);
@@ -327,7 +358,8 @@ This prints:
 
 ```c fragment
 int number = 0;
-while (scanf("%d", &number) == 1) {     // 1 when a number was read; the loop stops at the end
+// 1 when a number was read; the loop stops at the end
+while (scanf("%d", &number) == 1) {
     printf("%d\n", number);
 }
 ```
@@ -354,12 +386,14 @@ struct Hero {
     int health;
 };
 void take_hit(struct Hero *hero, int damage) {
-    hero->health = hero->health - damage;   // -> reads or sets a member through a pointer
+    // -> reads or sets a member through a pointer
+    hero->health = hero->health - damage;
 }
 int main(void) {
     struct Hero hero;
     hero.health = 50;
-    take_hit(&hero, 20);                    // pass the address, so the change stays
+    // pass the address, so the change stays
+    take_hit(&hero, 20);
     printf("%d\n", hero.health);
     return 0;
 }
@@ -384,7 +418,8 @@ switch (letter) {
         break;
     case 'B':
         printf("second\n");
-        break;                  // without break, the code runs into the next case
+        // without break, the code runs into the next case
+        break;
     default:
         printf("other\n");      // runs when no case matches
         break;
@@ -395,7 +430,8 @@ Set the letter before reading it, then read with a space in front of `%c`. The s
 
 ```c fragment
 char letter = '?';
-scanf(" %c", &letter);          // reads the first character that is not a space
+// reads the first character that is not a space
+scanf(" %c", &letter);
 ```
 
 `qsort`, from `<stdlib.h>`, sorts an array. It needs the array, its count, the size of one place, and a comparison function. It does not keep equal items in their original order, so break ties with a second field.
@@ -416,7 +452,8 @@ int compare_numbers(const void *first, const void *second) {
 
 ```c fragment
 int numbers[4] = {30, 10, 40, 20};
-qsort(numbers, 4, sizeof(numbers[0]), compare_numbers);    // array, count, size, compare
+// array, count, size, compare
+qsort(numbers, 4, sizeof(numbers[0]), compare_numbers);
 ```
 
 ```c fragment
@@ -436,7 +473,8 @@ int by_score(const void *first, const void *second) {
     if (a->score < b->score) {
         return 1;
     }
-    return strcmp(a->name, b->name);    // equal scores: name order, from <string.h>
+    // equal scores: name order, from <string.h>
+    return strcmp(a->name, b->name);
 }
 ```
 

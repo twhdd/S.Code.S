@@ -10,7 +10,7 @@ import { loadCourse } from "./load";
 import { strictProblems } from "./strict";
 import { validateCourse } from "./validate";
 
-const COURSE = path.resolve("content/drafts/c-foundations");
+const COURSE = path.resolve("content/courses/c-foundations");
 const runLLVM: Command = (args, files, options) => runToolchain(args, files, { fetchProgress: () => {}, ...options });
 
 describe("the C course", { timeout: 1_800_000 }, () => {

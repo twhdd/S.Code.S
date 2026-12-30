@@ -92,5 +92,5 @@ content/courses/<course>/
 
 Folders are read in name order. `src/features/content/load.ts` defines the fields and rejects unknown
 ones. `npm run validate:content` runs every lesson through the check engine. It can run Python,
-JavaScript, SQL and C++. Web and C# courses need a browser and are checked by `e2e/web-courses.spec.ts`;
-another course language has to be added to one of the two.
+JavaScript, SQL and C++. Web and C# courses need a browser and are checked by `e2e/web-courses.spec.ts`. C and Java have their own tests (`c-course.test.ts`, `java-course.test.ts`);
+another course language has to be added to one of these.

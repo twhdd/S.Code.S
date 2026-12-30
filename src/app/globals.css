@@ -114,6 +114,12 @@ main:has([data-workspace]) {
       padding: 0.75rem;
     }
 
+    @media print {
+      pre {
+        white-space: pre-wrap;
+      }
+    }
+
     code {
       font-family: var(--font-mono);
       font-size: 0.9375em;

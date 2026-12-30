@@ -65,6 +65,15 @@ export const COURSES: readonly CourseOutline[] = [
     finalProject: "Parcel sorter",
   },
   {
+    slug: "c-foundations",
+    topic: "Programming",
+    level: "Intermediate",
+    title: "C foundations",
+    summary: "See how a computer holds your data, with arrays, pointers and memory you manage yourself.",
+    plannedLessons: 36,
+    finalProject: "Contact book",
+  },
+  {
     slug: "cpp-foundations",
     topic: "Programming",
     level: "Intermediate",
