@@ -122,6 +122,12 @@ describe("licence notices", () => {
     expect(thirdParty).not.toContain("COPYING.0BSD");
   });
 
+  // Emscripten 5.0.3, which builds Pyodide, ports bzip2 1.0.6.
+  test("give the licence of the shipped bzip2 version", () => {
+    expect(thirdParty).toContain("bzip2/libbzip2 version 1.0.6 of 6 September 2010");
+    expect(thirdParty).not.toContain("bzip2/libbzip2 version 1.0.8");
+  });
+
   test("have the text of every section", () => {
     expect(titles.filter((title) => title.includes("missing"))).toEqual([]);
     expect(thirdParty).not.toContain("TEXT NOT AVAILABLE");
