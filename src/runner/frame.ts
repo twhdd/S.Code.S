@@ -75,7 +75,8 @@ function runWeb(id: number, job: Job) {
   const finish = (status: RunResult["status"], outcome?: Outcome) => {
     clearTimeout(timer);
     stopCurrent = null;
-    if (status === "stopped" || status === "timeout") discardPreview();
+    // A check (which asks for `query`) is over once it has its answer. A Run keeps the page the learner sees.
+    if (status === "stopped" || status === "timeout" || job.query) discardPreview();
     const result: RunResult = {
       diagnostics: [],
       ...outcome,
