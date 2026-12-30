@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tea",
+    "type": "output",
+    "stdin": "tea 3",
+    "expected": "tea: 3",
+    "message": "tea 3 should print tea: 3.",
+    "hint": "Put \": \" between the two values."
+  },
+  {
+    "id": "fig",
+    "type": "output",
+    "stdin": "fig 12",
+    "expected": "fig: 12",
+    "message": "fig 12 should print fig: 12.",
+    "hint": "Use both values you read."
+  }
+]
