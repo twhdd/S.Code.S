@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createStore, StaleSaveError } from "../../storage/store";
 import { readDraft, writeDraft } from "./drafts";
-import { editableFiles, fileKey, restoreFiles, unsavedLessons, writeFiles } from "./savedFiles";
+import { editableFiles, fileKey, restoreFiles, serialQueue, unsavedLessons, writeFiles } from "./savedFiles";
 import { unsavedAt, unsavedCode } from "./unsaved";
 
 /** Items are own properties, as in a browser, so `Object.keys` lists them. */
@@ -174,5 +174,33 @@ describe("code that never reached the database", () => {
     expect(unsavedLessons(stored)).toEqual([]);
     unsavedCode.set("python/a/main.py", "old");
     expect(unsavedLessons(stored)).toEqual([]);
+  });
+});
+
+describe("serialQueue", () => {
+  test("runs tasks one at a time, each after the one before has finished", async () => {
+    const inOrder = serialQueue();
+    const log: string[] = [];
+    const slow = inOrder(async () => {
+      log.push("slow start");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      log.push("slow end");
+      return 1;
+    });
+    const fast = inOrder(async () => {
+      log.push("fast start");
+      return 2;
+    });
+    expect(await Promise.all([slow, fast])).toEqual([1, 2]);
+    expect(log).toEqual(["slow start", "slow end", "fast start"]);
+  });
+
+  test("a failed task does not stop the ones after it", async () => {
+    const inOrder = serialQueue();
+    const failed = inOrder(async () => {
+      throw new Error("no");
+    });
+    await expect(failed).rejects.toThrow("no");
+    expect(await inOrder(async () => "next")).toBe("next");
   });
 });

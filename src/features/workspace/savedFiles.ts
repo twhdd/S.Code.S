@@ -43,6 +43,16 @@ export function restoreFiles(course: string, lesson: string, starter: Files, rec
   return { files, restored };
 }
 
+/** Runs each task after the one before it has finished, so a save reads the save time the last one left. */
+export function serialQueue() {
+  let last: Promise<unknown> = Promise.resolve();
+  return <T>(task: () => Promise<T>): Promise<T> => {
+    const run = last.then(task);
+    last = run.catch(() => {});
+    return run;
+  };
+}
+
 /** Saves every file at once, because saving replaces the lesson's whole set. Returns the new save time. */
 export async function writeFiles(
   store: Pick<Store, "saveFiles">,
