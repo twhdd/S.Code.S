@@ -30,12 +30,12 @@ The first argument goes to `first`, and the second goes to `second`. Swapping th
 To read two numbers at once, use one `scanf` with a `%d` and an `&` for each, as in the combine-conditions lesson:
 
 ```c fragment
-scanf("%d %d", &width, &height);
+scanf("%d %d", &length, &width);
 ```
 
 ## Your task
 
-Read a width and a height of a room in metres, separated by a space. Write a function `room_area` that takes both and returns width times height. Print the value that `room_area` returns. If the input is:
+Read the length and the width of a flower bed in metres, separated by a space. Write a function `fence_length` that takes both and returns the distance around the bed. That distance is twice the length plus twice the width, so write it as `2 * (length + width)`. Print the value that `fence_length` returns. If the input is:
 
 ```text input
 3 4
@@ -44,5 +44,5 @@ Read a width and a height of a room in metres, separated by a space. Write a fun
 print:
 
 ```text
-12
+14
 ```

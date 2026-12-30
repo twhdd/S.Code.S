@@ -1,13 +1,13 @@
 #include <stdio.h>
 
-int room_area(int width, int height) {
-    // Return width times height.
+int fence_length(int length, int width) {
+    // Return the distance around the bed.
     return 0;
 }
 
 int main(void) {
+    int length = 0;
     int width = 0;
-    int height = 0;
-    scanf("%d %d", &width, &height);
-    // Print the area that room_area returns.
+    scanf("%d %d", &length, &width);
+    // Print the value that fence_length returns.
 }

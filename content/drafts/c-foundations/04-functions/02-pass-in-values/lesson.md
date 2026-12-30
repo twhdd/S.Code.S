@@ -26,6 +26,8 @@ This prints:
 20
 ```
 
+`printf` prints only the text it is given. `printf("*")` prints a star and no line break, so the next `printf` continues on the same line. The `\n` at the end of a `printf` moves on to the next line.
+
 In `void print_double(int value)`, `value` is a **parameter**. Its name exists only inside the function. The values you pass in, such as `number` and `10`, are the **arguments**. The function gets a copy of each one, so changing `value` inside the function leaves `number` in `main` as it was.
 
 ## Your task

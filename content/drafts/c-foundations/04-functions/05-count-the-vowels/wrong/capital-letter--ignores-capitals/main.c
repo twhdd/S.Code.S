@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
-int count_vowels(char text[]) {
+int vowel_score(char text[]) {
     int count = 0;
     for (int i = 0; text[i] != '\0'; i++) {
         char letter = text[i];
@@ -13,8 +13,8 @@ int count_vowels(char text[]) {
 }
 
 int main(void) {
-    char word[16] = "";
-    fgets(word, sizeof word, stdin);
-    word[strcspn(word, "\n")] = '\0';
-    printf("%d\n", count_vowels(word));
+    char name[16] = "";
+    fgets(name, sizeof name, stdin);
+    name[strcspn(name, "\n")] = '\0';
+    printf("Score: %d\n", vowel_score(name));
 }

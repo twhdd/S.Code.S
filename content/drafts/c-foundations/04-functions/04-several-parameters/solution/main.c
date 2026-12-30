@@ -1,12 +1,12 @@
 #include <stdio.h>
 
-int room_area(int width, int height) {
-    return width * height;
+int fence_length(int length, int width) {
+    return 2 * (length + width);
 }
 
 int main(void) {
+    int length = 0;
     int width = 0;
-    int height = 0;
-    scanf("%d %d", &width, &height);
-    printf("%d\n", room_area(width, height));
+    scanf("%d %d", &length, &width);
+    printf("%d\n", fence_length(length, width));
 }

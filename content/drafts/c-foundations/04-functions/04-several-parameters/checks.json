@@ -1,18 +1,18 @@
 [
   {
-    "id": "three-by-four",
+    "id": "3-by-4",
     "type": "output",
     "stdin": "3 4",
-    "expected": "12",
-    "message": "A room 3 metres wide and 4 metres high has an area of 12.",
-    "hint": "Multiply width by height in room_area, and return the result."
+    "expected": "14",
+    "message": "A bed 3 metres long and 4 metres wide needs 14 metres of fence all the way round.",
+    "hint": "Add length and width, then multiply the sum by 2."
   },
   {
-    "id": "five-by-two",
+    "id": "5-by-3",
     "type": "output",
-    "stdin": "5 2",
-    "expected": "10",
-    "message": "A room 5 metres wide and 2 metres high has an area of 10.",
-    "hint": "Check that you use height as well as width, and that you multiply them."
+    "stdin": "5 3",
+    "expected": "16",
+    "message": "A bed 5 metres long and 3 metres wide needs 16 metres of fence.",
+    "hint": "Check that both parameters are used, and that the length is not counted twice."
   }
 ]
