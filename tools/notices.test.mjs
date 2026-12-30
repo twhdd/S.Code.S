@@ -115,6 +115,13 @@ describe("licence notices", () => {
     }
   });
 
+  // Pyodide 314.0.8 builds xz 5.2.2, and Next.js ships core-js 3.38.1.
+  test("give the licences of the shipped core-js and liblzma versions", () => {
+    expect(thirdParty).toContain("Copyright (c) 2014-2024 Denis Pushkarev\n");
+    expect(thirdParty).toContain("liblzma is in the public domain.");
+    expect(thirdParty).not.toContain("COPYING.0BSD");
+  });
+
   test("have the text of every section", () => {
     expect(titles.filter((title) => title.includes("missing"))).toEqual([]);
     expect(thirdParty).not.toContain("TEXT NOT AVAILABLE");
