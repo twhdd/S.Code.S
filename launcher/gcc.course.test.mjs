@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { brokenExamples } from "../src/features/content/examples.ts";
 import { loadCourse } from "../src/features/content/load.ts";
 import { validateCourse } from "../src/features/content/validate.ts";
 import { mainFile } from "../src/runner/protocol.ts";
@@ -61,5 +62,6 @@ describe.skipIf(!HAS_GCC)("the C course with GCC in the sandbox", { timeout: 900
     const course = await loadCourse(C_COURSE);
 
     expect(await validateCourse(course, run)).toEqual([]);
+    expect(await brokenExamples(course, run)).toEqual([]);
   });
 });
