@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { COURSES } from "../catalog/courses";
 import { progress } from "../../storage/app";
 import { ACHIEVEMENTS, CHALLENGE_XP, LESSON_XP, levelFor, levelStart, localDate, PROJECT_XP, streak, weekOf } from "../../storage/rules";
@@ -11,6 +12,7 @@ const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export function ProgressView() {
   const { state, reload } = useProgress();
+  const [targetFailed, setTargetFailed] = useState(false);
   if (state === null) return <p className="mt-6">Reading your progress…</p>;
   if (state === "off") {
     return (
@@ -73,10 +75,16 @@ export function ProgressView() {
             className="ml-3 min-h-11 rounded-panel border border-line bg-panel px-3"
             value={target}
             onChange={(event) =>
-              void progress.setWeeklyTarget(Number(event.target.value)).then(reload, (error) => {
-                console.warn("The weekly target could not be saved.", error);
-                window.alert("That could not be saved. This browser is blocking or out of storage.");
-              })
+              void progress.setWeeklyTarget(Number(event.target.value)).then(
+                () => {
+                  setTargetFailed(false);
+                  reload();
+                },
+                (error) => {
+                  console.warn("The weekly target could not be saved.", error);
+                  setTargetFailed(true);
+                },
+              )
             }
           >
             {[1, 2, 3, 4, 5, 6, 7].map((value) => (
@@ -84,6 +92,11 @@ export function ProgressView() {
             ))}
           </select>
         </label>
+        {targetFailed && (
+          <p role="alert" className="mt-2 font-bold text-fail">
+            That could not be saved. This browser is blocking or out of storage.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="achievements-title" className="mt-10">

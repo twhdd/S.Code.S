@@ -344,3 +344,23 @@ test("replacing progress says that unsaved text in every lesson goes too", async
   await expect.poll(() => asked).toEqual([expect.stringContaining("unsaved text")]);
   await expect(page.getByText("Nothing was imported.")).toBeVisible();
 });
+
+test("a weekly target that cannot be saved says so on the page, not in a pop-up", async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if ((window as unknown as { full?: boolean }).full) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+  });
+  await page.goto("/progress/");
+  await page.evaluate(() => Object.assign(window, { full: true }));
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByLabel("Days a week to aim for").selectOption("5");
+  await expect(page.getByRole("alert").filter({ hasText: "could not be saved" })).toBeVisible();
+  expect(dialogs).toEqual([]);
+});
