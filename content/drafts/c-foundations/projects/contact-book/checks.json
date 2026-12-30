@@ -1,0 +1,74 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "add Ana 555-0101\nadd Ben 555-0102\nfind Ana\nremove Ana\nfind Ana\nlist\nquit",
+    "expected": "Ana 555-0101\nnot found\nBen 555-0102",
+    "message": "The example book gives a different result.",
+    "hint": "find says not found once the contact has been removed."
+  },
+  {
+    "id": "grow",
+    "type": "output",
+    "stdin": "add A 1\nadd B 2\nadd C 3\nadd D 4\nadd E 5\nadd F 6\nlist\nquit",
+    "expected": "A 1\nB 2\nC 3\nD 4\nE 5\nF 6",
+    "message": "The book loses contacts after the fourth.",
+    "hint": "Ask realloc for one more place each time you add a contact."
+  },
+  {
+    "id": "find-missing",
+    "type": "output",
+    "stdin": "find Zoe\nadd Zoe 9\nfind Zoe\nquit",
+    "expected": "not found\nZoe 9",
+    "message": "find must say so when a name is not in the book.",
+    "hint": "When find_contact returns -1, print not found."
+  },
+  {
+    "id": "remove-missing",
+    "type": "output",
+    "stdin": "add Ana 1\nremove Bob\nlist\nquit",
+    "expected": "not found\nAna 1",
+    "message": "remove must say so when the name is not in the book, and keep the others.",
+    "hint": "A name that is not there prints not found, and nothing is removed."
+  },
+  {
+    "id": "remove-first",
+    "type": "output",
+    "stdin": "add A 1\nadd B 2\nadd C 3\nremove A\nlist\nquit",
+    "expected": "B 2\nC 3",
+    "message": "Removing a contact must keep the others in their order.",
+    "hint": "Move each contact after the removed one up one place."
+  },
+  {
+    "id": "empty-list",
+    "type": "output",
+    "stdin": "list\nadd Ana 1\nremove Ana\nlist\nquit",
+    "expected": "empty\nempty",
+    "message": "list must say empty when there are no contacts, including after a removal.",
+    "hint": "Check the number of contacts."
+  },
+  {
+    "id": "replace",
+    "type": "output",
+    "stdin": "add Ana 1\nadd Ana 2\nlist\nquit",
+    "expected": "Ana 2",
+    "message": "A name must be in the book once.",
+    "hint": "Look for the name before you add it, and replace its number."
+  },
+  {
+    "id": "similar-names",
+    "type": "output",
+    "stdin": "add Ana 1\nadd Amy 2\nfind Amy\nremove Ana\nlist\nquit",
+    "expected": "Amy 2\nAmy 2",
+    "message": "Names must match as whole words, not by their first letter.",
+    "hint": "Compare the whole names with strcmp."
+  },
+  {
+    "id": "stops-at-quit",
+    "type": "output",
+    "stdin": "add Ana 1\nlist\nquit\nadd Ben 2\nlist",
+    "expected": "Ana 1",
+    "message": "Nothing after quit must be read.",
+    "hint": "Stop the loop when the command is quit."
+  }
+]

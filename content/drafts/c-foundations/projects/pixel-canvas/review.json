@@ -1,0 +1,5 @@
+[
+  "Reading the commands, drawing them and printing the canvas are separate parts of the program.",
+  "No command writes outside the canvas, even one that names a column or a row that is not there.",
+  "I picked a size of my own, worked out its rows by hand, and compared them with the output."
+]

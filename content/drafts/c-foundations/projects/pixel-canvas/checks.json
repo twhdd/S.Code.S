@@ -1,0 +1,50 @@
+[
+  {
+    "id": "example",
+    "type": "output",
+    "stdin": "4 3\nset 0 0\nset 3 1\nline 2\ndone",
+    "expected": "#...\n...#\n####",
+    "message": "The example canvas is drawn wrong.",
+    "hint": "Columns and rows count from 0, and line fills a whole row."
+  },
+  {
+    "id": "outside",
+    "type": "output",
+    "stdin": "3 2\nset 3 0\nset -1 1\nset 1 2\nline 5\nset 1 1\ndone",
+    "expected": "...\n.#.",
+    "message": "A command outside the canvas must be ignored.",
+    "hint": "Check the column and the row separately before you draw."
+  },
+  {
+    "id": "corner",
+    "type": "output",
+    "stdin": "2 2\nset 1 1\ndone",
+    "expected": "..\n.#",
+    "message": "The bottom right cell must be drawn.",
+    "hint": "The last column is width - 1."
+  },
+  {
+    "id": "done-first",
+    "type": "output",
+    "stdin": "2 3\ndone",
+    "expected": "..\n..\n..",
+    "message": "A canvas with no commands is all empty cells, height rows of width cells.",
+    "hint": "Print height rows, and each row has width cells."
+  },
+  {
+    "id": "after-done",
+    "type": "output",
+    "stdin": "2 2\nset 0 0\ndone\nset 1 1",
+    "expected": "#.\n..",
+    "message": "Commands after done must not be drawn.",
+    "hint": "Stop reading commands at done."
+  },
+  {
+    "id": "size",
+    "type": "output",
+    "stdin": "21 3\ndone",
+    "expected": "Size must be 1 to 20.",
+    "message": "A width of 21 is not allowed.",
+    "hint": "Check the width and the height before you draw."
+  }
+]
