@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three-stars",
+    "type": "output",
+    "stdin": "3",
+    "expected": "***",
+    "message": "Three stars go on one line.",
+    "hint": "Use a for loop that runs count times and prints one * on each run."
+  },
+  {
+    "id": "five-stars",
+    "type": "output",
+    "stdin": "5",
+    "expected": "*****",
+    "message": "Five stars go on one line.",
+    "hint": "Use the parameter count in the loop, not a fixed number."
+  }
+]

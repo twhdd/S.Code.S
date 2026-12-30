@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three-by-four",
+    "type": "output",
+    "stdin": "3 4",
+    "expected": "12",
+    "message": "A room 3 metres wide and 4 metres high has an area of 12.",
+    "hint": "Multiply width by height in room_area, and return the result."
+  },
+  {
+    "id": "five-by-two",
+    "type": "output",
+    "stdin": "5 2",
+    "expected": "10",
+    "message": "A room 5 metres wide and 2 metres high has an area of 10.",
+    "hint": "Check that you use height as well as width, and that you multiply them."
+  }
+]

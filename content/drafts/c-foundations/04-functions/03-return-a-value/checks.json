@@ -1,0 +1,18 @@
+[
+  {
+    "id": "four-gives-ten",
+    "type": "output",
+    "stdin": "4",
+    "expected": "10",
+    "message": "1 + 2 + 3 + 4 is 10.",
+    "hint": "The loop must include n itself, so it runs while i is less than or equal to n."
+  },
+  {
+    "id": "zero-gives-zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "With nothing to add up, the total is 0.",
+    "hint": "Start total at 0, so a loop that never runs returns 0."
+  }
+]

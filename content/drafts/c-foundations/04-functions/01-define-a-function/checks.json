@@ -1,0 +1,10 @@
+[
+  {
+    "id": "welcome-then-ready",
+    "type": "output",
+    "stdin": "",
+    "expected": "*** Welcome ***\nReady",
+    "message": "The welcome line comes first, then Ready on the next line.",
+    "hint": "Call print_welcome() inside main, before the printf that prints Ready."
+  }
+]
