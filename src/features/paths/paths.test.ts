@@ -102,6 +102,12 @@ describe("resume point", () => {
     expect(resumePoint({ "javascript-foundations": JS }, state)?.href).toBe("/courses/javascript-foundations/decide/");
   });
 
+  test("goes back to an unpassed lesson earlier in the same course before another course", () => {
+    const outline: Outline = { "sql-basics": lessons("q"), "python-foundations": lessons("a", "b", "c") };
+    const state = [record("python-foundations/b", "completed", 1), record("python-foundations/c", "completed", 2)];
+    expect(resumePoint(outline, state)?.href).toBe("/courses/python-foundations/a/");
+  });
+
   test("ignores lessons this copy does not have, as an import may hold", () => {
     expect(resumePoint(OUTLINE, [record("python-foundations/gone", "started", 1)])).toBeNull();
   });
