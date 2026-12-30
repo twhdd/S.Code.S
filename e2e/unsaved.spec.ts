@@ -151,6 +151,56 @@ test("going back and then staying keeps the lesson and its text", async ({ page 
   await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
 });
 
+test("a Back after a link opened a lesson asks, Cancel keeps the typed code, and the next Back asks again", async ({ page }) => {
+  await page.goto("/courses/python-foundations/");
+  await page.getByRole("link", { name: /Make Python say something/ }).click();
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await page.getByRole("link", { name: "Next lesson" }).click();
+  const next = page.getByRole("heading", { level: 1, name: "Give a value a name" });
+  await expect(next).toBeVisible();
+  await failToSave(page, "pushed = 1");
+  const asked: string[] = [];
+  page.on("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goBack();
+  await expect.poll(() => asked.length).toBe(1);
+  await expect(next).toBeVisible();
+  await expect(editor(page)).toContainText("pushed = 1");
+  // The guard must still be on after Cancel, so a second Back asks too.
+  await page.goBack();
+  await expect.poll(() => asked.length).toBe(2);
+  await expect(next).toBeVisible();
+  await expect(editor(page)).toContainText("pushed = 1");
+  expect(asked).toEqual([expect.stringContaining("not saved"), expect.stringContaining("not saved")]);
+});
+
+test("a return that never happens leaves the next Back asking", async ({ page }) => {
+  await page.goto("/courses/python-foundations/");
+  await page.getByRole("link", { name: /Make Python say something/ }).click();
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await page.getByRole("link", { name: "Next lesson" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Give a value a name" })).toBeVisible();
+  await failToSave(page, "stuck = 1");
+  // The guard's own move back does nothing once, so no popstate follows it.
+  await page.evaluate(() => {
+    const go = history.go.bind(history);
+    history.go = () => {
+      history.go = go;
+    };
+  });
+  const asked: string[] = [];
+  page.on("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goBack();
+  await expect.poll(() => asked.length).toBe(1);
+  await page.goBack();
+  await expect.poll(() => asked.length).toBe(2);
+});
+
 test("going forward asks first, and staying puts the learner back on the lesson", async ({ page }) => {
   await page.goto("/courses/python-foundations/");
   await page.getByRole("link", { name: /Make Python say something/ }).click();

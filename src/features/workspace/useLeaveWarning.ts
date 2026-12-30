@@ -21,34 +21,49 @@ function mayLeave() {
 /** The part of the Navigation API this file uses. Not every TypeScript DOM library declares it yet. */
 type NavigationApi = {
   currentEntry: { index: number } | null;
-  addEventListener(type: "currententrychange", listener: (event: { from: { index: number } | null }) => void): void;
+  addEventListener(type: "navigate", listener: (event: { destination: { index: number } }) => void): void;
+  addEventListener(type: "currententrychange", listener: () => void): void;
 };
 
 // Module level and in the capture phase, so it runs before the router replaces the page.
 // Staying puts the learner back on the entry they left, whether Back or Forward took them away.
-let returning = false;
-/** The entry index before the latest navigation. The browser reports it before `popstate`. */
-let before: number | undefined;
+/** Set while the guard moves the learner back. `index` is the entry they must arrive on, when it is known. */
+let returning: { index?: number } | undefined;
+/** The index before the latest change, and the last real index seen. An entry without an index yet is no change. */
+let leaving: number | undefined;
+let current: number | undefined;
 if (typeof window !== "undefined") {
   const navigation = (window as unknown as { navigation?: NavigationApi }).navigation;
-  // The router can report a second change from an entry that has no index yet (-1). It must not replace the real one.
-  navigation?.addEventListener("currententrychange", (event) => {
-    if (event.from && event.from.index >= 0) before = event.from.index;
+  current = navigation?.currentEntry?.index;
+  navigation?.addEventListener("navigate", (event) => {
+    // A move to another real entry means the guard's move never came (no popstate), so the next move is guarded again.
+    // Next's own replace during a move has no index yet, and is not a move.
+    const { index } = event.destination;
+    if (returning?.index !== undefined && index >= 0 && index !== returning.index) returning = undefined;
+  });
+  // Reported after the entry moves, and before popstate. Next's own listeners can move the entry early, so it is read here.
+  navigation?.addEventListener("currententrychange", () => {
+    const next = navigation.currentEntry?.index;
+    // A replace to the same entry (Next does one during a Back) is no move, so it must not overwrite the entry left.
+    if (next === undefined || next < 0 || next === current) return;
+    leaving = current;
+    current = next;
   });
   addEventListener(
     "popstate",
     () => {
       if (returning) {
-        returning = false;
+        returning = undefined;
         return;
       }
-      if (mayLeave()) return;
-      const from = before;
+      const from = leaving;
       const to = navigation?.currentEntry?.index;
       // Without the Navigation API the move is assumed to be Back, as it always was.
-      const step = from === undefined || to === undefined || from < 0 || to < 0 ? 1 : from - to;
-      if (step === 0) return;
-      returning = true;
+      const known = from !== undefined && to !== undefined && from >= 0 && to >= 0;
+      const step = known ? from - to : 1;
+      // The same entry again: nothing was left, so there is nothing to ask about.
+      if (step === 0 || mayLeave()) return;
+      returning = { index: known ? from : undefined };
       window.history.go(step);
     },
     true,
