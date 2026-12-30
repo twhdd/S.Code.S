@@ -77,6 +77,8 @@ export function createGcc({ language = "cpp", agreed = new Set(), folders = defa
   async function detect() {
     let reason = `No GCC was found. Install GCC ${minimum} or later.`;
     for (const bin of folders) {
+      // A relative PATH entry would name the launcher's own working folder, so it is never read.
+      if (!path.isAbsolute(bin)) continue;
       const compiler = path.join(bin, COMPILER);
       if (!existsSync(compiler)) continue;
       const version = await versionOf(compiler);
