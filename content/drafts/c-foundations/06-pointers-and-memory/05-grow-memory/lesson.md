@@ -42,7 +42,3 @@ This prints:
 ## Your task
 
 Read whole numbers until you read a `0`. The `0` is not part of the list. Keep the numbers in `int *values`, which starts as `NULL`. Before you store each number, make the block one place bigger with `realloc`, into a temporary pointer as in the example. Print the sum of the numbers. Write the loop as `while (scanf("%d", &number) == 1 && number != 0)`. If the input is `4 5 6 0`, print `15`. If the input is `0`, print `0`.
-
-```text input
-4 5 6 0
-```

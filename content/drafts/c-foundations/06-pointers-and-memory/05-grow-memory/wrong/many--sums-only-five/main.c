@@ -17,7 +17,7 @@ int main(void) {
         count = count + 1;
     }
     int total = 0;
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < count && i < 5; i++) {
         total = total + values[i];
     }
     printf("%d\n", total);

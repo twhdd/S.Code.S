@@ -25,12 +25,10 @@ This prints:
 
 You have used `&` before, in `scanf("%d", &number)`. `scanf` needs the address so that it can store what it reads there.
 
-An address is different on each run, so a program that prints an address gives different output each time. The examples in this chapter print values, never addresses.
+A pointer can point somewhere else later. `where = &other;` makes it hold the address of `other` instead. There is no `*` there, because the pointer itself changes, not the value it points at.
+
+An address can be different on each run, so a program that prints an address may give different output each time. The examples in this chapter print values, never addresses.
 
 ## Your task
 
-Read two whole numbers, `first` and `second`, with one `scanf("%d %d", ...)`. Declare a pointer named `largest` that points at the bigger of the two. If they are equal, point at `first`. Print the value that `largest` points at. Bigger means greater, so -5 is bigger than -9. If the input is `3 9`, print `9`. If the input is `8 2`, print `8`.
-
-```text input
-3 9
-```
+Read two whole numbers, `first` and `second`, with one `scanf("%d %d", ...)`, which has a `%d` and an `&` for each number, as in the combine-conditions lesson. Declare a pointer named `largest` that points at the bigger of the two. If they are equal, point at `first`. Print the value that `largest` points at. Bigger means greater, so -5 is bigger than -9. If the input is `3 9`, print `9`. If the input is `8 2`, print `8`.
