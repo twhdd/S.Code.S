@@ -5,9 +5,16 @@ import os, { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import { packageRelease } from "./package.mjs";
+import { NATIVE_FILES as HELPERS, packageRelease } from "./package.mjs";
 
 const repo = path.resolve(fileURLToPath(import.meta.url), "../..");
+
+// A fresh clone has no helpers until "npm start" has built them. Asked inside a test, not at load time,
+// because another test file builds the sandbox helper into its real folder during the run.
+function skipWithoutHelpers(skip) {
+  const missing = process.platform === "win32" && HELPERS.some((file) => !existsSync(path.join(repo, file)));
+  skip(missing, 'the native helpers are not built. Run "npm start" once, stop it, then test again.');
+}
 
 // Every file under `dir` that holds one of `needles` as ASCII, UTF-16LE, or with forward slashes.
 async function filesNaming(dir, needles) {
@@ -72,7 +79,8 @@ const NATIVE_FILES = [
   "runtimes/csharp-native/bin/ref",
 ];
 
-test.skipIf(process.platform !== "win32")("the release carries the sandbox helper and the C# host where the launcher looks", async () => {
+test.skipIf(process.platform !== "win32")("the release carries the sandbox helper and the C# host where the launcher looks", async ({ skip }) => {
+  skipWithoutHelpers(skip);
   const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
   try {
     const out = path.join(work, "out");
@@ -104,7 +112,8 @@ test.skipIf(process.platform !== "win32")("packaging refuses to ship without the
 
 test.skipIf(process.platform !== "win32" || !existsSync(path.join(repo, "out", "index.html")))(
   "no shipped file names the home folder, the user or the build folder",
-  async () => {
+  async ({ skip }) => {
+    skipWithoutHelpers(skip);
     const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
     try {
       const { folder } = await packageRelease({ dist: path.join(work, "dist") });
