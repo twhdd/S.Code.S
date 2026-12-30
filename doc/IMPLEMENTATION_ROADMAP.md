@@ -24,8 +24,6 @@ The workspace runs Python, JavaScript, C#, C++ and SQL in the browser, and Java 
 
 M2a's exit test, which probes from inside workers, passes; one gap remains outside it, [WebRTC in the web preview](RUNTIME_EVALUATION.md#limits-of-the-web-preview).
 
-Known limit: if saving fails in one tab while another tab saves newer code for the same lesson, the retry can overwrite it.
-
 ## Milestones
 
 | M | Delivers | Exit test |
