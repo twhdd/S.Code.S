@@ -61,6 +61,14 @@ describe.skipIf(!HAS_GCC)("the C course with GCC in the sandbox", { timeout: 900
   test("every solution passes and every wrong answer fails", async () => {
     const course = await loadCourse(C_COURSE);
 
+    expect(course.cheatsheet).toContain("```c\n");
+    const sheet = {
+      ...course,
+      chapters: [{ title: "", lessons: [{ slug: "cheatsheet", instructions: course.cheatsheet }] }],
+      projects: [],
+      challenges: [],
+    };
+    expect(await brokenExamples(sheet, run)).toEqual([]);
     expect(await validateCourse(course, run)).toEqual([]);
     expect(await brokenExamples(course, run)).toEqual([]);
   });

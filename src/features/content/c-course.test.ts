@@ -24,6 +24,14 @@ describe("the C course", { timeout: 1_800_000 }, () => {
     const course = await loadCourse(COURSE);
     const lessons = [...course.chapters.flatMap((chapter) => chapter.lessons), ...course.projects, ...course.challenges];
     expect(lessons.length).toBeGreaterThan(0);
+    expect(course.cheatsheet).toContain("```c\n");
+    const sheet = {
+      ...course,
+      chapters: [{ title: "", lessons: [{ slug: "cheatsheet", instructions: course.cheatsheet }] }],
+      projects: [],
+      challenges: [],
+    };
+    expect(await brokenExamples(sheet as unknown as typeof course, run)).toEqual([]);
 
     expect(await validateCourse(course, run)).toEqual([]);
     expect(await brokenExamples(course, run)).toEqual([]);
