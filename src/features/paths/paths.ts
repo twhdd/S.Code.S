@@ -26,8 +26,8 @@ export const PATHS: readonly Path[] = [
   {
     slug: "compiled-languages",
     title: "Compiled languages",
-    summary: "Work with types and compilers in C#, Java and C++.",
-    courses: ["csharp-foundations", "java-foundations", "cpp-foundations"],
+    summary: "Work with types and compilers in C#, Java, C and C++.",
+    courses: ["csharp-foundations", "java-foundations", "c-foundations", "cpp-foundations"],
   },
 ];
 

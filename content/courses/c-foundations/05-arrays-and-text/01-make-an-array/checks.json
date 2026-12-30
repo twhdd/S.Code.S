@@ -1,0 +1,10 @@
+[
+  {
+    "id": "third-and-last",
+    "type": "output",
+    "stdin": "",
+    "expected": "20\n16",
+    "message": "The third number is changed to 20, and the last number is 16.",
+    "hint": "The third number is at place 2, because counting starts at 0. Change it with = before you print it."
+  }
+]

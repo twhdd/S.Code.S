@@ -152,6 +152,15 @@ test("a learner who has passed everything written is not treated as new", async 
         (lesson) => ["javascript-foundations", lesson],
       ),
       ...[
+        "print-a-message", "name-a-value", "do-the-sums", "print-with-formats", "read-a-number", "read-a-line",
+        "compare-values", "run-code-if", "choose-with-else-if", "combine-conditions", "repeat-with-for",
+        "add-up-in-a-loop", "walk-through-text", "repeat-while", "stop-with-break", "define-a-function",
+        "pass-in-values", "return-a-value", "several-parameters", "count-the-vowels", "make-an-array",
+        "loop-over-an-array", "pass-an-array", "text-as-chars", "compare-and-measure-text", "build-text-safely",
+        "find-an-address", "change-through-a-pointer", "swap-two-values", "ask-for-memory", "grow-memory",
+        "define-a-struct", "struct-by-pointer", "array-of-structs", "choose-with-switch", "sort-with-qsort",
+      ].map((lesson) => ["c-foundations", lesson]),
+      ...[
         "print-a-message", "name-a-value", "do-the-sums", "put-values-in-text", "read-a-number", "read-a-line",
         "compare-values", "run-code-if", "choose-with-else-if", "combine-conditions", "repeat-with-for",
         "add-up-in-a-loop", "walk-through-text", "repeat-while", "stop-with-break", "define-a-function",
@@ -196,7 +205,7 @@ test("a learner who has passed everything written is not treated as new", async 
     buffer: Buffer.from(JSON.stringify(file)),
   });
   // WebKit takes several seconds to store this many lessons.
-  await expect(page.getByRole("status")).toContainText("Imported 230 lessons", { timeout: 30_000 });
+  await expect(page.getByRole("status")).toContainText("Imported 266 lessons", { timeout: 30_000 });
   await page.goto("/");
   await expect(page.getByText("passed every lesson written so far")).toBeVisible();
   await expect(page.getByRole("link", { name: "Start the first lesson" })).toHaveCount(0);

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "default",
+    "type": "output",
+    "stdin": "2",
+    "expected": "6",
+    "message": "With no price, 2 cost 6.",
+    "hint": "Start each at 3, so a missing price keeps it."
+  },
+  {
+    "id": "given",
+    "type": "output",
+    "stdin": "2 5",
+    "expected": "10",
+    "message": "At 5 each, 2 cost 10.",
+    "hint": "Let scanf replace the 3 when a price is typed."
+  }
+]

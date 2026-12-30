@@ -1,0 +1,26 @@
+[
+  {
+    "id": "different",
+    "type": "output",
+    "stdin": "3 9",
+    "expected": "9 3",
+    "message": "The two numbers must trade places.",
+    "hint": "Inside swap, copy *a into temp before you overwrite it."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-2 -7",
+    "expected": "-7 -2",
+    "message": "Negative numbers swap the same way.",
+    "hint": "Pass &first and &second to swap, so the change reaches main."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0 5",
+    "expected": "5 0",
+    "message": "A zero swaps like any other number.",
+    "hint": "Overwrite *b only after the first value is saved in temp."
+  }
+]

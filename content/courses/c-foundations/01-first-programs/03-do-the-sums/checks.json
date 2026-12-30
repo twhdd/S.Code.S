@@ -1,0 +1,9 @@
+[
+  {
+    "id": "packing",
+    "type": "output",
+    "expected": "Full boxes: 7\nLeft over: 5",
+    "message": "The full boxes and the bottles left over are not the two lines asked for.",
+    "hint": "Divide the bottles by the box size for the full boxes, and use % for what is left."
+  }
+]

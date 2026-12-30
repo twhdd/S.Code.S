@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three-numbers",
+    "type": "output",
+    "stdin": "3\n4 5 6",
+    "expected": "15",
+    "message": "The total of 4, 5 and 6 is 15.",
+    "hint": "Read one number on each run, and add it to total."
+  },
+  {
+    "id": "count-of-zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "With no numbers to add, the total is 0.",
+    "hint": "Give total a start value of 0 before the loop."
+  }
+]

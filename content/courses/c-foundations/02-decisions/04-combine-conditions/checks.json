@@ -1,0 +1,34 @@
+[
+  {
+    "id": "under-five",
+    "type": "output",
+    "stdin": "4 0",
+    "expected": "Free entry",
+    "message": "A visitor under 5 goes in free.",
+    "hint": "Under 5 means less than 5."
+  },
+  {
+    "id": "five",
+    "type": "output",
+    "stdin": "5 0",
+    "expected": "Pay entry",
+    "message": "A visitor who is exactly 5 is not under 5, so they pay.",
+    "hint": "Five is not less than five."
+  },
+  {
+    "id": "sixty-six-with-pass",
+    "type": "output",
+    "stdin": "66 1",
+    "expected": "Free entry",
+    "message": "A visitor over 65 with a pass goes in free.",
+    "hint": "Join the age test and the pass test with &&, then join that with the under-5 test using ||."
+  },
+  {
+    "id": "sixty-five-with-pass",
+    "type": "output",
+    "stdin": "65 1",
+    "expected": "Pay entry",
+    "message": "A visitor who is exactly 65 is not over 65, so a pass is not enough.",
+    "hint": "Use > 65, not >= 65."
+  }
+]

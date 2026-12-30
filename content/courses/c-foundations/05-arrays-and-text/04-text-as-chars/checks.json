@@ -1,0 +1,26 @@
+[
+  {
+    "id": "banana",
+    "type": "output",
+    "stdin": "banana",
+    "expected": "b@n@n@",
+    "message": "Each small a in banana becomes @, and there are three of them.",
+    "hint": "Check every letter, and replace the ones that are a."
+  },
+  {
+    "id": "no-a",
+    "type": "output",
+    "stdin": "Sky",
+    "expected": "Sky",
+    "message": "Sky has no small a, so nothing changes.",
+    "hint": "Only the letter a is replaced, not y."
+  },
+  {
+    "id": "capital-a",
+    "type": "output",
+    "stdin": "Aardvark",
+    "expected": "A@rdv@rk",
+    "message": "The capital A stays, and only the small a letters change.",
+    "hint": "Test for the small letter 'a' only."
+  }
+]

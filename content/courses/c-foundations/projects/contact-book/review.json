@@ -1,0 +1,5 @@
+[
+  "Every contact lives in memory from malloc or realloc, and that memory is freed before the program ends.",
+  "Looking up or removing a missing name prints an answer, and the program carries on.",
+  "I added more than four contacts, and the list kept them in the order I added them."
+]

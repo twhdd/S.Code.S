@@ -1,0 +1,26 @@
+[
+  {
+    "id": "second-larger",
+    "type": "output",
+    "stdin": "3 9",
+    "expected": "9",
+    "message": "The second number is bigger, so the pointer must point at it.",
+    "hint": "Start with largest pointing at first. Move it to second when second is bigger."
+  },
+  {
+    "id": "first-larger",
+    "type": "output",
+    "stdin": "8 2",
+    "expected": "8",
+    "message": "The first number is bigger, so the pointer stays on it.",
+    "hint": "Only move the pointer when second is greater than first."
+  },
+  {
+    "id": "negative",
+    "type": "output",
+    "stdin": "-5 -9",
+    "expected": "-5",
+    "message": "-5 is greater than -9, so the answer is -5.",
+    "hint": "Compare the values with >, which works for negative numbers too."
+  }
+]

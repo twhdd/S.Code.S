@@ -1,0 +1,34 @@
+[
+  {
+    "id": "low",
+    "type": "output",
+    "stdin": "13",
+    "expected": "true",
+    "message": "13 is a teen age.",
+    "hint": "Include 13 itself."
+  },
+  {
+    "id": "high",
+    "type": "output",
+    "stdin": "19",
+    "expected": "true",
+    "message": "19 is a teen age.",
+    "hint": "Include 19 itself."
+  },
+  {
+    "id": "adult",
+    "type": "output",
+    "stdin": "20",
+    "expected": "false",
+    "message": "20 is not a teen age.",
+    "hint": "Both comparisons must be true."
+  },
+  {
+    "id": "child",
+    "type": "output",
+    "stdin": "12",
+    "expected": "false",
+    "message": "12 is not a teen age.",
+    "hint": "Join the two comparisons with &&."
+  }
+]

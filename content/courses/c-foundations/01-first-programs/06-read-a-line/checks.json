@@ -1,0 +1,26 @@
+[
+  {
+    "id": "no-newline",
+    "type": "output",
+    "stdin": "Sam",
+    "expected": "Hello, Sam!",
+    "message": "A name typed with no line break after it should still be greeted.",
+    "hint": "fgets reads the name. Print it between Hello, and !."
+  },
+  {
+    "id": "ends-with-newline",
+    "type": "output",
+    "stdin": "Sam\n",
+    "expected": "Hello, Sam!",
+    "message": "The line break at the end of the input should not be printed.",
+    "hint": "strcspn finds the line break, and '\\0' goes in its place."
+  },
+  {
+    "id": "longer-than-buffer",
+    "type": "output",
+    "stdin": "Maximilian Alexander Smith",
+    "expected": "Hello, Maximilian Alex!",
+    "message": "A name longer than the array should be cut to fit it.",
+    "hint": "Read with fgets and sizeof name. scanf stops at the first space."
+  }
+]

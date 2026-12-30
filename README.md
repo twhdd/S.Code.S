@@ -2,7 +2,7 @@
 
 A free app for learning to program by writing and running real code. It works offline, needs no account, and keeps your work on your device.
 
-Python, JavaScript, C#, C++, Java, SQL, and HTML and CSS courses are written, each with lessons, projects, challenges and a cheat sheet. Java programs need a JDK on your PC, because the app ships none. A C runner exists, but there is no C course yet.
+Python, JavaScript, C, C#, C++, Java, SQL, and HTML and CSS courses are written, each with lessons, projects, challenges and a cheat sheet. Java programs need a JDK on your PC, because the app ships none.
 
 ## Run it
 
@@ -32,7 +32,7 @@ On Windows, S.Code.S can run C, C++, C# and Java programs with the compilers alr
 |---|---|
 | `npm run dev` | Starts a development server that reloads as you edit |
 | `npm test` | Runs unit tests; some skip unless a compiler is named in an `SCS_*` environment variable |
-| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web and C# courses need a browser: `npm run build`, then `npx playwright test web-courses` |
+| `npm run validate:content` | Proves each lesson's checks: solutions pass, starters and wrong answers fail. Web and C# courses need a browser: `npm run build`, then `npx playwright test web-courses`. C is proved by `npx vitest run src/features/content/c-course.test.ts` |
 | `npm run test:e2e` | Tests the built app in three browsers; build first, and run `npx playwright install` once |
 | `npm run package` | Puts the built app and its launcher in a zip in `dist/`; build first. On Windows, run `npm start` once before it, so the native helpers exist |
 | `npm run lint` | Checks code style |

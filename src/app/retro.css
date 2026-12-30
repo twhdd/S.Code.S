@@ -92,6 +92,7 @@ section[aria-labelledby="courses-title"]::before {
   > li:nth-child(5) { --course: #9a78c4; }
   > li:nth-child(6) { --course: var(--stripe-orange); }
   > li:nth-child(7) { --course: #d0668c; }
+  > li:nth-child(8) { --course: #6aa35a; }
 
   article {
     overflow: hidden;

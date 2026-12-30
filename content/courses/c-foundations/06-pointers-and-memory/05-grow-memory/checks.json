@@ -1,0 +1,26 @@
+[
+  {
+    "id": "several",
+    "type": "output",
+    "stdin": "4 5 6 0",
+    "expected": "15",
+    "message": "The sum of 4, 5 and 6 is 15. The 0 is not counted.",
+    "hint": "Store each number in its own place, and stop at the 0 without storing it."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "0",
+    "expected": "0",
+    "message": "A 0 at once means an empty list, with a sum of 0.",
+    "hint": "The total starts at 0, so an empty list gives 0."
+  },
+  {
+    "id": "many",
+    "type": "output",
+    "stdin": "1 2 3 4 5 6 7 0",
+    "expected": "28",
+    "message": "Seven numbers keep growing the block, and their sum is 28.",
+    "hint": "Add up every place from the first to the last."
+  }
+]

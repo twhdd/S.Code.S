@@ -1,0 +1,26 @@
+[
+  {
+    "id": "banana",
+    "type": "output",
+    "stdin": "banana n",
+    "expected": "2",
+    "message": "banana has two n.",
+    "hint": "Count every letter that matches."
+  },
+  {
+    "id": "case",
+    "type": "output",
+    "stdin": "Anna a",
+    "expected": "1",
+    "message": "Anna has one small a.",
+    "hint": "Compare the letters exactly as they are."
+  },
+  {
+    "id": "none",
+    "type": "output",
+    "stdin": "melon z",
+    "expected": "0",
+    "message": "melon has no z.",
+    "hint": "Start the count at 0."
+  }
+]

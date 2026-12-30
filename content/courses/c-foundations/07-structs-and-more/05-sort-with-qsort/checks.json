@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ranking",
+    "type": "output",
+    "stdin": "Zoe 70 Ali 90 Bo 70",
+    "expected": "Ali 90\nBo 70\nZoe 70",
+    "message": "Ali has the highest score. Bo and Zoe both have 70, so Bo comes first by name.",
+    "hint": "Compare the scores first, highest first. Use strcmp on the names only when the scores are equal."
+  },
+  {
+    "id": "distinct",
+    "type": "output",
+    "stdin": "Cy 40 Dee 55 Eve 10",
+    "expected": "Dee 55\nCy 40\nEve 10",
+    "message": "The scores 55, 40 and 10 are all different, so only the score decides the order.",
+    "hint": "Return a negative number when the first player's score is higher."
+  }
+]

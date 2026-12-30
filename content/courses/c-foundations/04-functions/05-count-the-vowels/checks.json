@@ -1,0 +1,26 @@
+[
+  {
+    "id": "education",
+    "type": "output",
+    "stdin": "education",
+    "expected": "Score: 5",
+    "message": "education has five vowels: e, u, a, i and o.",
+    "hint": "Look at each letter in turn, and add 1 to count for each vowel."
+  },
+  {
+    "id": "no-vowels",
+    "type": "output",
+    "stdin": "rhythm",
+    "expected": "Score: 0",
+    "message": "rhythm has no vowels, and y does not count.",
+    "hint": "Test only a, e, i, o and u, and leave out y."
+  },
+  {
+    "id": "capital-letter",
+    "type": "output",
+    "stdin": "Audio",
+    "expected": "Score: 4",
+    "message": "Audio has four vowels, and its capital A counts.",
+    "hint": "Test the capital letters A, E, I, O and U as well as the small ones."
+  }
+]

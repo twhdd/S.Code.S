@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mixed",
+    "type": "output",
+    "stdin": "5\n0 3 0 0 5",
+    "expected": "3",
+    "message": "Three of the five days had 0 rain.",
+    "hint": "Add 1 to the counter each time a day holds 0, inside the loop."
+  },
+  {
+    "id": "all-dry",
+    "type": "output",
+    "stdin": "2\n0 0",
+    "expected": "2",
+    "message": "Both days were dry, so the answer is 2.",
+    "hint": "The loop must reach the last day, which is place count minus 1."
+  },
+  {
+    "id": "none-dry",
+    "type": "output",
+    "stdin": "2\n4 1",
+    "expected": "0",
+    "message": "Neither day was dry, so the answer is 0.",
+    "hint": "Look only at the places that the count says were read."
+  }
+]
