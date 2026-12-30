@@ -1,9 +1,9 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { createStore } from "../../storage/store";
+import { createStore, StaleSaveError } from "../../storage/store";
 import { readDraft, writeDraft } from "./drafts";
-import { editableFiles, fileKey, restoreFiles, unsavedLessons, writeFiles } from "./savedFiles";
-import { unsavedCode } from "./unsaved";
+import { editableFiles, fileKey, restoreFiles, serialQueue, unsavedLessons, writeFiles } from "./savedFiles";
+import { unsavedAt, unsavedCode } from "./unsaved";
 
 /** Items are own properties, as in a browser, so `Object.keys` lists them. */
 function storage() {
@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", storage());
   vi.spyOn(console, "warn").mockImplementation(() => {});
   unsavedCode.clear();
+  unsavedAt.clear();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -105,6 +106,21 @@ describe("writing files", () => {
     await expect(writeFiles(broken, "web", "a", FILES)).rejects.toThrow("full");
     for (const [file, code] of Object.entries(FILES)) expect(readDraft(fileKey("web", "a", file))?.code).toBe(code);
   });
+
+  test("a file too large to save leaves no spare copy, so an older copy cannot hide newer code", async () => {
+    writeDraft(fileKey("web", "a", "index.html"), "older");
+    const huge = { "index.html": "x".repeat(200_001) };
+    await expect(writeFiles(fresh(), "web", "a", huge)).rejects.toThrow(/too large/);
+    expect(readDraft(fileKey("web", "a", "index.html"))).toBeUndefined();
+  });
+
+  test("a save that another tab made stale keeps the text here, but leaves no spare copy to win on reload", async () => {
+    const stale = { saveFiles: () => Promise.reject(new StaleSaveError()) };
+    unsavedCode.set(fileKey("web", "a", "index.html"), "typed here");
+    await expect(writeFiles(stale, "web", "a", FILES, "1")).rejects.toThrow(StaleSaveError);
+    expect(readDraft(fileKey("web", "a", "index.html"))).toBeUndefined();
+    expect(unsavedCode.get(fileKey("web", "a", "index.html"))).toBe("typed here");
+  });
 });
 
 describe("backups of several files", () => {
@@ -142,11 +158,49 @@ describe("code that never reached the database", () => {
     ]);
   });
 
+  test("leaves out unsaved text older than the stored code, and keeps newer text", () => {
+    unsavedCode.set("python/a/main.py", "older");
+    unsavedAt.set("python/a/main.py", "1999-06-01T00:00:00.000Z");
+    expect(unsavedLessons(stored)).toEqual([]);
+    unsavedAt.set("python/a/main.py", "2000-06-01T00:00:00.000Z");
+    expect(unsavedLessons(stored)).toEqual([
+      { courseSlug: "python", lessonSlug: "python/a", files: { "main.py": "older" }, at: "2000-06-01T00:00:00.000Z" },
+    ]);
+  });
+
   test("leaves out an old spare copy, saved text, and text too large to import again", () => {
     localStorage.setItem("scodes-draft:python/a/main.py", JSON.stringify({ code: "stale", at: "1999-01-01T00:00:00.000Z" }));
     unsavedCode.set("python/b/main.py", "x".repeat(200_001));
     expect(unsavedLessons(stored)).toEqual([]);
     unsavedCode.set("python/a/main.py", "old");
     expect(unsavedLessons(stored)).toEqual([]);
+  });
+});
+
+describe("serialQueue", () => {
+  test("runs tasks one at a time, each after the one before has finished", async () => {
+    const inOrder = serialQueue();
+    const log: string[] = [];
+    const slow = inOrder(async () => {
+      log.push("slow start");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      log.push("slow end");
+      return 1;
+    });
+    const fast = inOrder(async () => {
+      log.push("fast start");
+      return 2;
+    });
+    expect(await Promise.all([slow, fast])).toEqual([1, 2]);
+    expect(log).toEqual(["slow start", "slow end", "fast start"]);
+  });
+
+  test("a failed task does not stop the ones after it", async () => {
+    const inOrder = serialQueue();
+    const failed = inOrder(async () => {
+      throw new Error("no");
+    });
+    await expect(failed).rejects.toThrow("no");
+    expect(await inOrder(async () => "next")).toBe("next");
   });
 });

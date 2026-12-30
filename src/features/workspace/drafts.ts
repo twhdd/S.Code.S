@@ -50,6 +50,15 @@ export function dropDraft(key: string, saved: string) {
   }
 }
 
+/** Removes the copy whatever it holds, for text that can never be saved. */
+export function dropAnyDraft(key: string) {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch (error) {
+    console.warn("A spare copy of this code could not be removed.", error);
+  }
+}
+
 /** For a reset or a replacing import: one course, or everything. */
 export function dropDrafts(course?: string) {
   try {

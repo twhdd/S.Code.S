@@ -137,19 +137,23 @@ export function createRunner(channel: Channel) {
     const stopped = { status: "stopped" as const, stdout: "", stderr: "", diagnostics: [], truncated: false, durationMs: 0 };
     return new Promise((resolve, reject) => {
       if (disposed) return resolve(stopped);
+      /** Set once this job has ended one way or another, so a late "ready" cannot start it. */
+      let over = false;
       const refuse = (reason: string) => {
+        over = true;
         clearTimeout(timer);
         answer = null;
         reject(new RunnerUnavailableError(reason));
       };
       const timer = setTimeout(() => refuse("The code runner did not answer."), ANSWER_LIMIT_MS);
       abandon = () => {
+        over = true;
         clearTimeout(timer);
         answer = null;
         resolve(stopped);
       };
       ready.then(() => {
-        if (disposed) return;
+        if (disposed || over) return;
         // Stop was pressed while this job waited, and the frame never heard of it.
         if (stops !== stopsBefore) {
           clearTimeout(timer);
@@ -169,8 +173,7 @@ export function createRunner(channel: Channel) {
     });
   }
 
-  function enqueue(job: Job) {
-    const stopsBefore = stops;
+  function enqueue(job: Job, stopsBefore = stops) {
     const next = queue.then(() => send(job, stopsBefore));
     queue = next.catch(() => {});
     return next;
@@ -178,8 +181,11 @@ export function createRunner(channel: Channel) {
 
   return {
     run: ({ stdin = "", ...input }: RunInput) => enqueue({ ...input, stdin }),
-    check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> =>
-      runChecks(enqueue, input),
+    check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> => {
+      // Counted once for the whole report: a Stop between two results must end the checks, not only a run in flight.
+      const stopsAtStart = stops;
+      return runChecks((job) => enqueue(job, stopsAtStart), input);
+    },
     stop: () => {
       stops++;
       channel.post({ type: "stop" });

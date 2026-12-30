@@ -12,5 +12,12 @@
     "construct": "Assign",
     "message": "The city is not stored in a variable.",
     "hint": "Start with city = followed by the text in quotation marks."
+  },
+  {
+    "id": "printed-name",
+    "type": "source",
+    "construct": "Printed:city",
+    "message": "The text Lisbon is typed in, not the name city.",
+    "hint": "Write print(city) with no quotation marks, so the printed text comes from the variable."
   }
 ]

@@ -23,6 +23,9 @@ export type Check = Base &
 
 export type CheckType = Check["type"];
 
+/** Timeouts in one run of checks before the program is judged unable to finish. */
+const TIMEOUTS_BEFORE_GIVING_UP = 2;
+
 export type CheckReport = {
   passed: boolean;
   results: { id: string; passed: boolean; message: string; hint?: string }[];
@@ -119,18 +122,24 @@ export async function runChecks(
   const results: CheckReport["results"] = [];
   let diagnostics: Diagnostic[] = [];
 
-  // A program that never ends or cannot be read will not do better on another check.
+  // A program that cannot compile will not do better on another check. A timeout may depend on that
+  // check's input, so it takes a second one before the rest are skipped.
   let hopeless: RunResult | undefined;
+  let timeouts = 0;
 
   const pageChecks = checks.filter((check) => check.type === "dom");
   for (const check of checks) {
     const job = jobFor(check, language, files, pageChecks);
     const key = JSON.stringify(job);
-    const skipped = !job.inspect && !runs.has(key) ? hopeless : undefined;
+    const cached = runs.has(key);
+    const skipped = !job.inspect && !cached ? hopeless : undefined;
     const result = runs.get(key) ?? skipped ?? (await run(job));
     if (result.status === "stopped") return { passed: false, stopped: true, results: [], diagnostics };
     if (!skipped) runs.set(key, result);
-    if (!job.inspect && (result.status === "timeout" || result.status === "compile-error")) hopeless = result;
+    if (!job.inspect && !skipped && !cached) {
+      if (result.status === "timeout") timeouts += 1;
+      if (result.status === "compile-error" || timeouts >= TIMEOUTS_BEFORE_GIVING_UP) hopeless = result;
+    }
     if (!diagnostics.length) diagnostics = result.diagnostics;
     const passed = result.status === "ok" && holds(check, result, pageChecks);
     results.push(

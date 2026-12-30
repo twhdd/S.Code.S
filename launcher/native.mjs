@@ -1,8 +1,8 @@
 // Compiles and runs learner code with the PC's compilers, only ever inside the sandbox helper.
 import { execFile, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, statfs, writeFile } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, open, readdir, readFile, realpath, rename, rm, statfs, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -29,6 +29,7 @@ const DEFAULT_LIMITS = {
 const COMPILE_PROCESSES = 8;
 const OUTPUT_LIMIT = 64 * 1024;
 const REMEMBERED_STOPS = 1000;
+const UNREADABLE_RECORD = "The list of granted folders could not be read. Details are in the launcher window.";
 const DISK_POLL_MS = 200;
 const DELETE_ATTEMPTS = 10;
 /** The longest looking at folder permissions may take. */
@@ -134,6 +135,16 @@ function isAlive(pid) {
   }
 }
 
+/**
+ * Windows keeps a folder for the sandbox's own profile ("scodes.runner"), and a program can write there
+ * by its full path. It is emptied before each program, so one program cannot read what an earlier left.
+ */
+function sandboxProfile() {
+  const local = process.env.LOCALAPPDATA;
+  // The tests run programs in parallel and must not empty the PC's real profile (vitest.config.ts).
+  return local && !process.env.SCODES_NO_PROFILE_CLEAR ? path.join(local, "Packages", "scodes.runner", "AC") : null;
+}
+
 export function createNative({
   toolchains = {},
   bin = fileURLToPath(new URL("./sandbox/bin", import.meta.url)),
@@ -141,6 +152,7 @@ export function createNative({
   limits: overrides = {},
   /** A file listing the folders granted, so they can be revoked after PATH or a compiler changes. */
   record,
+  profile = sandboxProfile(),
 } = {}) {
   const limits = { ...DEFAULT_LIMITS, ...overrides };
   const root = path.join(temp, `scodes-native-${process.pid}`);
@@ -175,11 +187,28 @@ export function createNative({
     await mkdir(root, { recursive: true });
   }
 
+  /** Deletes what is inside the profile folder, and keeps the folder itself, which Windows made. */
+  async function emptyProfile() {
+    if (!profile) return;
+    let names;
+    try {
+      names = await readdir(profile);
+    } catch (error) {
+      if (error.code !== "ENOENT") console.error("Could not read the sandbox profile folder:", error);
+      return;
+    }
+    // Not `discard`: Windows may hold a file of its own here, which must not stop every program.
+    for (const name of names) {
+      await removeFolder(path.join(profile, name)).catch((error) => console.error("Could not clear the sandbox profile:", error));
+    }
+  }
+
   /** Runs one program through the helper, with `work` as the only folder it may write. */
   async function sandboxed(
     work,
     { program, args, read = [], tools = [], input = "", timeoutMs, memoryMb, processes, signal, watched = true },
   ) {
+    await emptyProfile();
     const reports = await folder("report");
     const report = path.join(reports, "report.txt");
     const helperArgs = ["--report", report, "--work", work];
@@ -236,6 +265,8 @@ export function createNative({
       signal?.removeEventListener("abort", end);
       await looking;
       await discard(reports);
+      // What the program left in its profile stays on the PC otherwise, until the next program runs.
+      await emptyProfile();
     }
   }
 
@@ -285,8 +316,10 @@ export function createNative({
       toolchain.forget();
       try {
         await permissions("--revoke", await grantable(language));
-        const { [language]: removed, ...others } = await recorded();
-        if (removed) await writeRecord(others);
+        await inRecord(async () => {
+          const { [language]: removed, ...others } = await readRecord();
+          if (removed) await writeRecord(others);
+        });
       } catch (error) {
         console.error(`Could not remove the ${language} permission:`, error);
         throw new NativeError(500, "The permission could not be removed. Details are in the launcher window.");
@@ -371,19 +404,50 @@ export function createNative({
     return toolchains[language];
   }
 
-  async function recorded() {
+  /** Record reads and writes in turn: Windows cannot rename over a file that is being read. */
+  let recordTurn = Promise.resolve();
+  function inRecord(work) {
+    const done = recordTurn.then(work);
+    recordTurn = done.catch(() => {});
+    return done;
+  }
+
+  /** The record's lists. A missing record is empty; one that cannot be read is an error, never empty. */
+  async function readRecord() {
     if (!record) return {};
+    let list;
     try {
-      return JSON.parse(await readFile(record, "utf8"));
+      list = JSON.parse(await readFile(record, "utf8"));
     } catch (error) {
-      if (error.code !== "ENOENT") console.error("Could not read the list of granted folders:", error);
-      return {};
+      if (error.code === "ENOENT") return {};
+      console.error("Could not read the list of granted folders:", error);
+      throw new NativeError(500, UNREADABLE_RECORD);
     }
+    if (typeof list !== "object" || list === null || Array.isArray(list)) {
+      console.error("The list of granted folders is not an object:", list);
+      throw new NativeError(500, UNREADABLE_RECORD);
+    }
+    return list;
   }
 
   async function writeRecord(list) {
     await mkdir(path.dirname(record), { recursive: true });
-    await writeFile(record, JSON.stringify(list));
+    // Written beside the record and renamed over it, so a write that stops part way leaves the old list whole.
+    const temp = `${record}.${randomUUID()}.tmp`;
+    try {
+      const file = await open(temp, "w");
+      try {
+        // Flushed before the rename, so a crash cannot leave the new name on an empty file.
+        await file.writeFile(JSON.stringify(list));
+        await file.sync();
+      } finally {
+        await file.close();
+      }
+      await rename(temp, record);
+    } catch (error) {
+      await rm(temp, { force: true });
+      throw error;
+    }
   }
 
   /** Notes a compiler's folders before the sandbox is asked to read them. Our own run folders are not. */
@@ -392,15 +456,19 @@ export function createNative({
     const theirs = folders.filter((dir) => !dir.startsWith(root));
     // Past any junction: that is where the permission lands.
     const real = await Promise.all(theirs.map((dir) => realpath(dir)));
-    const list = await recorded();
-    const all = [...new Set([...(list[language] ?? []), ...real])];
-    if (all.length > (list[language]?.length ?? 0)) await writeRecord({ ...list, [language]: all });
+    // Nothing is written unless the whole list was read, so other languages' folders are never lost.
+    await inRecord(async () => {
+      const list = await readRecord();
+      const all = [...new Set([...(list[language] ?? []), ...real])];
+      if (all.length > (list[language]?.length ?? 0)) await writeRecord({ ...list, [language]: all });
+    });
   }
 
   /** Every folder that could hold this language's permission. */
   async function grantable(language) {
     const own = (await toolchains[language]?.grantable?.()) ?? [];
-    return [...new Set([...((await recorded())[language] ?? []), ...own])];
+    const list = await inRecord(readRecord);
+    return [...new Set([...(list[language] ?? []), ...own])];
   }
 
   /** A toolchain's own files, copied once to where a lasting permission on the app's folder is not needed. */

@@ -85,9 +85,13 @@ export function resumePoint(outline: Outline, lessons: LessonRecord[], now = new
   if (!last) return null;
   const at = all.findIndex((place) => place.lesson === last.lessonSlug);
   if (last.status !== "completed") return all[at];
-  const sameCourse = (place: Place) => place.course === all[at].course;
   const passed = passedLessons(lessons);
-  const onward = [...all.slice(at + 1).filter(sameCourse), ...all.slice(0, at).filter(sameCourse), ...all];
+  const course = all.filter((place) => place.course === all[at].course);
+  const here = course.indexOf(all[at]);
+  // A lesson left out inside the run already passed, such as one a new chapter adds, comes first.
+  const firstPassed = course.findIndex((place) => passed.has(place.lesson));
+  const gaps = course.slice(firstPassed, here).filter((place) => !passed.has(place.lesson));
+  const onward = [...gaps, ...course.slice(here + 1), ...course.slice(0, here), ...all];
   return onward.find((place) => !passed.has(place.lesson)) ?? null;
 }
 

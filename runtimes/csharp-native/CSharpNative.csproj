@@ -9,6 +9,8 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- Started as "dotnet host.dll", so .NET itself is the only program. -->
     <UseAppHost>false</UseAppHost>
+    <!-- A debug file would write the build folder into the DLL. Learners see their own line numbers, not this host's. -->
+    <DebugType>none</DebugType>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RollForward>Major</RollForward>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

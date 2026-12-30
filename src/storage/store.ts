@@ -41,6 +41,14 @@ export class ImportError extends Error {
   }
 }
 
+/** A save over code that another tab or an import has changed since this tab last saw it. */
+export class StaleSaveError extends Error {
+  constructor() {
+    super("Newer code for this lesson was saved elsewhere, so this save was not written.");
+    this.name = "StaleSaveError";
+  }
+}
+
 /** A lesson's text that is only in the page or its spare copy, to go into an export. */
 export type UnsavedLesson = { lessonSlug: string; courseSlug: string; files: Files; at?: string };
 
@@ -231,21 +239,31 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
     getLesson: async (course: string, lesson: string) =>
       (await (await db()).get("lessonProgress", id(course, lesson))) ?? null,
 
-    saveFiles: (course: string, lesson: string, files: Files) =>
+    /**
+     * `base` is the save time this tab last saw (null for none). Code saved since then, by another
+     * tab or an import, is never written over. Without `base` the save is unconditional.
+     * Returns the new save time.
+     */
+    saveFiles: (course: string, lesson: string, files: Files, base?: string | null) =>
       write(async (tx) => {
         if (Object.values(files).some((content) => content.length > MAX_FILE_LENGTH)) {
           throw new Error("That file is too large to save.");
         }
         const lessons = tx.objectStore("lessonProgress");
         const mine = await lessons.get(id(course, lesson));
+        // A row with no code (a Submit before any save) has no save time to compare.
+        const savedAt = mine && hasCode(mine) ? mine.updatedAt : null;
+        if (base !== undefined && savedAt !== base) throw new StaleSaveError();
+        const updatedAt = now().toISOString();
         await lessons.put({
           status: "started",
           ...mine,
           lessonSlug: id(course, lesson),
           courseSlug: course,
           files,
-          updatedAt: now().toISOString(),
+          updatedAt,
         });
+        return updatedAt;
       }),
 
     /**
@@ -327,13 +345,16 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
       const rows = new Map(lessons.map((row) => [row.lessonSlug, row]));
       for (const { lessonSlug, courseSlug, files, at } of unsaved) {
         const mine = rows.get(lessonSlug);
+        const stamp = at ?? exportedAt;
+        // Older text than the stored code would replace newer code, so it is left out.
+        if (mine && stamp < mine.updatedAt) continue;
         rows.set(lessonSlug, {
           status: "started",
           ...mine,
           lessonSlug,
           courseSlug,
           files: { ...mine?.files, ...files },
-          updatedAt: at ?? exportedAt,
+          updatedAt: stamp,
         });
       }
       const data: ExportFile = {

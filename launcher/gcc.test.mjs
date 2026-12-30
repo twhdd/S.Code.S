@@ -1,6 +1,6 @@
 // The PC's GCC, found and run through the real sandbox. The real tests need GCC at MSYS2's default place.
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import os, { tmpdir } from "node:os";
 import path from "node:path";
@@ -78,6 +78,24 @@ describe.skipIf(!HAS_GCC)("finding GCC", { timeout: 60_000 }, () => {
       folder: path.dirname(GCC_BIN),
       needsAgreement: true,
     });
+  });
+
+  test("never reads a compiler folder given as a relative PATH entry", async () => {
+    // A copy of this program stands in for g++: it answers --version, and its folder has include and lib.
+    const root = await mkdtemp(path.join(tmpdir(), "scs-gcc-relative-"));
+    await mkdir(path.join(root, "include"));
+    await mkdir(path.join(root, "lib"));
+    await mkdir(path.join(root, "bin"));
+    await copyFile(process.execPath, path.join(root, "bin", "g++.exe"));
+    const before = process.cwd();
+    process.chdir(root);
+    try {
+      const info = await createGcc({ folders: ["bin"] }).detect();
+      expect(info.found).toBe(false);
+    } finally {
+      process.chdir(before);
+      await rm(root, { recursive: true, force: true, maxRetries: 5 });
+    }
   });
 
   test("says it is not found when no folder has GCC", async () => {

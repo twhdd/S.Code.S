@@ -8,7 +8,7 @@ export function ModulePanel({ course, ready = false, level: Heading = "h3", prog
     <article className="flex h-full flex-col rounded-panel border border-line bg-panel">
       <Heading className="border-b border-line px-4 py-3 text-lg font-bold">
         {ready ? (
-          <Link href={`/courses/${course.slug}/`} className="text-accent underline">
+          <Link href={`/courses/${course.slug}/`} className="inline-flex min-h-11 items-center text-accent underline">
             {course.title}
           </Link>
         ) : (

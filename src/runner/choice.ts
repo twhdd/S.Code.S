@@ -16,8 +16,15 @@ export type CompilerInfo = {
   reason?: string;
 };
 
-/** Languages with a native runner. Java has no browser runner, so until a JDK is usable it runs nowhere. */
+/** Languages with a native runner. */
 export const NATIVE_LANGUAGES: Language[] = ["cpp", "csharp", "java", "c"];
+
+/** Languages with no browser runner: without the PC's compiler they cannot run at all. */
+export const NATIVE_ONLY: Language[] = ["java"];
+
+/** Whether the learner's code can run now: a native-only language needs the PC's compiler usable. */
+export const canRunHere = (language: Language, choice: Choice | null) =>
+  !NATIVE_ONLY.includes(language) || choice?.via === "native";
 
 /** `compiler` is absent when there is no launcher to ask: the dev server or a static host. */
 export type Choice = { via: "native"; compiler: CompilerInfo } | { via: "browser"; compiler?: CompilerInfo };
@@ -30,15 +37,24 @@ const POST = (body: object): RequestInit => ({
   body: JSON.stringify(body),
 });
 
-/** The launcher's compilers, or null when no launcher answers. */
+/** Looking for compilers runs programs on the PC, so it is given time, but not for ever. */
+const COMPILERS_LIMIT_MS = 30_000;
+
+/** The launcher's compilers, or null when no launcher answers in time. */
 export async function fetchCompilers(send: Send = fetch): Promise<CompilerInfo[] | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("The launcher did not answer.")), COMPILERS_LIMIT_MS);
+  });
   try {
-    const response = await send("/api/compilers");
+    const response = await Promise.race([send("/api/compilers"), limit]);
     if (!response.ok) return null;
     const body = (await response.json()) as { compilers?: CompilerInfo[] };
     return Array.isArray(body.compilers) ? body.compilers : null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

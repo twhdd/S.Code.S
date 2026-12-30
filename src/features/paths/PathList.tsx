@@ -32,7 +32,7 @@ export function PathList({ outline }: { outline: Outline }) {
                 return (
                   <li key={slug}>
                     {outline[slug] ? (
-                      <Link href={`/courses/${slug}/`} className="text-accent underline">
+                      <Link href={`/courses/${slug}/`} className="inline-flex min-h-11 items-center text-accent underline">
                         {title}
                       </Link>
                     ) : (

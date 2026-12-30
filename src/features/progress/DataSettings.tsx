@@ -15,6 +15,9 @@ type Props = {
 
 type Message = { role: "status" | "alert"; text: string };
 
+/** A replace also drops unsaved drafts (`forgetUnsaved`), so the learner must hear that before agreeing. */
+const REPLACE_WARNING = "Replace all progress on this device with the file? Any unsaved text in your lessons is deleted too.";
+
 export function DataSettings({ lastExportAt, courses, onChange }: Props) {
   const [mode, setMode] = useState<"merge" | "replace">("merge");
   const [message, setMessage] = useState<Message | null>(null);
@@ -53,7 +56,7 @@ export function DataSettings({ lastExportAt, courses, onChange }: Props) {
 
   const upload = (file: File) =>
     act(async () => {
-      if (mode === "replace" && !window.confirm("Replace all progress on this device with the file?")) {
+      if (mode === "replace" && !window.confirm(REPLACE_WARNING)) {
         return "Nothing was imported.";
       }
       // A long import takes several seconds in some browsers.

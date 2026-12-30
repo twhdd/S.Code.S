@@ -1,6 +1,6 @@
 /**
- * Proves unpublished courses (now Java) with compilers already on the machine. The app has no runner
- * for them yet, so this says nothing about how they behave in a browser. It also tests the desktop
+ * Proves draft courses (in content/drafts, not yet shipped) with compilers already on the machine. The app
+ * has no runner for them, so this says nothing about how they behave in a browser. It also tests the desktop
  * C# and Java adapters themselves.
  * Skipped unless the compilers are named:
  *   SCS_CSC          path to Roslyn's csc.exe

@@ -1,5 +1,7 @@
 # Runtime evaluation: Java, C++ and C#
 
+> Status (2026-12-30): Java was not run in the browser. It runs only with the PC's JDK, through the launcher (see [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md#native-compilers-windows)). The `teavm-javac` route below was not taken.
+
 Tested 26 December 2026. Question: can these languages run in the browser, offline, with no server? The tests used temporary copies outside this repository; none of the tools below was installed in the project then. The C++ compiler has been since ([C++ in the app](#c-in-the-app-2026-12-27)), and so has .NET for C# ([C# in the app](#c-in-the-app-2026-12-28)); the Java tools have not.
 
 ## Result
@@ -61,7 +63,7 @@ Two things that needed work:
 A learner's page runs scripts in a document, not a worker.
 
 - Endless loops are stopped by adding a time check to every loop in `<script>` blocks, `script.js` and inline event attributes such as `onclick`. Loops in code that a script builds while running (`innerHTML`, `setTimeout` with a string) are not covered.
-- **A page can reach the network through WebRTC in Chromium and Firefox.** A test saw UDP packets leave the preview, both through the launcher and without headers. The policy directive `webrtc 'block'` was tried and neither browser enforced it. Firefox does not send to loopback addresses, so test against the computer's network address. The WebKit used in tests does not offer WebRTC in the sandbox, and workers have none in any browser, so Python, JavaScript and SQL programs are unaffected. The page cannot read saved progress, so only its own contents and what is typed into it could leave. Not fixed.
+- **A page could reach the network through WebRTC.** Before the fix, a test saw UDP packets leave the preview in Chromium and Firefox, from a script in the page and from an `<iframe srcdoc>` it built; the policy directive `webrtc 'block'` was tried and neither browser enforced it. The preview now deletes the WebRTC constructors and removes any iframe added to the page, which `e2e/preview-network.spec.ts` checks with a UDP listener on the computer's address (it sees packets without the fix). WebKit had no WebRTC in the test runs, so nothing is claimed for it beyond that. Workers have none in any browser, so Python, JavaScript and SQL programs are unaffected. The page cannot read saved progress, so only its own contents and what is typed into it could leave.
 - WebKit reports an error in the page as "Script error." with no line, so the runner says there is an error without saying where.
 
 ## Decisions

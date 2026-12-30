@@ -6,6 +6,14 @@ import path from "node:path";
 export const MINIMUM_JAVA = 17;
 /** The language level learner code is compiled for, whichever newer JDK compiles it. */
 const RELEASE = 17;
+/**
+ * Left to itself the JVM sizes its heap from the PC's RAM, which can pass the sandbox's memory limit before
+ * the program starts. The serial collector needs the least memory beside the heap.
+ */
+const HEAP = {
+  compile: ["-XX:+UseSerialGC", "-Xms16m", "-Xmx512m"],
+  run: ["-XX:+UseSerialGC", "-Xms16m", "-Xmx128m"],
+};
 const COMPILER = "javac.exe";
 const RUNTIME = "java.exe";
 const SOURCE = "Main.java";
@@ -161,11 +169,13 @@ export function createJava({ folders, home = os.homedir() } = {}) {
       return roots.filter((folder) => isJdkRoot(folder, home));
     },
     // -J-Duser.language=en keeps javac's messages in English, which the diagnostics read. -classpath
-    // stops javac from reading the learner's CLASSPATH. The -D flags keep text UTF-8 on the pipes (unverified).
+    // stops javac from reading the learner's CLASSPATH. The -D flags keep text UTF-8 on the pipes (checked on JDK 25).
     compile: (work) =>
-      step(COMPILER, ["-J-Duser.language=en", "-encoding", "UTF-8", "-proc:none", "-classpath", work, "--release", String(RELEASE), "-d", work, SOURCE]),
+      // Not --release: it makes javac open lib\ct.sym, and closing that needs to list the drive root, which the
+      // sandbox may not. So newer library methods are not refused, only newer language features.
+      step(COMPILER, ["-J-Duser.language=en", ...HEAP.compile.map((flag) => `-J${flag}`), "-encoding", "UTF-8", "-proc:none", "-classpath", work, "-source", String(RELEASE), "-target", String(RELEASE), "-Xlint:-options", "-d", work, SOURCE]),
     run: (folder) =>
-      step(RUNTIME, ["-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstdin.encoding=UTF-8", "-cp", folder, MAIN_CLASS]),
+      step(RUNTIME, [...HEAP.run, "-Dfile.encoding=UTF-8","-Dstdout.encoding=UTF-8", "-Dstdin.encoding=UTF-8", "-cp", folder, MAIN_CLASS]),
     diagnostics: parseDiagnostics,
   };
 }

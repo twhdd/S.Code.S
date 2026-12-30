@@ -45,3 +45,23 @@ jobs:
       # The build skips test files, so their types are checked here.
       - run: npm run typecheck
       - run: npx playwright test --project=${{ matrix.browser }}
+
+  java:
+    # Java has no browser runner: the shipped course is checked with the JDK that setup-java installs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: npm ci
+      # Fails rather than skips when setup-java did not set JAVA_HOME.
+      - run: test -n "$SCS_JAVA_HOME" && npx vitest run src/features/content/java-course.test.ts
+        env:
+          SCS_JAVA_HOME: ${{ env.JAVA_HOME }}

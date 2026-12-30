@@ -19,5 +19,19 @@
     "construct": "VariableDeclaration",
     "message": "The values are not stored in names.",
     "hint": "Start with const city = or let trip = followed by the text in quotation marks."
+  },
+  {
+    "id": "printed-city",
+    "type": "source",
+    "construct": "Printed:city",
+    "message": "Print the city constant itself. Typing Lisbon into console.log does not count.",
+    "hint": "Write console.log(city); with no quotation marks around city."
+  },
+  {
+    "id": "printed-trip",
+    "type": "source",
+    "construct": "Printed:trip",
+    "message": "Print the trip variable itself, after it has been changed.",
+    "hint": "Write console.log(trip); with no quotation marks around trip."
   }
 ]

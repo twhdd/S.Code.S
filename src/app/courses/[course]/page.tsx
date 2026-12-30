@@ -25,6 +25,9 @@ export default async function CoursePage({ params }: Props) {
       <p className="mt-3 text-ink-muted">
         {lessons.length} lessons so far, about <span>{minutes} minutes</span>. Start anywhere.
       </p>
+      {course.language === "java" && (
+        <p className="mt-3 max-w-prose">Java lessons run only in S.Code.S on a PC with a JDK 17 or later.</p>
+      )}
       {course.cheatsheet && (
         <Link href={`/courses/${slug}/cheatsheet/`} className="inline-flex min-h-11 items-center text-accent underline">
           Cheat sheet

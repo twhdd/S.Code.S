@@ -92,3 +92,11 @@ test("shows a helpful page for unknown addresses", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("link", { name: "Go to the home page" })).toBeVisible();
 });
+
+test("the start quiz link is at least 44 px tall on the home and paths pages", async ({ page }) => {
+  for (const url of ["/", "/paths/"]) {
+    await page.goto(url);
+    const box = await page.getByRole("link", { name: "Take the start quiz" }).boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+});

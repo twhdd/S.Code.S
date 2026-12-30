@@ -1,9 +1,9 @@
 /** Which files a learner edits, and how they are read back and written. */
 import { type Files, type Language, mainFile } from "../../runner/protocol";
 import { MAX_FILE_LENGTH } from "../../storage/schema";
-import type { Store, UnsavedLesson } from "../../storage/store";
-import { draftKeys, dropDraft, newerDraft, readDraft, writeDraft } from "./drafts";
-import { failedSaves, unsavedCode } from "./unsaved";
+import { StaleSaveError, type Store, type UnsavedLesson } from "../../storage/store";
+import { draftKeys, dropAnyDraft, dropDraft, newerDraft, readDraft, writeDraft } from "./drafts";
+import { failedSaves, typedAfter, unsavedAt, unsavedCode } from "./unsaved";
 
 /** Tabs come in this order; any other file follows. */
 const PAGE_ORDER = ["index.html", "style.css", "script.js"];
@@ -34,7 +34,8 @@ export function restoreFiles(course: string, lesson: string, starter: Files, rec
       const key = fileKey(course, lesson, file);
       const stored = record?.files[file];
       // Unsaved text from this visit, or a copy left by a page that closed before its save finished.
-      const newer = (keptHere ? unsavedCode.get(key) : undefined) ?? newerDraft(key, stored, record?.updatedAt);
+      const typedHere = keptHere && typedAfter(key, record?.updatedAt) ? unsavedCode.get(key) : undefined;
+      const newer = typedHere ?? newerDraft(key, stored, record?.updatedAt);
       if (newer !== undefined) restored = true;
       return [file, newer ?? stored ?? original];
     }),
@@ -42,17 +43,49 @@ export function restoreFiles(course: string, lesson: string, starter: Files, rec
   return { files, restored };
 }
 
-/** Saves every file at once, because saving replaces the lesson's whole set. */
-export async function writeFiles(store: Pick<Store, "saveFiles">, course: string, lesson: string, files: Files) {
+/** Runs each task after the one before it has finished, so a save reads the save time the last one left. */
+export function serialQueue() {
+  let last: Promise<unknown> = Promise.resolve();
+  return <T>(task: () => Promise<T>): Promise<T> => {
+    const run = last.then(task);
+    last = run.catch(() => {});
+    return run;
+  };
+}
+
+/** Saves every file at once, because saving replaces the lesson's whole set. Returns the new save time. */
+export async function writeFiles(
+  store: Pick<Store, "saveFiles">,
+  course: string,
+  lesson: string,
+  files: Files,
+  base?: string | null,
+) {
   const entries = Object.entries(files).map(([file, code]) => [fileKey(course, lesson, file), code] as const);
+  // A copy that can never be saved would hide newer code on reload, so none is kept.
+  if (Object.values(files).some((code) => code.length > MAX_FILE_LENGTH)) {
+    for (const [key] of entries) dropAnyDraft(key);
+    throw new Error("That file is too large to save.");
+  }
   // Before the first await: when the page is going, nothing after it may run.
   for (const [key, code] of entries) writeDraft(key, code);
-  await store.saveFiles(course, lesson, files);
+  let updatedAt: string;
+  try {
+    updatedAt = await store.saveFiles(course, lesson, files, base);
+  } catch (error) {
+    // Newer code elsewhere wins, so this copy must not win on reload either. The text stays in the page.
+    if (error instanceof StaleSaveError) for (const [key, code] of entries) dropDraft(key, code);
+    throw error;
+  }
   for (const [key, code] of entries) {
     dropDraft(key, code);
-    if (unsavedCode.get(key) === code) unsavedCode.delete(key);
+    if (unsavedCode.get(key) === code) {
+      unsavedCode.delete(key);
+      unsavedAt.delete(key);
+    }
     failedSaves.delete(key);
   }
+  return updatedAt;
 }
 
 /** Text newer than what is stored, so an export can include it when saving has failed. */
@@ -63,13 +96,18 @@ export function unsavedLessons(stored: { lessonSlug: string; files: Files; updat
     const file = parts.pop()!;
     const lessonSlug = parts.join("/");
     const mine = stored.find((row) => row.lessonSlug === lessonSlug);
-    const text = unsavedCode.get(key) ?? newerDraft(key, mine?.files[file], mine?.updatedAt);
-    // Too large a text would stop the whole export from being imported.
+    const typed = unsavedCode.get(key);
+    const text = typed ?? newerDraft(key, mine?.files[file], mine?.updatedAt);
+    // Too large a text would stop the whole export from being imported. Older text than the stored
+    // code is left out, as the stored code is the newer one.
     if (text === undefined || text === mine?.files[file] || text.length > MAX_FILE_LENGTH) continue;
+    if (typed !== undefined && !typedAfter(key, mine?.updatedAt)) continue;
     const lesson = lessons.get(lessonSlug) ?? { courseSlug: parts[0], lessonSlug, files: {} };
     lesson.files = { ...lesson.files, [file]: text };
     const draft = readDraft(key);
     if (draft?.code === text && draft.at > (lesson.at ?? "")) lesson.at = draft.at;
+    const typedAt = unsavedAt.get(key);
+    if (typed !== undefined && typedAt !== undefined && typedAt > (lesson.at ?? "")) lesson.at = typedAt;
     lessons.set(lessonSlug, lesson);
   }
   return [...lessons.values()];

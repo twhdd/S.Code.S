@@ -24,6 +24,21 @@ describe("running Python", () => {
     expect(result).toMatchObject({ status: "ok", stdout: "héllo\na" });
   });
 
+  test("counts a clean exit as a pass, and a non-zero exit as an error", async () => {
+    expect(await run("import sys\nprint('done')\nsys.exit(0)")).toMatchObject({ status: "ok", stdout: "done\n" });
+    expect(await run("import sys\nsys.exit()")).toMatchObject({ status: "ok" });
+    const failed = await run("import sys\nsys.exit(1)");
+    expect(failed).toMatchObject({ status: "error", stderr: "The program ended with code 1.\n" });
+    expect(failed.diagnostics[0]).toMatchObject({ line: 2, severity: "error" });
+  });
+
+  test("prints a text exit message, then fails with status 1, as CPython does", async () => {
+    expect(await run('import sys\nsys.exit("bad input")')).toMatchObject({
+      status: "error",
+      stderr: "bad input\nThe program ended with code 1.\n",
+    });
+  });
+
   test("reads prepared input, and errors when it runs out", async () => {
     expect((await run("print(input() + input())", { stdin: "Sa\nm\n" })).stdout).toBe("Sam\n");
     expect((await run("input()")).stderr).toContain("EOFError");
@@ -55,6 +70,15 @@ describe("running Python", () => {
     async (change) => {
       expect(await run(`import builtins\nbuiltins.${change}`)).toMatchObject({ status: "ok" });
       expect(await run("print(isinstance(1, int), callable(open))")).toMatchObject({ status: "ok", stdout: "True True\n" });
+    },
+  );
+
+  test.each(["import sys\nsys.stderr.close()", "import sys\nsys.stderr.detach()"])(
+    "reports a text exit even when the program closed or detached stderr: %j",
+    async (code) => {
+      const result = await run(`${code}\nsys.exit("bad input")`);
+      expect(result).toMatchObject({ status: "error", diagnostics: [{ severity: "error" }] });
+      expect(result.diagnostics[0].message).toBe("The program ended with code 1.");
     },
   );
 
@@ -104,6 +128,20 @@ describe("running Python", () => {
     const result = await run('def chorus():\n    print("La")\n\ndef verse():\n    pass\n\nchorus()', { inspect: true });
     expect(result.constructs).toContain("Call:chorus");
     expect(result.constructs).not.toContain("Call:verse");
+  });
+
+  test("names the names a print shows, including inside text it builds", async () => {
+    const shown = await run('city = "Lisbon"\nprint(city)\nprint(f"in {city}")', { inspect: true });
+    expect(shown.constructs).toContain("Printed:city");
+    const typed = await run('city = "Lisbon"\nprint("Lisbon")', { inspect: true });
+    expect(typed.constructs).not.toContain("Printed:city");
+  });
+
+  test("names the functions a function calls, not the ones called at the top level", async () => {
+    const inside = await run("def result_line(a):\n    return count(a)\n\ncount([])", { inspect: true });
+    expect(inside.constructs).toContain("In:result_line/Call:count");
+    const outside = await run("def result_line(a):\n    return a\n\ncount([])", { inspect: true });
+    expect(outside.constructs).not.toContain("In:result_line/Call:count");
   });
 
   test("lists the constructs the source uses", async () => {

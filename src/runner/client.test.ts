@@ -84,6 +84,25 @@ describe("talking to the runner frame", () => {
     vi.useRealTimers();
   });
 
+  // A frame that is slow to say ready must not run a job the learner has already been told failed.
+  test("does not post a job that was refused before the frame said ready", async () => {
+    vi.useFakeTimers();
+    const sent: Sent[] = [];
+    let hear: (data: unknown) => void = () => {};
+    const channel: Channel = {
+      post: (message) => void sent.push(message as Sent),
+      subscribe: (handler) => void (hear = handler),
+    };
+    let refused = false;
+    createRunner(channel).run(input).catch(() => (refused = true));
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(refused).toBe(true);
+    hear({ type: "ready" });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent.filter((message) => message.type === "run")).toEqual([]);
+    vi.useRealTimers();
+  });
+
   test("asks the frame to stop", () => {
     const { channel, sent } = fakeChannel(() => null);
     createRunner(channel).stop();
@@ -100,6 +119,26 @@ describe("stopping early", () => {
     await expect(pending).resolves.toMatchObject({ status: "stopped" });
     expect(sent.filter((message) => message.type === "run")).toEqual([]);
     await expect(runner.run(input)).resolves.toEqual(RESULT);
+  });
+});
+
+describe("stopping a check", () => {
+  // Stop is pressed while check 1 is still with the frame, so check 2 must not start.
+  test("does not start the next check after Stop, even when it came between results", async () => {
+    const held: { runner?: ReturnType<typeof createRunner> } = {};
+    const { channel, sent } = fakeChannel(({ id }) => {
+      if (id === 1) held.runner?.stop();
+      return { type: "result", id, result: RESULT };
+    });
+    const runner = createRunner(channel);
+    held.runner = runner;
+    const checks = [
+      { id: "a", type: "output", expected: "1", message: "Print 1." },
+      { id: "b", type: "output", stdin: "2", expected: "1", message: "Print 1." },
+    ] as const;
+    const report = await runner.check({ language: "python", files: { "main.py": "print(1)" }, checks: [...checks] });
+    expect(report).toMatchObject({ stopped: true });
+    expect(sent.filter((message) => message.type === "run")).toHaveLength(1);
   });
 });
 

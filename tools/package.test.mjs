@@ -1,10 +1,35 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import os, { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import { packageRelease } from "./package.mjs";
+
+const repo = path.resolve(fileURLToPath(import.meta.url), "../..");
+
+// Every file under `dir` that holds one of `needles` as ASCII, UTF-16LE, or with forward slashes.
+async function filesNaming(dir, needles) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath ?? entry.path, entry.name);
+    const bytes = await readFile(file);
+    const hit = needles.some((needle) =>
+      [Buffer.from(needle, "latin1"), Buffer.from(needle, "utf16le")].some((encoded) => bytes.includes(encoded)),
+    );
+    if (hit) found.push(path.relative(dir, file));
+  }
+  return found;
+}
+
+// The home folder and the build folder, and the user name inside them, in both slash styles.
+function localPathNeedles() {
+  const home = os.homedir();
+  const names = [home, repo, os.userInfo().username].filter((name) => name.length >= 3);
+  return names.flatMap((name) => [name, name.replaceAll("\\", "/")]);
+}
 
 test("the unpacked release serves the app with nothing else installed", async () => {
   const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
@@ -16,6 +41,10 @@ test("the unpacked release serves the app with nothing else installed", async ()
     const { folder, archive } = await packageRelease({ out, dist: path.join(work, "dist"), native: false });
     expect(existsSync(archive)).toBe(true);
     for (const file of ["Start.cmd", "start.sh", "READ ME.txt"]) expect(existsSync(path.join(folder, file)), file).toBe(true);
+    const readme = await readFile(path.join(folder, "READ ME.txt"), "utf8");
+    expect(readme).toMatch(/Node\.js 22 or later/);
+    expect(readme).toMatch(/JDK/);
+    expect(readme.replace(/\s+/g, " ")).toContain("Without them, C, C++ and C# run in the browser.");
 
     const server = spawn(process.execPath, [path.join(folder, "launcher", "start.mjs")], {
       cwd: work,
@@ -71,3 +100,17 @@ test.skipIf(process.platform !== "win32")("packaging refuses to ship without the
     await rm(work, { recursive: true, force: true, maxRetries: 3 });
   }
 });
+
+test.skipIf(process.platform !== "win32" || !existsSync(path.join(repo, "out", "index.html")))(
+  "no shipped file names the home folder, the user or the build folder",
+  async () => {
+    const work = await mkdtemp(path.join(tmpdir(), "scs-package-"));
+    try {
+      const { folder } = await packageRelease({ dist: path.join(work, "dist") });
+      expect(await filesNaming(folder, localPathNeedles())).toEqual([]);
+    } finally {
+      await rm(work, { recursive: true, force: true, maxRetries: 3 });
+    }
+  },
+  600_000,
+);

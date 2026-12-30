@@ -329,3 +329,38 @@ test("a file being imported says so", async ({ page }) => {
   await expect(page.getByText("That is not a JSON file.")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain("Importing…");
 });
+
+test("replacing progress says that unsaved text in every lesson goes too", async ({ page }) => {
+  await page.goto("/progress/");
+  await page.getByRole("radio", { name: "Replace what is here" }).check();
+  const asked: string[] = [];
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page
+    .getByLabel("Import file")
+    .setInputFiles({ name: "a.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect.poll(() => asked).toEqual([expect.stringContaining("unsaved text")]);
+  await expect(page.getByText("Nothing was imported.")).toBeVisible();
+});
+
+test("a weekly target that cannot be saved says so on the page, not in a pop-up", async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args: Parameters<typeof put>) {
+      if ((window as unknown as { full?: boolean }).full) throw new DOMException("full", "QuotaExceededError");
+      return put.apply(this, args);
+    };
+  });
+  await page.goto("/progress/");
+  await page.evaluate(() => Object.assign(window, { full: true }));
+  const dialogs: string[] = [];
+  page.on("dialog", (dialog) => {
+    dialogs.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.getByLabel("Days a week to aim for").selectOption("5");
+  await expect(page.getByRole("alert").filter({ hasText: "could not be saved" })).toBeVisible();
+  expect(dialogs).toEqual([]);
+});

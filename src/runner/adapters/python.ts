@@ -39,6 +39,36 @@ def _scodes_failed(status, line, message):
     return {"status": status, "diagnostics": [
         {"file": "main.py", "line": line or 1, "severity": "error", "message": message}]}
 
+def _scodes_say(text):
+    # The program may have closed or detached stderr, so the report goes to the real one then.
+    try:
+        print(text, file=_scodes_err, flush=True)
+    except ValueError:
+        print(text, file=open(2, "w", closefd=False), flush=True)
+
+def _scodes_exited(error):
+    # As in CPython, a text code is printed and the status is 1. Like the C# runner, a non-zero status is an error.
+    code = error.code
+    if not isinstance(code, int):
+        _scodes_say(code)
+        code = 1
+    message = f"The program ended with code {code}."
+    _scodes_say(message)
+    frames = traceback.extract_tb(error.__traceback__)[1:]
+    lines = [frame.lineno for frame in frames if frame.filename == "main.py"]
+    return _scodes_failed("error", lines[-1] if lines else 1, message)
+
+def _scodes_derived(nodes):
+    # Names a print shows, and the functions each function calls, so a check can ask for them by scope.
+    found = set()
+    for node in nodes:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+            found |= {f"Printed:{n.id}" for arg in node.args for n in ast.walk(arg) if isinstance(n, ast.Name)}
+        if isinstance(node, ast.FunctionDef):
+            found |= {f"In:{node.name}/Call:{n.func.id}" for n in ast.walk(node)
+                      if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    return found
+
 def _scodes_run(source, inspect, name, args):
     try:
         tree = ast.parse(source, "main.py")
@@ -49,7 +79,7 @@ def _scodes_run(source, inspect, name, args):
     if inspect:
         nodes = list(ast.walk(tree))
         calls = {f"Call:{n.func.id}" for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
-        found = sorted({type(node).__name__ for node in nodes} | calls)
+        found = sorted({type(node).__name__ for node in nodes} | calls | _scodes_derived(nodes))
         return json.dumps({"status": "ok", "diagnostics": [], "constructs": found})
 
     outcome = {"status": "ok", "diagnostics": []}
@@ -65,8 +95,10 @@ def _scodes_run(source, inspect, name, args):
             except ValueError:
                 # JSON has no infinity or NaN.
                 outcome["value"] = repr(value)
-    except SystemExit:
-        pass
+    except SystemExit as error:
+        builtins.__dict__.update(_scodes_builtins)  # The report needs the real ones.
+        if error.code not in (None, 0):
+            outcome = _scodes_exited(error)
     except BaseException as error:
         builtins.__dict__.update(_scodes_builtins)  # The report needs the real ones.
         frames = traceback.extract_tb(error.__traceback__)[1:]
@@ -74,10 +106,7 @@ def _scodes_run(source, inspect, name, args):
         summary = "".join(traceback.format_exception_only(error)).strip()
         report = ["Traceback (most recent call last):\\n", *traceback.format_list(frames)] if frames else []
         report = "".join(report) + summary
-        try:
-            print(report, file=_scodes_err, flush=True)
-        except ValueError:  # The program closed or detached stderr.
-            print(report, file=open(2, "w", closefd=False), flush=True)
+        _scodes_say(report)
         outcome = _scodes_failed("error", lines[-1] if lines else 1, summary)
     finally:
         # A replaced built-in such as print must not reach the next run.

@@ -49,8 +49,9 @@ Each language supports some of them:
 | Python, JavaScript | `output`, `call`, `source` |
 | SQL | `query`, `source` |
 | Web | `dom`, `source` |
-| C++, C# | `output` |
-| Java (no runner yet) | `output`, `call` planned |
+| C, C++, C#, Java | `output` |
+
+Java has no browser runner: its lessons run only with a JDK on the PC, through the launcher.
 
 The content validator rejects a lesson that uses a check its language does not support.
 

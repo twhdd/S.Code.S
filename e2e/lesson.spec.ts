@@ -156,7 +156,7 @@ test("the course page lists its lessons and time", async ({ page }) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`new pages have no detectable accessibility problems in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-    for (const url of ["/courses/", "/courses/python-foundations/", LESSON]) {
+    for (const url of ["/courses/", "/courses/python-foundations/", "/courses/java-foundations/", LESSON]) {
       await page.goto(url);
       // Monaco's own markup is its authors' responsibility; the keyboard way out is stated beside it.
       if (url === LESSON) await page.locator(".monaco-editor").waitFor();

@@ -1,7 +1,7 @@
 // Taking the sandbox's folder permission back. Temp folders only: never revoke from a real compiler here.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -99,6 +99,31 @@ describe.skipIf(process.platform !== "win32")("the helper", { timeout: 60_000 },
     await grant(granted);
 
     expect(permissions("--granted", plain, granted, path.join(workspace, "no-such"))).toBe("010");
+  });
+
+  // The copy a child inherits from its parent goes when the parent's entry does, so the check comes after all the changes.
+  test("revokes a folder and the one above it in either order, without reporting a failure", async () => {
+    const parent = await compilerFolder();
+    const child = path.join(parent, "nested");
+    await grant(parent);
+    const sid = OURS.exec(icacls(parent))[0];
+    icacls(child, "/grant", `*${sid}:(OI)(CI)(R)`);
+    expect(permissions("--granted", child)).toBe("1");
+
+    expect(permissions("--revoke", child, parent)).toBe("00");
+
+    expect(icacls(child)).not.toContain(sid);
+    expect(icacls(parent)).not.toContain(sid);
+  });
+
+  test("still reports a folder whose permission comes from a folder above it that stays granted", async () => {
+    const parent = await compilerFolder();
+    const child = path.join(parent, "nested");
+    await grant(parent);
+    const sid = OURS.exec(icacls(parent))[0];
+    icacls(child, "/grant", `*${sid}:(OI)(CI)(R)`);
+
+    expect(() => permissions("--revoke", child)).toThrow(/still there/);
   });
 
   test("goes on to the other folders when one cannot be changed, and says so", async () => {
@@ -271,6 +296,31 @@ describe.skipIf(process.platform !== "win32")("taking a permission back", { time
     expect(await listed()).not.toHaveProperty("granted");
   });
 
+  // The record is written beside itself and renamed into place, so only the finished list is ever seen.
+  test("writes the granted folders whole, and leaves no temporary file beside them", async () => {
+    const folder = await compilerFolder();
+    const dir = path.join(workspace, `record-${++count}`);
+    native = createNative({ bin, temp: workspace, record: path.join(dir, "granted.json"), toolchains: { cpp: agreeing(folder) } });
+    await native.allow("cpp");
+    await native.run(job());
+    expect(JSON.parse(await readFile(path.join(dir, "granted.json"), "utf8")).cpp).toEqual([expect.any(String)]);
+    expect(await readdir(dir)).toEqual(["granted.json"]);
+  });
+
+  // Noting a folder must not replace a record it could not read: that would erase the other languages' folders.
+  test("runs nothing, and writes nothing, when the record cannot be read before a run", async () => {
+    const folder = await compilerFolder();
+    const record = path.join(workspace, `record-${++count}`, "granted.json");
+    await mkdir(path.dirname(record));
+    const text = '{"java": ["C:\\\\jdk"]';
+    await writeFile(record, text);
+    native = createNative({ bin, temp: workspace, record, toolchains: { cpp: agreeing(folder) } });
+    await native.allow("cpp");
+
+    await expect(native.run(job())).rejects.toMatchObject({ status: 500 });
+    expect(await readFile(record, "utf8")).toBe(text);
+  });
+
   test("does not report success when it has no helper to remove the permission with", async () => {
     const folder = await compilerFolder();
     await grant(folder);
@@ -352,5 +402,46 @@ describe("each compiler", () => {
 
     expect(() => dotnet.run(base, "copy")).toThrow(/agree/);
     expect((await dotnet.detect()).needsAgreement).toBe(true);
+  });
+});
+
+// The record is only read and written here: no helper runs, because no folder is granted.
+describe("the record of granted folders when it cannot be read", () => {
+  const unreadable = [
+    ["is cut short", '{"java": ["C:\\\\jdk"], "cpp": ["C:\\\\gcc"]'],
+    ["is empty", ""],
+    ["is not an object", "[]"],
+    ["is null", "null"],
+  ];
+
+  test.each(unreadable)("a revoke fails and writes nothing when the record %s", async (_, text) => {
+    const dir = path.join(workspace, `record-${++count}`);
+    const record = path.join(dir, "granted.json");
+    await mkdir(dir);
+    await writeFile(record, text);
+    const native = createNative({
+      bin: path.join(workspace, "no-bin"),
+      temp: workspace,
+      record,
+      toolchains: { cpp: { forget() {}, grantable: async () => [] } },
+    });
+
+    await expect(native.revoke("cpp")).rejects.toMatchObject({ status: 500 });
+    expect(await readFile(record, "utf8")).toBe(text);
+    await native.close();
+  });
+
+  test("a revoke of a language with no record entry still succeeds when no record exists yet", async () => {
+    const record = path.join(workspace, `record-${++count}`, "granted.json");
+    const native = createNative({
+      bin: path.join(workspace, "no-bin"),
+      temp: workspace,
+      record,
+      toolchains: { cpp: { forget() {}, grantable: async () => [] } },
+    });
+
+    await expect(native.revoke("cpp")).resolves.toBeUndefined();
+    expect(existsSync(record)).toBe(false);
+    await native.close();
   });
 });
