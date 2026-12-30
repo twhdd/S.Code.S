@@ -39,14 +39,21 @@ def _scodes_failed(status, line, message):
     return {"status": status, "diagnostics": [
         {"file": "main.py", "line": line or 1, "severity": "error", "message": message}]}
 
+def _scodes_say(text):
+    # The program may have closed or detached stderr, so the report goes to the real one then.
+    try:
+        print(text, file=_scodes_err, flush=True)
+    except ValueError:
+        print(text, file=open(2, "w", closefd=False), flush=True)
+
 def _scodes_exited(error):
     # As in CPython, a text code is printed and the status is 1. Like the C# runner, a non-zero status is an error.
     code = error.code
     if not isinstance(code, int):
-        print(code, file=_scodes_err, flush=True)
+        _scodes_say(code)
         code = 1
     message = f"The program ended with code {code}."
-    print(message, file=_scodes_err, flush=True)
+    _scodes_say(message)
     frames = traceback.extract_tb(error.__traceback__)[1:]
     lines = [frame.lineno for frame in frames if frame.filename == "main.py"]
     return _scodes_failed("error", lines[-1] if lines else 1, message)
@@ -99,10 +106,7 @@ def _scodes_run(source, inspect, name, args):
         summary = "".join(traceback.format_exception_only(error)).strip()
         report = ["Traceback (most recent call last):\\n", *traceback.format_list(frames)] if frames else []
         report = "".join(report) + summary
-        try:
-            print(report, file=_scodes_err, flush=True)
-        except ValueError:  # The program closed or detached stderr.
-            print(report, file=open(2, "w", closefd=False), flush=True)
+        _scodes_say(report)
         outcome = _scodes_failed("error", lines[-1] if lines else 1, summary)
     finally:
         # A replaced built-in such as print must not reach the next run.

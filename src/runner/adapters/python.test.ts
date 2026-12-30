@@ -73,6 +73,15 @@ describe("running Python", () => {
     },
   );
 
+  test.each(["import sys\nsys.stderr.close()", "import sys\nsys.stderr.detach()"])(
+    "reports a text exit even when the program closed or detached stderr: %j",
+    async (code) => {
+      const result = await run(`${code}\nsys.exit("bad input")`);
+      expect(result).toMatchObject({ status: "error", diagnostics: [{ severity: "error" }] });
+      expect(result.diagnostics[0].message).toBe("The program ended with code 1.");
+    },
+  );
+
   test("still reports the error of a program that detached stderr or broke open", async () => {
     for (const code of ["import sys\nsys.stderr.detach()", "import builtins, sys\nsys.stderr.close()\nbuiltins.open = None"]) {
       const result = await run(`${code}\nraise ValueError('boom')`);
