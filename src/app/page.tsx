@@ -18,7 +18,7 @@ export default async function HomePage() {
           <ResumeCard outline={await getOutline()} />
           <p className="mt-3">
             Not sure where to begin?{" "}
-            <Link href="/quiz/" className="text-accent underline">
+            <Link href="/quiz/" className="inline-flex min-h-11 items-center text-accent underline">
               Take the start quiz
             </Link>
           </p>
@@ -31,7 +31,7 @@ export default async function HomePage() {
           Courses
         </h2>
         <p className="mt-3 max-w-prose text-ink-muted">
-          <Link href="/courses/" className="text-accent underline">
+          <Link href="/courses/" className="inline-flex min-h-11 items-center text-accent underline">
             Browse all courses
           </Link></p>
         <ul className="course-colors mt-6 grid gap-4 sm:grid-cols-2">
