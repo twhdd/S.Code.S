@@ -85,7 +85,7 @@ const projectHeading = heading.extend({ kind: z.enum(["checkpoint", "final"]) })
 const review = z.array(z.string().min(1)).min(1, "a project needs a review list");
 const courseFile = z.strictObject({
   title: z.string().min(1),
-  language: z.enum(["python", "javascript", "sql", "web", "java", "cpp", "csharp"]),
+  language: z.enum(["python", "javascript", "sql", "web", "java", "cpp", "c", "csharp"]),
 });
 const chapterFile = z.strictObject({ title: z.string().min(1) });
 

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "pages-left",
+    "type": "output",
+    "stdin": "120",
+    "expected": "Pages left: 180",
+    "message": "After reading 120 pages, 180 should be left.",
+    "hint": "Read into an int, then take it away from 300."
+  },
+  {
+    "id": "finished",
+    "type": "output",
+    "stdin": "300",
+    "expected": "Pages left: 0",
+    "message": "Once every page is read, none should be left.",
+    "hint": "Use the number you read, not a fixed one."
+  }
+]

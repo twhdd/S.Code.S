@@ -1,0 +1,9 @@
+[
+  {
+    "id": "two-counts",
+    "type": "output",
+    "expected": "12\n18",
+    "message": "The two counts should be printed, in order, one per line.",
+    "hint": "Declare each count with int, then print it with %d."
+  }
+]

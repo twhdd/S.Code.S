@@ -1,0 +1,9 @@
+[
+  {
+    "id": "receipt",
+    "type": "output",
+    "expected": "Cups: 3\nTotal: 7.50\nGrade: A",
+    "message": "The receipt should show the cups, the total with two decimal places and the grade.",
+    "hint": "Use %d for the cups, %.2f for the total and %c for the grade."
+  }
+]
