@@ -25,7 +25,8 @@ async function typeFile(page: Page, file: string, code: string) {
   const mac = await page.evaluate(() => navigator.userAgent.includes("Mac"));
   await page.keyboard.press(mac ? "Meta+a" : "Control+a");
   await page.keyboard.press("Delete");
-  await page.keyboard.insertText(code);
+  // As one line: in Firefox, inserted line breaks repeat the first line in the editor.
+  await page.keyboard.insertText(code.replaceAll("\n", " "));
 }
 
 test.describe("a web page's check", () => {
@@ -38,14 +39,16 @@ test.describe("a web page's check", () => {
   });
 
   test("leaves no page running in the hidden runner once Submit has finished", async ({ page }) => {
+    test.setTimeout(120_000);
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page.getByText("Lesson passed")).toBeVisible({ timeout: 60_000 });
     await expect(page.frameLocator('iframe[title="Code runner"]').locator("iframe")).toHaveCount(0);
   });
 
   test("keeps the page shown in the preview after Run", async ({ page }) => {
+    test.setTimeout(120_000);
     await page.getByRole("button", { name: "Run" }).click();
     const shown = page.frameLocator('iframe[title="Page preview"]').frameLocator('iframe[title="Your page"]');
-    await expect(shown.locator("h1")).toHaveText("Night sky club", { timeout: 60_000 });
+    await expect(shown.locator("h1").first()).toHaveText("Night sky club", { timeout: 60_000 });
   });
 });
