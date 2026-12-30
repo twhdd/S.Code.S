@@ -1,8 +1,8 @@
 // Compiles and runs learner code with the PC's compilers, only ever inside the sandbox helper.
 import { execFile, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rm, statfs, writeFile } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, mkdtemp, readdir, readFile, realpath, rename, rm, statfs, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -411,7 +411,15 @@ export function createNative({
 
   async function writeRecord(list) {
     await mkdir(path.dirname(record), { recursive: true });
-    await writeFile(record, JSON.stringify(list));
+    // Written beside the record and renamed over it, so a write that stops part way leaves the old list whole.
+    const temp = `${record}.${randomUUID()}.tmp`;
+    try {
+      await writeFile(temp, JSON.stringify(list));
+      await rename(temp, record);
+    } catch (error) {
+      await rm(temp, { force: true });
+      throw error;
+    }
   }
 
   /** Notes a compiler's folders before the sandbox is asked to read them. Our own run folders are not. */

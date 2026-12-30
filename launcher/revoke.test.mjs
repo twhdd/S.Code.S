@@ -1,7 +1,7 @@
 // Taking the sandbox's folder permission back. Temp folders only: never revoke from a real compiler here.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -269,6 +269,17 @@ describe.skipIf(process.platform !== "win32")("taking a permission back", { time
 
     expect(icacls(folder)).not.toMatch(OURS);
     expect(await listed()).not.toHaveProperty("granted");
+  });
+
+  // The record is written beside itself and renamed into place, so only the finished list is ever seen.
+  test("writes the granted folders whole, and leaves no temporary file beside them", async () => {
+    const folder = await compilerFolder();
+    const dir = path.join(workspace, `record-${++count}`);
+    native = createNative({ bin, temp: workspace, record: path.join(dir, "granted.json"), toolchains: { cpp: agreeing(folder) } });
+    await native.allow("cpp");
+    await native.run(job());
+    expect(JSON.parse(await readFile(path.join(dir, "granted.json"), "utf8")).cpp).toEqual([expect.any(String)]);
+    expect(await readdir(dir)).toEqual(["granted.json"]);
   });
 
   test("does not report success when it has no helper to remove the permission with", async () => {
