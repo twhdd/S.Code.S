@@ -1,0 +1,34 @@
+[
+  {
+    "id": "seventy",
+    "type": "output",
+    "stdin": "70",
+    "expected": "Pass",
+    "message": "A score of 70 is a pass.",
+    "hint": "Start with the test for 70 or more."
+  },
+  {
+    "id": "just-below-seventy",
+    "type": "output",
+    "stdin": "69",
+    "expected": "Retake",
+    "message": "A score of 69 is one short of a pass, so it is a retake.",
+    "hint": "Only 70 or more is a pass."
+  },
+  {
+    "id": "forty",
+    "type": "output",
+    "stdin": "40",
+    "expected": "Retake",
+    "message": "A score of 40 is the lowest retake score.",
+    "hint": "A retake is 40 or more, but below 70."
+  },
+  {
+    "id": "just-below-forty",
+    "type": "output",
+    "stdin": "39",
+    "expected": "Fail",
+    "message": "A score of 39 is below 40, so it is a fail.",
+    "hint": "Check for 40 or more before the final else."
+  }
+]

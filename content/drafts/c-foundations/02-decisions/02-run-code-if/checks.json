@@ -1,0 +1,18 @@
+[
+  {
+    "id": "refill",
+    "type": "output",
+    "stdin": "3",
+    "expected": "Refill the tank\nCheck done",
+    "message": "With 3 litres, the program should say to refill, then say Check done.",
+    "hint": "Put the refill printf inside an if whose condition is litres < 5."
+  },
+  {
+    "id": "five-litres",
+    "type": "output",
+    "stdin": "5",
+    "expected": "Check done",
+    "message": "With exactly 5 litres no refill is needed, so only Check done should print.",
+    "hint": "Five is not fewer than five. Check the comparison."
+  }
+]

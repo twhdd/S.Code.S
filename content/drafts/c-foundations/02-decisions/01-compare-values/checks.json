@@ -1,0 +1,18 @@
+[
+  {
+    "id": "exactly-120",
+    "type": "output",
+    "stdin": "120",
+    "expected": "1",
+    "message": "A rider who is exactly 120 cm tall is tall enough.",
+    "hint": "Use >= so that 120 itself counts."
+  },
+  {
+    "id": "just-under-120",
+    "type": "output",
+    "stdin": "119",
+    "expected": "0",
+    "message": "A rider who is 119 cm tall is not tall enough.",
+    "hint": "Compare the height with 120, not with 119."
+  }
+]
