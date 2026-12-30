@@ -9,7 +9,7 @@ const repo = path.resolve(fileURLToPath(import.meta.url), "../..");
 
 // Where the launcher looks for them. `npm start` builds both on this PC.
 const NATIVE_FOLDERS = ["launcher/sandbox/bin", "runtimes/csharp-native/bin"];
-const NATIVE_FILES = ["launcher/sandbox/bin/scs-sandbox.exe", "launcher/sandbox/bin/probe.exe", "runtimes/csharp-native/bin/host.dll"];
+export const NATIVE_FILES = ["launcher/sandbox/bin/scs-sandbox.exe", "launcher/sandbox/bin/probe.exe", "runtimes/csharp-native/bin/host.dll"];
 
 const READ_ME = `S.Code.S
 

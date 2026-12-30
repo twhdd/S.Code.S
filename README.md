@@ -261,7 +261,7 @@ npx playwright install
 
 **Notes on testing**
 
-- On Windows, run `npm run build` and `npm start` (then stop it) before `npm test`. Two packaging tests need the native helpers that `npm start` builds, and fail without them.
+- On Windows, two packaging tests skip until `npm start` (then stop it) has built the native helpers. The one that looks for local paths in the release also needs `npm run build`.
 - Some tests skip when their compiler is not available or not named in an `SCS_*` variable. For example, the Java course check needs `SCS_JAVA_HOME` set to a JDK folder.
 - `validate:content` does not cover every course. Web and C# lessons are checked by `npx playwright test web-courses`, C by `npx vitest run src/features/content/c-course.test.ts`, and Java by `java-course.test.ts`.
 - The lint step currently reports warnings, not errors, for unused names in the lessons' deliberately wrong answers.
@@ -338,7 +338,7 @@ S.Code.S is released under the [MIT Licence](LICENSE), copyright © 2026 twhdd. 
 - [.NET notices](public/licenses/dotnet.txt): .NET runtime and Roslyn
 
 > [!WARNING]
-> **The licence notices are not settled for redistribution.** `@yowasp/clang` declares ISC in its `package.json` and Apache 2.0 in its README, and ships no licence file. The bzip2, libffi and Zstandard notice texts have not been compared with the shipped versions. Resolve these before you distribute a built copy.
+> **The licence notices are not settled for redistribution.** `@yowasp/clang` declares ISC in its `package.json` and Apache 2.0 in its README, and ships no licence file. Resolve this before you distribute a built copy.
 
 ## Support
 
