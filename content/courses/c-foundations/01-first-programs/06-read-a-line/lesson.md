@@ -18,6 +18,12 @@ fgets(name, sizeof name, stdin);
 name[strcspn(name, "\n")] = '\0';
 ```
 
+To print text held in an array, use `%s` in `printf`:
+
+```c fragment
+printf("Hello, %s!\n", name);
+```
+
 If the input is `Ada`, this prints `Hello, Ada!` once the line break is removed.
 
 ## Your task
