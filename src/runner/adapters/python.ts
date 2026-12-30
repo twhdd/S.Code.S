@@ -39,6 +39,17 @@ def _scodes_failed(status, line, message):
     return {"status": status, "diagnostics": [
         {"file": "main.py", "line": line or 1, "severity": "error", "message": message}]}
 
+def _scodes_derived(nodes):
+    # Names a print shows, and the functions each function calls, so a check can ask for them by scope.
+    found = set()
+    for node in nodes:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+            found |= {f"Printed:{n.id}" for arg in node.args for n in ast.walk(arg) if isinstance(n, ast.Name)}
+        if isinstance(node, ast.FunctionDef):
+            found |= {f"In:{node.name}/Call:{n.func.id}" for n in ast.walk(node)
+                      if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
+    return found
+
 def _scodes_run(source, inspect, name, args):
     try:
         tree = ast.parse(source, "main.py")
@@ -49,7 +60,7 @@ def _scodes_run(source, inspect, name, args):
     if inspect:
         nodes = list(ast.walk(tree))
         calls = {f"Call:{n.func.id}" for n in nodes if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}
-        found = sorted({type(node).__name__ for node in nodes} | calls)
+        found = sorted({type(node).__name__ for node in nodes} | calls | _scodes_derived(nodes))
         return json.dumps({"status": "ok", "diagnostics": [], "constructs": found})
 
     outcome = {"status": "ok", "diagnostics": []}

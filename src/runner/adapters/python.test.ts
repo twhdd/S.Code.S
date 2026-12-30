@@ -106,6 +106,20 @@ describe("running Python", () => {
     expect(result.constructs).not.toContain("Call:verse");
   });
 
+  test("names the names a print shows, including inside text it builds", async () => {
+    const shown = await run('city = "Lisbon"\nprint(city)\nprint(f"in {city}")', { inspect: true });
+    expect(shown.constructs).toContain("Printed:city");
+    const typed = await run('city = "Lisbon"\nprint("Lisbon")', { inspect: true });
+    expect(typed.constructs).not.toContain("Printed:city");
+  });
+
+  test("names the functions a function calls, not the ones called at the top level", async () => {
+    const inside = await run("def result_line(a):\n    return count(a)\n\ncount([])", { inspect: true });
+    expect(inside.constructs).toContain("In:result_line/Call:count");
+    const outside = await run("def result_line(a):\n    return a\n\ncount([])", { inspect: true });
+    expect(outside.constructs).not.toContain("In:result_line/Call:count");
+  });
+
   test("lists the constructs the source uses", async () => {
     const result = await run('s = "while"\nfor i in s:\n    pass', { inspect: true });
     expect(result.constructs).toContain("For");

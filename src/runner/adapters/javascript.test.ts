@@ -121,6 +121,13 @@ describe("running JavaScript", () => {
     expect(result.constructs).not.toContain("Call:log");
   });
 
+  test("names the names a console.log shows, including inside text it builds", async () => {
+    const shown = await run('const city = "Lisbon";\nconsole.log(`in ${city}`);', { inspect: true });
+    expect(shown.constructs).toContain("Printed:city");
+    const typed = await run('const city = "Lisbon";\nconsole.log("Lisbon");', { inspect: true });
+    expect(typed.constructs).not.toContain("Printed:city");
+  });
+
   test("lists the constructs the source uses, ignoring text in strings", async () => {
     const result = await run('const s = "for"; while (false) {}', { inspect: true });
     expect(result.constructs).toContain("WhileStatement");

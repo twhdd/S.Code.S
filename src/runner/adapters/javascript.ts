@@ -12,19 +12,32 @@ function errorAt(line: number, message: string, column?: number): Diagnostic {
   return { file: FILE, line, column, severity: "error", message };
 }
 
+/** Every name inside what a `console.log` shows, as in `console.log(city)` or `console.log(`in ${city}`)`. */
+function printedNamesIn(node: unknown, found: Set<string>) {
+  if (Array.isArray(node)) node.forEach((child) => printedNamesIn(child, found));
+  else if (node && typeof node === "object") {
+    const { type, name } = node as { type?: unknown; name?: unknown };
+    if (type === "Identifier" && typeof name === "string") found.add(`Printed:${name}`);
+    Object.values(node).forEach((child) => printedNamesIn(child, found));
+  }
+}
+
 function constructsIn(node: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(node)) node.forEach((child) => constructsIn(child, found));
   else if (node && typeof node === "object") {
-    const { type, expressions, callee } = node as {
+    const { type, expressions, callee, arguments: args } = node as {
       type?: unknown;
       expressions?: unknown[];
-      callee?: { type: string; name?: string };
+      callee?: { type: string; name?: string; object?: { name?: string }; property?: { name?: string } };
+      arguments?: unknown[];
     };
     if (typeof type === "string") found.add(type);
     // Backticks alone also make a TemplateLiteral.
     if (type === "TemplateLiteral" && expressions?.length) found.add("TemplateInterpolation");
     // Only calls by plain name, as in the Python adapter.
     if (type === "CallExpression" && callee?.type === "Identifier") found.add(`Call:${callee.name}`);
+    const logs = callee?.type === "MemberExpression" && callee.object?.name === "console" && callee.property?.name === "log";
+    if (type === "CallExpression" && logs) printedNamesIn(args, found);
     Object.values(node).forEach((child) => constructsIn(child, found));
   }
   return found;
