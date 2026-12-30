@@ -329,3 +329,18 @@ test("a file being imported says so", async ({ page }) => {
   await expect(page.getByText("That is not a JSON file.")).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toContain("Importing…");
 });
+
+test("replacing progress says that unsaved text in every lesson goes too", async ({ page }) => {
+  await page.goto("/progress/");
+  await page.getByRole("radio", { name: "Replace what is here" }).check();
+  const asked: string[] = [];
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page
+    .getByLabel("Import file")
+    .setInputFiles({ name: "a.json", mimeType: "application/json", buffer: Buffer.from("{}") });
+  await expect.poll(() => asked).toEqual([expect.stringContaining("unsaved text")]);
+  await expect(page.getByText("Nothing was imported.")).toBeVisible();
+});
