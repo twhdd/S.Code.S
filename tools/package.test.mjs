@@ -44,6 +44,7 @@ test("the unpacked release serves the app with nothing else installed", async ()
     const readme = await readFile(path.join(folder, "READ ME.txt"), "utf8");
     expect(readme).toMatch(/Node\.js 22 or later/);
     expect(readme).toMatch(/JDK/);
+    expect(readme.replace(/\s+/g, " ")).toContain("Without them, C, C++ and C# run in the browser.");
 
     const server = spawn(process.execPath, [path.join(folder, "launcher", "start.mjs")], {
       cwd: work,
