@@ -1,0 +1,18 @@
+[
+  {
+    "id": "tallest",
+    "type": "output",
+    "stdin": "7 12 3 20 9 5",
+    "expected": "3",
+    "message": "Plant 3 is 20 cm tall, the tallest of the three.",
+    "hint": "Keep the index of the tallest plant so far, and compare each later plant with it."
+  },
+  {
+    "id": "tie",
+    "type": "output",
+    "stdin": "7 12 3 20 9 20",
+    "expected": "3",
+    "message": "Plants 3 and 9 are both 20 cm tall. The one read first, plant 3, is the tallest.",
+    "hint": "Use > in the comparison. With >=, a later plant of the same height would replace the best one."
+  }
+]

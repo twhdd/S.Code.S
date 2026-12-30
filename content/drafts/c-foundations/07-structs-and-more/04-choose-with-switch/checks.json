@@ -1,0 +1,34 @@
+[
+  {
+    "id": "small",
+    "type": "output",
+    "stdin": "S",
+    "expected": "250",
+    "message": "A small drink costs 250 cents.",
+    "hint": "Put a break after the S case, so that the M case is not run as well."
+  },
+  {
+    "id": "medium",
+    "type": "output",
+    "stdin": "M",
+    "expected": "350",
+    "message": "A medium drink costs 350 cents.",
+    "hint": "The M case prints its own price, then breaks."
+  },
+  {
+    "id": "large",
+    "type": "output",
+    "stdin": "L",
+    "expected": "450",
+    "message": "A large drink costs 450 cents.",
+    "hint": "The L case prints its own price, then breaks."
+  },
+  {
+    "id": "other",
+    "type": "output",
+    "stdin": "X",
+    "expected": "no such size",
+    "message": "X is not on the menu, so the default case prints no such size.",
+    "hint": "The default label runs when no case matches the letter."
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "left",
+    "type": "output",
+    "stdin": "50 20",
+    "expected": "30",
+    "message": "Taking 20 damage from 50 health leaves 30.",
+    "hint": "Subtract the damage from the health through the pointer, with hero->health."
+  },
+  {
+    "id": "floor",
+    "type": "output",
+    "stdin": "10 25",
+    "expected": "0",
+    "message": "10 health cannot go below 0, so 25 damage leaves 0, not -15.",
+    "hint": "After the subtraction, set the health to 0 if it went below 0."
+  }
+]

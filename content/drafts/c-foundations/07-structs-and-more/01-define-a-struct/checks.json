@@ -1,0 +1,18 @@
+[
+  {
+    "id": "wide",
+    "type": "output",
+    "stdin": "5 2",
+    "expected": "10",
+    "message": "A width of 5 and a height of 2 give an area of 10.",
+    "hint": "The area is the width times the height, not their sum."
+  },
+  {
+    "id": "tall",
+    "type": "output",
+    "stdin": "2 6",
+    "expected": "12",
+    "message": "A width of 2 and a height of 6 give an area of 12.",
+    "hint": "Print box.width times box.height, after both numbers are stored in the struct."
+  }
+]
