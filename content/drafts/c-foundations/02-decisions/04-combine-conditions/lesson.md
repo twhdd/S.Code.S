@@ -41,3 +41,9 @@ The first `if` is true, because `age >= 65` is true and `||` needs only one true
 ## Your task
 
 Read two whole numbers, a visitor's age and whether they hold a pass, separated by a space. Use `1` for a pass and `0` for no pass. Print `Free entry` if the visitor is under 5, or is over 65 and holds a pass. Otherwise print `Pay entry`.
+
+One `scanf` can read both numbers, with a `%d` and an `&` for each:
+
+```c fragment
+scanf("%d %d", &age, &pass);
+```
