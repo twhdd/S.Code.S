@@ -338,7 +338,7 @@ S.Code.S is released under the [MIT Licence](LICENSE), copyright © 2026 twhdd. 
 - [.NET notices](public/licenses/dotnet.txt): .NET runtime and Roslyn
 
 > [!WARNING]
-> **The licence notices are not settled for redistribution.** `@yowasp/clang` declares ISC in its `package.json` and Apache 2.0 in its README, and ships no licence file. The bzip2, libffi and Zstandard notice texts have not been compared with the shipped versions. Resolve these before you distribute a built copy.
+> **The licence notices are not settled for redistribution.** `@yowasp/clang` declares ISC in its `package.json` and Apache 2.0 in its README, and ships no licence file. Resolve this before you distribute a built copy.
 
 ## Support
 
