@@ -101,6 +101,31 @@ describe.skipIf(process.platform !== "win32")("the helper", { timeout: 60_000 },
     expect(permissions("--granted", plain, granted, path.join(workspace, "no-such"))).toBe("010");
   });
 
+  // The copy a child inherits from its parent goes when the parent's entry does, so the check comes after all the changes.
+  test("revokes a folder and the one above it in either order, without reporting a failure", async () => {
+    const parent = await compilerFolder();
+    const child = path.join(parent, "nested");
+    await grant(parent);
+    const sid = OURS.exec(icacls(parent))[0];
+    icacls(child, "/grant", `*${sid}:(OI)(CI)(R)`);
+    expect(permissions("--granted", child)).toBe("1");
+
+    expect(permissions("--revoke", child, parent)).toBe("00");
+
+    expect(icacls(child)).not.toContain(sid);
+    expect(icacls(parent)).not.toContain(sid);
+  });
+
+  test("still reports a folder whose permission comes from a folder above it that stays granted", async () => {
+    const parent = await compilerFolder();
+    const child = path.join(parent, "nested");
+    await grant(parent);
+    const sid = OURS.exec(icacls(parent))[0];
+    icacls(child, "/grant", `*${sid}:(OI)(CI)(R)`);
+
+    expect(() => permissions("--revoke", child)).toThrow(/still there/);
+  });
+
   test("goes on to the other folders when one cannot be changed, and says so", async () => {
     const stuck = await compilerFolder();
     const fine = await compilerFolder();

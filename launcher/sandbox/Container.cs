@@ -38,6 +38,7 @@ internal static class Container
         var identity = new SecurityIdentifier(sid);
         var held = new StringBuilder();
         var failed = new StringBuilder();
+        var removed = new List<DirectoryInfo>();
         // Only removing takes the lock: looking must not wait behind a run that is setting up.
         Mutex setup = revoke ? Lock() : null;
         try
@@ -56,7 +57,7 @@ internal static class Container
                         security.PurgeAccessRules(identity);
                         // Windows takes the inherited copies below the folder away with it.
                         info.SetAccessControl(security);
-                        if (Holds(info, identity, true)) throw new IOException("the permission is still there");
+                        removed.Add(info);
                         ours = false;
                     }
                 }
@@ -65,6 +66,18 @@ internal static class Container
                     if (revoke) failed.Append(folder + ": " + error.Message + " ");
                 }
                 held.Append(ours ? '1' : '0');
+            }
+            // Checked only once every folder is changed: removing one folder's entry can take away the copy another inherits.
+            foreach (DirectoryInfo info in removed)
+            {
+                try
+                {
+                    if (Holds(info, identity, true)) failed.Append(info.FullName + ": the permission is still there ");
+                }
+                catch (Exception error)
+                {
+                    failed.Append(info.FullName + ": " + error.Message + " ");
+                }
             }
         }
         finally
