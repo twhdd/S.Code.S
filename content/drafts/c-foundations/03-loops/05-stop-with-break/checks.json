@@ -1,0 +1,18 @@
+[
+  {
+    "id": "stops-at-negative",
+    "type": "output",
+    "stdin": "4\n3 5 -1 9",
+    "expected": "8",
+    "message": "3 and 5 come before the -1, so the total is 8. The 9 is never added.",
+    "hint": "When a number is negative, break out of the loop before adding it."
+  },
+  {
+    "id": "no-negative",
+    "type": "output",
+    "stdin": "3\n2 4 6",
+    "expected": "12",
+    "message": "With no negative number, every number is added: 2 + 4 + 6 is 12.",
+    "hint": "Only break when the number is less than 0."
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ten",
+    "type": "output",
+    "stdin": "10",
+    "expected": "16",
+    "message": "Doubling from 1 gives 1, 2, 4, 8, 16. The first value not below 10 is 16.",
+    "hint": "Keep doubling while the value is less than limit."
+  },
+  {
+    "id": "sixteen",
+    "type": "output",
+    "stdin": "16",
+    "expected": "16",
+    "message": "16 is reached exactly, so the answer is 16.",
+    "hint": "Stop as soon as the value is not less than limit."
+  }
+]

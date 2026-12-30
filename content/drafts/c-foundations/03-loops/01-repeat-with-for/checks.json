@@ -1,0 +1,18 @@
+[
+  {
+    "id": "three",
+    "type": "output",
+    "stdin": "3",
+    "expected": "1\n2\n3",
+    "message": "With 3 typed in, print 1, 2 and 3, one per line.",
+    "hint": "Keep looping while i is less than or equal to the number you read."
+  },
+  {
+    "id": "zero",
+    "type": "output",
+    "stdin": "0",
+    "expected": "",
+    "message": "With 0 typed in, there is nothing to print.",
+    "hint": "Start the counter at 1, so the test fails at once when the number is 0."
+  }
+]

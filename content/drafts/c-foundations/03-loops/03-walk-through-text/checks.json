@@ -1,0 +1,18 @@
+[
+  {
+    "id": "two-letters",
+    "type": "output",
+    "stdin": "Hi",
+    "expected": "H\ni",
+    "message": "Hi has two letters, and each one gets its own line.",
+    "hint": "The loop must go on until it reaches the end marker, not stop one letter short."
+  },
+  {
+    "id": "three-letters",
+    "type": "output",
+    "stdin": "Cat",
+    "expected": "C\na\nt",
+    "message": "Each letter of Cat gets its own line.",
+    "hint": "Print word[i] with %c on every run."
+  }
+]
