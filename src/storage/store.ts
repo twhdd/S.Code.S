@@ -251,7 +251,9 @@ export function createStore(database = DATABASE, now: () => Date = () => new Dat
         }
         const lessons = tx.objectStore("lessonProgress");
         const mine = await lessons.get(id(course, lesson));
-        if (base !== undefined && (mine?.updatedAt ?? null) !== base) throw new StaleSaveError();
+        // A row with no code (a Submit before any save) has no save time to compare.
+        const savedAt = mine && hasCode(mine) ? mine.updatedAt : null;
+        if (base !== undefined && savedAt !== base) throw new StaleSaveError();
         const updatedAt = now().toISOString();
         await lessons.put({
           status: "started",

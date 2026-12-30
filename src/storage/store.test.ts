@@ -461,6 +461,13 @@ describe("two tabs", () => {
     await store.saveFiles(COURSE, "a", { "main.py": "after" }, next);
     expect((await store.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "after" });
   });
+
+  test("typing after a Submit on a lesson with no saved code is a first save, not a conflict", async () => {
+    const { store } = fresh();
+    await store.recordAttempt(COURSE, "a", FAIL);
+    await store.saveFiles(COURSE, "a", { "main.py": "typed" }, null);
+    expect((await store.getLesson(COURSE, "a"))?.files).toEqual({ "main.py": "typed" });
+  });
 });
 
 describe("export keeps the newer of stored and unsaved code", () => {
