@@ -91,6 +91,17 @@ describe("resume point", () => {
     expect(resumePoint(OUTLINE, state)?.href).toBe("/courses/python-foundations/a/");
   });
 
+  test("goes back to a lesson added inside the passed run, before moving on", () => {
+    // Old learners passed the first, second and loop lessons. The decide lesson is new, and it comes first.
+    const JS = lessons("first", "second", "decide", "loop", "collect");
+    const state = [
+      record("javascript-foundations/first", "completed", 1),
+      record("javascript-foundations/second", "completed", 2),
+      record("javascript-foundations/loop", "completed", 3),
+    ];
+    expect(resumePoint({ "javascript-foundations": JS }, state)?.href).toBe("/courses/javascript-foundations/decide/");
+  });
+
   test("ignores lessons this copy does not have, as an import may hold", () => {
     expect(resumePoint(OUTLINE, [record("python-foundations/gone", "started", 1)])).toBeNull();
   });
