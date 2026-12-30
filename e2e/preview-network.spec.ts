@@ -34,7 +34,12 @@ const variants: [string, (address: string, port: number) => string][] = [
     "a script in a frame the page builds",
     (address, port) =>
       `<h1>Leak test</h1><iframe srcdoc='<script>${PEER(address, port)}</script>'></iframe>`,
-  ]
+  ],
+  [
+    "a frame inside a wrapper element",
+    (address, port) =>
+      `<h1>Leak test</h1><div><iframe srcdoc='<script>${PEER(address, port)}</script>'></iframe></div>`,
+  ],
 ];
 
 for (const [name, page] of variants) {
