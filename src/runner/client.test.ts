@@ -103,6 +103,25 @@ describe("stopping early", () => {
   });
 });
 
+describe("stopping a check", () => {
+  // Stop is pressed while check 1 is still with the frame, so check 2 must not start.
+  test("does not start the next check after Stop, even when it came between results", async () => {
+    let runner: ReturnType<typeof createRunner> | undefined;
+    const { channel, sent } = fakeChannel(({ id }) => {
+      if (id === 1) runner?.stop();
+      return { type: "result", id, result: RESULT };
+    });
+    runner = createRunner(channel);
+    const checks = [
+      { id: "a", type: "output", expected: "1", message: "Print 1." },
+      { id: "b", type: "output", stdin: "2", expected: "1", message: "Print 1." },
+    ] as const;
+    const report = await runner.check({ language: "python", files: { "main.py": "print(1)" }, checks: [...checks] });
+    expect(report).toMatchObject({ stopped: true });
+    expect(sent.filter((message) => message.type === "run")).toHaveLength(1);
+  });
+});
+
 describe("a discarded runner", () => {
   test("stops listening, and ignores a message with no sender", () => {
     const listeners = new Set<(event: unknown) => void>();

@@ -169,8 +169,7 @@ export function createRunner(channel: Channel) {
     });
   }
 
-  function enqueue(job: Job) {
-    const stopsBefore = stops;
+  function enqueue(job: Job, stopsBefore = stops) {
     const next = queue.then(() => send(job, stopsBefore));
     queue = next.catch(() => {});
     return next;
@@ -178,8 +177,11 @@ export function createRunner(channel: Channel) {
 
   return {
     run: ({ stdin = "", ...input }: RunInput) => enqueue({ ...input, stdin }),
-    check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> =>
-      runChecks(enqueue, input),
+    check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> => {
+      // Counted once for the whole report: a Stop between two results must end the checks, not only a run in flight.
+      const stopsAtStart = stops;
+      return runChecks((job) => enqueue(job, stopsAtStart), input);
+    },
     stop: () => {
       stops++;
       channel.post({ type: "stop" });
