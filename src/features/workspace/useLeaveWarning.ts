@@ -18,10 +18,23 @@ function mayLeave() {
   return true;
 }
 
+/** The part of the Navigation API this file uses. Not every TypeScript DOM library declares it yet. */
+type NavigationApi = {
+  currentEntry: { index: number } | null;
+  addEventListener(type: "currententrychange", listener: (event: { from: { index: number } | null }) => void): void;
+};
+
 // Module level and in the capture phase, so it runs before the router replaces the page.
-// Staying puts the learner back on the entry they left.
+// Staying puts the learner back on the entry they left, whether Back or Forward took them away.
 let returning = false;
+/** The entry index before the latest navigation. The browser reports it before `popstate`. */
+let before: number | undefined;
 if (typeof window !== "undefined") {
+  const navigation = (window as unknown as { navigation?: NavigationApi }).navigation;
+  // The router can report a second change from an entry that has no index yet (-1). It must not replace the real one.
+  navigation?.addEventListener("currententrychange", (event) => {
+    if (event.from && event.from.index >= 0) before = event.from.index;
+  });
   addEventListener(
     "popstate",
     () => {
@@ -30,8 +43,13 @@ if (typeof window !== "undefined") {
         return;
       }
       if (mayLeave()) return;
+      const from = before;
+      const to = navigation?.currentEntry?.index;
+      // Without the Navigation API the move is assumed to be Back, as it always was.
+      const step = from === undefined || to === undefined || from < 0 || to < 0 ? 1 : from - to;
+      if (step === 0) return;
       returning = true;
-      window.history.go(1);
+      window.history.go(step);
     },
     true,
   );

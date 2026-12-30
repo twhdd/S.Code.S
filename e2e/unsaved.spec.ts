@@ -129,6 +129,8 @@ test("going back asks first, and accepting keeps text that could not be saved", 
   expect(messages).toEqual([expect.stringContaining("not saved")]);
   // The text now lives only in this page, so closing it must still ask.
   expect(await warnsOnUnload(page)).toBe(true);
+  // Going forward into the unsaved page may ask again (Chromium does); accepting brings the text back.
+  page.on("dialog", (dialog) => void dialog.accept());
   await page.goForward();
   await expect(editor(page)).toContainText("back = 1");
 });
@@ -147,6 +149,28 @@ test("going back and then staying keeps the lesson and its text", async ({ page 
   await expect.poll(() => asked).toEqual([expect.stringContaining("not saved")]);
   await expect(editor(page)).toContainText("stay = 1");
   await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
+});
+
+test("going forward asks first, and staying puts the learner back on the lesson", async ({ page }) => {
+  await page.goto("/courses/python-foundations/");
+  await page.getByRole("link", { name: /Make Python say something/ }).click();
+  await expect(page.locator(".monaco-editor")).toBeVisible();
+  await page.getByRole("link", { name: "Next lesson" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Give a value a name" })).toBeVisible();
+  await page.goBack();
+  await expect(editor(page)).toBeVisible();
+  await failToSave(page, "forward = 1");
+  const asked: string[] = [];
+  page.once("dialog", (dialog) => {
+    asked.push(dialog.message());
+    void dialog.dismiss();
+  });
+  await page.goForward();
+  await expect.poll(() => asked).toEqual([expect.stringContaining("not saved")]);
+  await expect(page).toHaveURL(new RegExp(`${LESSON}$`));
+  await expect(editor(page)).toContainText("forward = 1");
+  // Still guarded: the refused move must not switch the warning off.
+  expect(await warnsOnUnload(page)).toBe(true);
 });
 
 test("leaving after a normal save asks nothing", async ({ page }) => {
