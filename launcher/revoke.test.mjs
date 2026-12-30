@@ -307,6 +307,20 @@ describe.skipIf(process.platform !== "win32")("taking a permission back", { time
     expect(await readdir(dir)).toEqual(["granted.json"]);
   });
 
+  // Noting a folder must not replace a record it could not read: that would erase the other languages' folders.
+  test("runs nothing, and writes nothing, when the record cannot be read before a run", async () => {
+    const folder = await compilerFolder();
+    const record = path.join(workspace, `record-${++count}`, "granted.json");
+    await mkdir(path.dirname(record));
+    const text = '{"java": ["C:\\\\jdk"]';
+    await writeFile(record, text);
+    native = createNative({ bin, temp: workspace, record, toolchains: { cpp: agreeing(folder) } });
+    await native.allow("cpp");
+
+    await expect(native.run(job())).rejects.toMatchObject({ status: 500 });
+    expect(await readFile(record, "utf8")).toBe(text);
+  });
+
   test("does not report success when it has no helper to remove the permission with", async () => {
     const folder = await compilerFolder();
     await grant(folder);
@@ -388,5 +402,46 @@ describe("each compiler", () => {
 
     expect(() => dotnet.run(base, "copy")).toThrow(/agree/);
     expect((await dotnet.detect()).needsAgreement).toBe(true);
+  });
+});
+
+// The record is only read and written here: no helper runs, because no folder is granted.
+describe("the record of granted folders when it cannot be read", () => {
+  const unreadable = [
+    ["is cut short", '{"java": ["C:\\\\jdk"], "cpp": ["C:\\\\gcc"]'],
+    ["is empty", ""],
+    ["is not an object", "[]"],
+    ["is null", "null"],
+  ];
+
+  test.each(unreadable)("a revoke fails and writes nothing when the record %s", async (_, text) => {
+    const dir = path.join(workspace, `record-${++count}`);
+    const record = path.join(dir, "granted.json");
+    await mkdir(dir);
+    await writeFile(record, text);
+    const native = createNative({
+      bin: path.join(workspace, "no-bin"),
+      temp: workspace,
+      record,
+      toolchains: { cpp: { forget() {}, grantable: async () => [] } },
+    });
+
+    await expect(native.revoke("cpp")).rejects.toMatchObject({ status: 500 });
+    expect(await readFile(record, "utf8")).toBe(text);
+    await native.close();
+  });
+
+  test("a revoke of a language with no record entry still succeeds when no record exists yet", async () => {
+    const record = path.join(workspace, `record-${++count}`, "granted.json");
+    const native = createNative({
+      bin: path.join(workspace, "no-bin"),
+      temp: workspace,
+      record,
+      toolchains: { cpp: { forget() {}, grantable: async () => [] } },
+    });
+
+    await expect(native.revoke("cpp")).resolves.toBeUndefined();
+    expect(existsSync(record)).toBe(false);
+    await native.close();
   });
 });
