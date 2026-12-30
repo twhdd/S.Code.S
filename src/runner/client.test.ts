@@ -125,12 +125,13 @@ describe("stopping early", () => {
 describe("stopping a check", () => {
   // Stop is pressed while check 1 is still with the frame, so check 2 must not start.
   test("does not start the next check after Stop, even when it came between results", async () => {
-    let runner: ReturnType<typeof createRunner> | undefined;
+    const held: { runner?: ReturnType<typeof createRunner> } = {};
     const { channel, sent } = fakeChannel(({ id }) => {
-      if (id === 1) runner?.stop();
+      if (id === 1) held.runner?.stop();
       return { type: "result", id, result: RESULT };
     });
-    runner = createRunner(channel);
+    const runner = createRunner(channel);
+    held.runner = runner;
     const checks = [
       { id: "a", type: "output", expected: "1", message: "Print 1." },
       { id: "b", type: "output", stdin: "2", expected: "1", message: "Print 1." },
