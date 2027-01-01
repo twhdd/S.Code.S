@@ -455,3 +455,55 @@ class Unsafe {
     });
   });
 });
+
+describe.skipIf(process.platform !== "win32")("the sandbox check at launch", { timeout: 60_000 }, () => {
+  /** A helper that writes one line per call and reports a clean exit, so the probe stops at its first check. */
+  const countingHelper = async () => {
+    const folder = await mkdtemp(path.join(workspace, "counting-"));
+    const source = path.join(folder, "Counting.cs");
+    await writeFile(
+      source,
+      `using System; using System.IO;
+class Counting {
+  static int Main(string[] a) {
+    File.AppendAllText(Environment.GetEnvironmentVariable("SCS_CALLS"), "call\\n");
+    File.WriteAllText(a[1], "exit 0");
+    return 0;
+  }
+}`,
+    );
+    const csc = path.join(process.env.SystemRoot, "Microsoft.NET/Framework64/v4.0.30319/csc.exe");
+    execFileSync(csc, ["/nologo", `/out:${path.join(folder, "scs-sandbox.exe")}`, source]);
+    await copyFile(path.join(bin, "probe.exe"), path.join(folder, "probe.exe"));
+    return folder;
+  };
+
+  test("runs no sandbox probe when no compiler is found", async () => {
+    const none = { detect: async () => ({ found: false, reason: "No compiler was found." }) };
+    native = createNative({ bin, toolchains: { cpp: none }, temp: workspace });
+
+    await native.compilers();
+
+    expect(existsSync(runsRoot())).toBe(false);
+  });
+
+  test("shares one probe between first requests that arrive together", async () => {
+    const calls = path.join(workspace, "calls.txt");
+    process.env.SCS_CALLS = calls;
+    try {
+      await start({ bin: await countingHelper() });
+      await native.compilers();
+      const single = (await readFile(calls, "utf8")).split("\n").filter(Boolean).length;
+      await rm(calls, { force: true });
+
+      await start({ bin: await countingHelper() });
+      await Promise.all([native.compilers(), native.compilers(), native.compilers()]);
+      const together = (await readFile(calls, "utf8")).split("\n").filter(Boolean).length;
+
+      expect(single).toBeGreaterThan(0);
+      expect(together).toBe(single);
+    } finally {
+      delete process.env.SCS_CALLS;
+    }
+  });
+});
