@@ -159,3 +159,41 @@ describe("a discarded runner", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("warming the frame's runtime", () => {
+  test("posts a warm message once the frame is ready", async () => {
+    const { channel, sent } = fakeChannel(() => undefined);
+    createRunner(channel).warm("python");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(sent).toContainEqual({ type: "warm", language: "python" });
+  });
+
+  test("posts nothing once the runner is disposed", async () => {
+    const { channel, sent } = fakeChannel(() => undefined);
+    const runner = createRunner(channel);
+    runner.dispose();
+    runner.warm("python");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(sent.filter((message) => message.type === "warm")).toEqual([]);
+  });
+
+  test("a frame that reports the code it has lacks the rest, and one that reports none has them all", () => {
+    const answer = (ready: object) => {
+      let hear: (data: unknown) => void = () => {};
+      const channel: Channel = { post() {}, subscribe: (handler) => void (hear = handler) };
+      const runner = createRunner(channel);
+      hear(ready);
+      return runner;
+    };
+    expect(answer({ type: "ready", loaded: ["c"] }).prepared("c")).toBe(true);
+    expect(answer({ type: "ready", loaded: ["c"] }).prepared("python")).toBe(false);
+    expect(answer({ type: "ready" }).prepared("python")).toBe(true);
+  });
+
+  test("a frame that has not answered is not prepared for anything", () => {
+    const { channel } = fakeChannel(() => undefined);
+    expect(createRunner(channel).prepared("python")).toBe(false);
+  });
+});

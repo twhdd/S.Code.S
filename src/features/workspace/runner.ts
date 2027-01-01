@@ -17,6 +17,10 @@ let preview: { runner: Runner; frame: HTMLIFrameElement } | undefined;
 let native: Runner | undefined;
 /** Each language's choice, looked up once per visit until someone asks again. */
 const choices = new Map<Language, Promise<Choice>>();
+/** Languages whose browser runtime a first edit starts. Java and web have none; JavaScript starts with its Run. */
+const WARMED: Language[] = ["python", "c", "cpp", "csharp"];
+/** True while the frame exists only because a warm load made it, and no Run has asked for it yet. */
+let madeToWarm = false;
 
 function create(host: HTMLElement, prepare: (frame: HTMLIFrameElement) => void) {
   const frame = document.createElement("iframe");
@@ -63,14 +67,34 @@ export function recheckRunner(language: Language): Promise<Choice> {
 
 /** The runner for this language, as `choiceFor` picks it. */
 export async function runnerFor(language: Language): Promise<Runner> {
-  if (!NATIVE_LANGUAGES.includes(language)) return getRunner();
+  if (!NATIVE_LANGUAGES.includes(language)) return browserRunner(language);
   if ((await choiceFor(language)).via === "browser") {
     // The browser has no Java runner, so it must not stand in for one.
     if (NATIVE_ONLY.includes(language)) throw new Error("Java runs only with a JDK on this PC.");
-    return getRunner();
+    return browserRunner(language);
   }
   native ??= createRunner(localChannel());
   return native;
+}
+
+/**
+ * A frame that only a warm load made is replaced if it never answered, or lacks this language's code:
+ * otherwise the Run would wait for an answer that cannot come, where a fresh frame would work.
+ */
+function browserRunner(language: Language) {
+  if (madeToWarm) {
+    madeToWarm = false;
+    if (runner && !runner.prepared(language)) dropFrame();
+  }
+  return getRunner();
+}
+
+/** Starts the language's browser runtime before the learner runs anything. Does nothing for a PC's compiler. */
+export async function warmRunner(language: Language) {
+  if (!WARMED.includes(language) || (await choiceFor(language)).via !== "browser") return;
+  const fresh = !runner;
+  getRunner().warm(language);
+  madeToWarm ||= fresh;
 }
 
 /** A second runner whose frame the learner sees: it shows their web page inside `host`. */
@@ -97,11 +121,18 @@ export function stopRunner() {
   preview?.runner.stop();
 }
 
-/** Throws the frames away. Each loads its files once, so only a new one can try again. */
-export function resetRunner() {
+/** Throws the page frame away, so the next Run makes a new one. */
+function dropFrame() {
   runner?.dispose();
   frame?.remove();
   runner = undefined;
+  frame = undefined;
+  madeToWarm = false;
+}
+
+/** Throws the frames away. Each loads its files once, so only a new one can try again. */
+export function resetRunner() {
+  dropFrame();
   native?.dispose();
   native = undefined;
   choices.clear();
