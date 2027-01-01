@@ -315,6 +315,52 @@ test("web: an endless loop in an inline handler is stopped too", async ({ page }
   expect((await run(page, "web", { "index.html": "<p>b</p>" })).status).toBe("ok");
 });
 
+test("web: a page that logs a great deal finishes ok with the first 64 KB", async ({ page }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const code = "for (let i = 0; i < 1000000; i++) console.log('line ' + i);";
+  const result = await run(page, "web", { "index.html": "<p></p>", "script.js": code });
+  let expected = "";
+  for (let i = 0; expected.length <= 64 * 1024; i++) expected += `line ${i}\n`;
+  expect(result).toMatchObject({ status: "ok", truncated: true });
+  expect(result.stdout).toBe(expected.slice(0, 64 * 1024));
+});
+
+test("web: output of exactly 64 KB is not marked as cut", async ({ page }) => {
+  await open(page);
+  const line = "x".repeat(64 * 1024 - 1);
+  const result = await run(page, "web", { "index.html": "<p></p>", "script.js": `console.log(${JSON.stringify(line)});` });
+  expect(result).toMatchObject({ status: "ok", truncated: false });
+  expect(result.stdout).toBe(`${line}\n`);
+});
+
+test("web: an endless loop that logs is stopped as a timeout", async ({ page }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const result = await run(page, "web", { "index.html": "<p>a</p>", "script.js": "while (true) console.log('x'.repeat(100));" });
+  expect(result).toMatchObject({ status: "timeout", truncated: true });
+  expect(result.stdout.length).toBeLessThanOrEqual(64 * 1024);
+});
+
+test("web: an error after a flood of output still gives a diagnostic", async ({ page, browserName }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const code = "for (let i = 0; i < 200000; i++) console.log('line ' + i);\nmissing();";
+  const result = await run(page, "web", { "index.html": "<p></p>", "script.js": code });
+  expect(result).toMatchObject({ status: "error", truncated: true });
+  // WebKit hides the details of errors in a sandboxed page, see the test above.
+  if (browserName !== "webkit") expect(result.diagnostics[0]).toMatchObject({ file: "script.js", line: 2 });
+});
+
+test("web: redefining globals does not stop the output cap", async ({ page }) => {
+  test.setTimeout(45_000);
+  await open(page);
+  const code = "Number = String = JSON = null;\nfor (let i = 0; i < 200000; i++) console.log('line ' + i);";
+  const result = await run(page, "web", { "index.html": "<p></p>", "script.js": code });
+  expect(result).toMatchObject({ status: "ok", truncated: true });
+  expect(result.stdout.length).toBeLessThanOrEqual(64 * 1024);
+});
+
 for (const host of ["launcher", "static host without headers"] as const) {
   test(`web: the page cannot send anything to another site (${host})`, async ({ page }) => {
     await open(page, host === "launcher" ? "/" : `${bare.url}/`);
