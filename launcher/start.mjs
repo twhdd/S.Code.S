@@ -40,6 +40,8 @@ async function main() {
   const app = await startServer({ root, port: readPort(), native });
   console.log(`S.Code.S is running at ${app.url}`);
   console.log("Open that address in your browser. Press Ctrl+C here to stop.");
+  // Started now so the first page to ask does not wait for the sandbox check. That page asks again and hears any error.
+  native.compilers().catch(() => {});
 }
 
 main().catch((error) => {
