@@ -30,7 +30,15 @@ const WORKERS: Partial<Record<Language, string>> = {
 /** These start afresh for every run, so nothing carries over. */
 const SINGLE_USE: Language[] = ["javascript"];
 
-type Slot = { worker: Worker; url: string; ready: boolean };
+type Slot = {
+  worker: Worker;
+  url: string;
+  ready: boolean;
+  /** The job waiting for the worker to be ready, if any. */
+  onReady?: () => void;
+  /** Drops a load that nobody waits for once it has taken LOAD_LIMIT_MS. */
+  loadTimer?: ReturnType<typeof setTimeout>;
+};
 const slots = new Map<Language, Slot>();
 let stopCurrent: (() => void) | null = null;
 
@@ -52,21 +60,65 @@ async function loadSources() {
   );
 }
 
+/**
+ * Starts a worker's load. Until it is ready no learner code has run in it, so only its load
+ * messages are heard.
+ */
 function start(language: Language): Slot {
   const script = [`self.BASE=${JSON.stringify(base)};`, sources.get(language) ?? ""];
   const url = URL.createObjectURL(new Blob(script, { type: "text/javascript" }));
-  const slot = { worker: new Worker(url), url, ready: false };
+  const slot: Slot = { worker: new Worker(url), url, ready: false };
   slots.set(language, slot);
+  listenForLoad(slot, () => dropQuietly(slot, language));
+  slot.loadTimer = setTimeout(() => dropQuietly(slot, language), LOAD_LIMIT_MS);
   return slot;
+}
+
+function listenForLoad(slot: Slot, failed: (message: string) => void) {
+  slot.worker.onerror = (event) => failed(event.message || "The language runtime failed to load.");
+  slot.worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
+    if (data?.type === "ready") markReady(slot);
+    else if (data?.type === "load-failed") failed(String(data.message));
+  };
+}
+
+/** The load is over: its handlers go, so nothing later is heard, and a waiting job is sent. */
+function markReady(slot: Slot) {
+  slot.ready = true;
+  clearTimeout(slot.loadTimer);
+  slot.worker.onmessage = slot.worker.onerror = null;
+  const next = slot.onReady;
+  slot.onReady = undefined;
+  next?.();
+}
+
+/** A Run that stopped while its worker loaded leaves the load running, so the next Run need not start it again. */
+function keepLoading(slot: Slot, language: Language) {
+  slot.onReady = undefined;
+  listenForLoad(slot, () => dropQuietly(slot, language));
+  slot.loadTimer = setTimeout(() => dropQuietly(slot, language), LOAD_LIMIT_MS);
+}
+
+/** A load that fails or stalls with no Run waiting is dropped. The next Run starts afresh, so nothing retries. */
+function dropQuietly(slot: Slot, language: Language) {
+  if (slots.get(language) === slot) discard(language);
 }
 
 function discard(language: Language) {
   const slot = slots.get(language);
   if (slot) {
+    clearTimeout(slot.loadTimer);
+    slot.worker.onmessage = slot.worker.onerror = null;
     slot.worker.terminate();
     URL.revokeObjectURL(slot.url);
   }
   slots.delete(language);
+}
+
+/** The app asks for a runtime before any Run, so the first Run only waits for what is left of the load. */
+function warm(language: Language) {
+  if (!sources.has(language) || SINGLE_USE.includes(language) || slots.has(language)) return;
+  start(language);
 }
 
 function runWeb(id: number, job: Job) {
@@ -104,20 +156,28 @@ function run(id: number, job: Job) {
 
   const output = createOutput();
   const slot = slots.get(job.language) ?? start(job.language);
+  // A Run that joins a load is held to its own limit, counted from now.
+  clearTimeout(slot.loadTimer);
   let began = performance.now();
   let timer = setTimeout(() => fail("Loading took too long."), LOAD_LIMIT_MS);
   let cut = false;
   let compiling = false;
   let running = false;
+  // Until the job is posted, no learner code has run in the worker, so its load is worth keeping.
+  let posted = false;
 
   const end = () => {
     clearTimeout(timer);
     slot.worker.onmessage = slot.worker.onerror = null;
+    slot.onReady = undefined;
     stopCurrent = null;
   };
   const finish = (status: RunResult["status"], outcome?: Outcome) => {
     end();
-    if (!outcome || outcome.restart || SINGLE_USE.includes(job.language)) discard(job.language);
+    const loading = !posted && !slot.ready;
+    if (loading) keepLoading(slot, job.language);
+    const gone = !loading && (!outcome || outcome.restart);
+    if (gone || SINGLE_USE.includes(job.language)) discard(job.language);
     const printed = output.read();
     const result: RunResult = {
       diagnostics: [],
@@ -128,24 +188,17 @@ function run(id: number, job: Job) {
       durationMs: Math.round(performance.now() - began),
     };
     reply({ type: "result", id, result });
+    // A worker that was stopped, timed out or asked to restart is replaced, so the next Run finds it loading or loaded.
+    if (gone && !SINGLE_USE.includes(job.language)) start(job.language);
   };
   function fail(message: string) {
     end();
     discard(job.language);
     reply({ type: "unavailable", id, message });
   }
-  const send = () => slot.worker.postMessage(job);
-
-  stopCurrent = () => finish("stopped");
-  slot.worker.onerror = (event) => fail(event.message || "The language runtime failed to load.");
-  slot.worker.onmessage = ({ data }: MessageEvent<WorkerMessage>) => {
+  const onJobMessage = ({ data }: MessageEvent<WorkerMessage>) => {
     // Learner code shares this channel, so nothing here is taken on trust.
-    if (data?.type === "ready" && !slot.ready) {
-      slot.ready = true;
-      send();
-    } else if (data?.type === "load-failed") {
-      fail(String(data.message));
-    } else if (data?.type === "compiling" && !compiling && !running) {
+    if (data?.type === "compiling" && !compiling && !running) {
       // Once, like "running" below.
       compiling = true;
       clearTimeout(timer);
@@ -168,7 +221,20 @@ function run(id: number, job: Job) {
       finish(data.outcome.status, data.outcome);
     }
   };
+  // Once the job is posted the worker runs learner code, so only job messages are heard from it.
+  const send = () => {
+    posted = true;
+    slot.worker.onerror = (event) => fail(event.message || "The language runtime failed to load.");
+    slot.worker.onmessage = onJobMessage;
+    slot.worker.postMessage(job);
+  };
+
+  stopCurrent = () => finish("stopped");
   if (slot.ready) send();
+  else {
+    slot.onReady = send;
+    listenForLoad(slot, fail);
+  }
 }
 
 // Without its own origin this page could read saved progress, so it refuses to work.
@@ -178,6 +244,8 @@ if (self.origin === "null") {
     if (data?.type === "run") {
       stopCurrent?.();
       run(data.id, data.job);
+    } else if (data?.type === "warm") {
+      warm(data.language);
     } else if (data?.type === "stop") {
       stopCurrent?.();
     }
@@ -185,7 +253,7 @@ if (self.origin === "null") {
   // Ready either way: a language whose code did not arrive says so when asked to run.
   loadSources()
     .catch((error) => console.error("Could not load the runner's workers:", error))
-    .finally(() => reply({ type: "ready" }));
+    .finally(() => reply({ type: "ready", loaded: [...sources.keys()] }));
 } else {
   document.body.textContent = "The code runner only works inside the app.";
 }

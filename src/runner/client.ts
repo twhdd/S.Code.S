@@ -27,7 +27,8 @@ const runResult = z.object({
 });
 
 const frameMessage = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("ready") }),
+  // `loaded` lists the languages whose code reached the frame. Older frames do not send it.
+  z.object({ type: z.literal("ready"), loaded: z.array(z.string()).optional() }),
   z.object({ type: z.literal("result"), id: z.number(), result: z.unknown() }),
   z.object({ type: z.literal("unavailable"), id: z.number(), message: z.string() }),
 ]);
@@ -124,12 +125,15 @@ export function createRunner(channel: Channel) {
   let answer: ((message: z.infer<typeof frameMessage>) => void) | null = null;
   let markReady = () => {};
   const ready = new Promise<void>((resolve) => (markReady = resolve));
+  let frameReady: { loaded?: string[] } | undefined;
 
   const unsubscribe = channel.subscribe((data) => {
     const message = frameMessage.safeParse(data);
     if (!message.success) return;
-    if (message.data.type === "ready") markReady();
-    else answer?.(message.data);
+    if (message.data.type === "ready") {
+      frameReady = message.data;
+      markReady();
+    } else answer?.(message.data);
   });
 
   function send(job: Job, stopsBefore: number): Promise<RunResult> {
@@ -181,6 +185,15 @@ export function createRunner(channel: Channel) {
 
   return {
     run: ({ stdin = "", ...input }: RunInput) => enqueue({ ...input, stdin }),
+    /** Whether the frame has answered and has this language's code, so a Run would not wait for an answer that cannot come. */
+    prepared: (language: Language) =>
+      frameReady !== undefined && (frameReady.loaded === undefined || frameReady.loaded.includes(language)),
+    /** Starts this language's worker before any Run. Only a frame can do this: the PC's compilers have no such step. */
+    warm: (language: Language) => {
+      void ready.then(() => {
+        if (!disposed) channel.post({ type: "warm", language });
+      });
+    },
     check: (input: { language: Language; files: Files; checks: Check[] }): Promise<CheckReport> => {
       // Counted once for the whole report: a Stop between two results must end the checks, not only a run in flight.
       const stopsAtStart = stops;

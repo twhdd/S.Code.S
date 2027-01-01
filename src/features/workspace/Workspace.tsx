@@ -14,7 +14,7 @@ import { Comparison, ReviewForm } from "./ProjectReview";
 import { editableFiles, sameFiles } from "./savedFiles";
 import { arrowKeys, FileTabs, filePanel } from "./FileTabs";
 import { RunnerNotice } from "./RunnerNotice";
-import { choiceFor, getPreview, removePreview, resetRunner, runnerFor, stopRunner } from "./runner";
+import { choiceFor, getPreview, removePreview, resetRunner, runnerFor, stopRunner, warmRunner } from "./runner";
 import { readSetupTables } from "./setupTables";
 import { useSavedCode } from "./useSavedCode";
 
@@ -74,6 +74,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
   const busy = outcome.kind === "busy";
   const showsSetupTables = language === "sql" && starter["setup.sql"] !== undefined;
   const [choice, setChoice] = useState<Choice | null>(null);
+  const warmed = useRef(false);
   // Java runs only with the PC's JDK: until one is usable, Run and Submit stay off.
   const runnable = canRunHere(language, choice);
 
@@ -122,6 +123,14 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
     }
   }
 
+  // The first real edit starts the language's runtime, so a Run after it does not wait for the load. Restoring saved code does not edit.
+  const edit = (changed: Files) => {
+    if (!warmed.current) {
+      warmed.current = true;
+      void warmRunner(language);
+    }
+    saved.edit(changed);
+  };
   const files = { ...starter, ...code };
   const show = () => {
     setPreviewed(true);
@@ -234,7 +243,7 @@ export function Workspace({ course, language, lesson, starter, checks, title, ne
                   <CodeEditor
                     key={saved.revision}
                     value={code[name]}
-                    onChange={(text) => saved.edit({ [name]: text })}
+                    onChange={(text) => edit({ [name]: text })}
                     language={web ? (EDITOR_LANGUAGE[name.split(".").pop()!] ?? "plaintext") : language}
                     label={web ? `${name} code` : "Code"}
                   />
