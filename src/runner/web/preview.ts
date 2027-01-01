@@ -3,6 +3,7 @@
  * The runner's policy (frame-src 'none') stops that page from navigating anywhere.
  */
 import type { Job, Outcome, Write } from "../protocol";
+import { OUTPUT_LIMIT } from "../output";
 import { show } from "../show";
 import { guardLoops } from "./loopGuard";
 
@@ -18,8 +19,16 @@ const HARNESS = `(() => {
   new MutationObserver((changes) => {
     for (const change of changes) for (const node of change.addedNodes) if (node.localName === "iframe") node.remove();
   }).observe(document, { childList: true, subtree: true });
+  // The frame keeps the first OUTPUT_LIMIT characters, so once this page has sent more it sends nothing else.
+  // The call that crosses the limit is still sent, so the frame still marks the output as cut.
+  let left = ${OUTPUT_LIMIT};
   for (const [name, stream] of [["log","stdout"],["info","stdout"],["debug","stdout"],["warn","stderr"],["error","stderr"]]) {
-    console[name] = (...values) => up({ type: "out", stream, text: values.map(show).join(" ") + "\\n" });
+    console[name] = (...values) => {
+      if (left < 0) return;
+      const text = values.map(show).join(" ") + "\\n";
+      left -= text.length;
+      up({ type: "out", stream, text });
+    };
   }
   // The runner blocks leaving the page, and a blocked link would replace it with an error icon.
   // So a link to a part of the page only scrolls there, and any other link does nothing.
